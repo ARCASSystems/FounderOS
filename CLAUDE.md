@@ -66,7 +66,7 @@ It ships empty and fills one correction at a time. Three doors, all ending in yo
 
 The test it is built to pass is the one `context/names.md` already passes: **the same correction should never have to be given twice.** If you find yourself giving one a second time, that is a bug in the OS - say so, and check whether the row was written and whether anything reads it.
 
-Read points today: the bootloader (every session), `brain/.snapshot.md` (which nine output-producing skills read), `founder-next-move`, and the morning loop. If the file is missing, every one of them carries on without it.
+Read points today: the bootloader (every session), `brain/.snapshot.md` (which 28 skills read), `founder-next-move`, and the morning loop. If the file is missing, every one of them carries on without it.
 
 `core/profile.md` is the meet-the-human layer. The setup wizard reads which of five operator variants fits you (founder, career-mover, builder, student, team-internal) and writes what the OS should lead with for your situation. It is read at session start alongside identity, so the OS opens with what your situation needs instead of a generic menu. Nothing locks: every skill stays available to every variant, and the variant only changes what you see first. Say "update my profile" to change it any time.
 
@@ -236,7 +236,7 @@ Two templates support the loop. `templates/brain/needs-attention.md` is where th
 
 ### Runtime brain context (v1.10)
 
-`scripts/brain-snapshot.py` writes a small deterministic markdown payload to `brain/.snapshot.md` (open flags, this week's must-do, the progress card's open or newest closed test, recent decisions, voice and brand fields, staleness). Nine output-producing skills (meeting-prep, weekly-review, strategic-analysis, decision-framework, founder-coaching, knowledge-capture, unit-economics, priority-triage, brain-log) read it at task time so the output reflects current state instead of starting cold. Snapshot is opt-in via the file existing. Skills proceed with profile-only context if it is missing.
+`scripts/brain-snapshot.py` writes a small deterministic markdown payload to `brain/.snapshot.md` (open flags, this week's must-do, the progress card's open or newest closed test, recent decisions, voice and brand fields, staleness). 28 skills explicitly use it as context (including meeting-prep, founder-next-move and menu) at task time so the output reflects current state instead of starting cold. Snapshot is opt-in via the file existing. Skills proceed with profile-only context if it is missing.
 
 The companion `brain-pass` skill (`/founder-os:brain-pass "<question>"`) synthesises an answer across the brain layer and returns Answer, Evidence, Confidence, and Gaps with stable-ID citations. No embeddings. No API call. Free-tier accessible. `meeting-prep` and `linkedin-post` auto-invoke brain-pass before producing output and fall back to `scripts/query.py` if it is unavailable.
 

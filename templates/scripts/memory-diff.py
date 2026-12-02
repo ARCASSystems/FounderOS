@@ -11,13 +11,15 @@ the per-file project memories. If a client folder exists with no memory mention,
 surface it in the session brief so the operator knows to write one.
 
 Read-only. Stdlib only. Fails silent. Designed to be invoked from
-.claude/hooks/session-start-brief.{sh,ps1}.
+.claude/hooks/session_start_brief.py.
 
 Usage:
     python scripts/memory-diff.py [REPO_ROOT]
 
 Exits 0 in all cases. Prints nothing if everything is covered.
 """
+
+from __future__ import annotations
 
 import os
 import re

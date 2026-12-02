@@ -2,7 +2,7 @@
 name: data-security
 description: Check whether data is safe to share with an external tool. Say "is this safe to paste", "can I send this to <tool>", or "classify this data". Fires before pasting, uploading, forwarding, or sending data to an external tool or AI model. Classifies the data and checks it against the user's data-handling policy.
 why: "Stops client and sensitive data from moving to tools that were not approved - a single paste to the wrong AI can breach client trust and violate data agreements."
-enhance: "Fill rules/data-handling.md with your own per-tool decisions and any client-specific restrictions from context/clients.md - the fallback matrix is generic and may be too permissive for your situation."
+enhance: "Supply your own per-tool decisions and any client-specific restrictions from context/clients.md - the fallback matrix is generic and may be too permissive for your situation."
 allowed-tools: ["Read", "Grep"]
 mcp_requirements: []
 ---
@@ -23,9 +23,9 @@ Block unsafe data movement before it leaves the user's control.
 
 ## Pre-Read
 
-Read the first available policy source. Skip a source silently if it does not exist; do not error out.
+Check the available sources for tool approvals and client-specific restrictions.
 
-1. `rules/data-handling.md` (likely absent on a fresh install - skip if missing)
+1. The operator's own data-handling policy, if supplied
 2. `rules/approval-gates.md` (or fall back to `templates/rules/approval-gates.md`)
 3. `stack.json` (lists which tools the user has approved)
 4. `context/clients.md` (per-client restrictions, if any are noted)

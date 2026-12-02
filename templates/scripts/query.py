@@ -343,7 +343,7 @@ def first_heading(text: str) -> str:
 ID_PATTERN = re.compile(r"\b(log|pattern|flag|parked|need|know)-\d{4}-\d{2}-\d{2}-\d{3}\b")
 ID_LINE_PATTERN = re.compile(r"^\s*id:\s*((?:log|pattern|flag|parked|need|know)-\d{4}-\d{2}-\d{2}-\d{3})\s*$")
 ID_DATE_PATTERN = re.compile(r"-(\d{4})-(\d{2})-(\d{2})-\d{3}$")
-DECAY_LINE_PATTERN = re.compile(r"^\s*decay_after:\s*(\S+)", re.IGNORECASE)
+DECAY_LINE_PATTERN = re.compile(r"^\s*decay[ _]after:\s*(\S+)", re.IGNORECASE)
 FRONTMATTER_DATE_PATTERN = re.compile(r"^\s*(updated|date):\s*(\S+)", re.IGNORECASE)
 
 

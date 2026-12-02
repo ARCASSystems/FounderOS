@@ -46,7 +46,8 @@ System layer (will be removed):
 - .claude/hooks/: the hook files that shipped with Founder OS
 - .claude/settings.json (if present)
 - .claude/skills/<the skill copies the OS generated> and .claude/agents/<the agent files the OS generated> (they point at scripts this removes, so left behind they break the next time Claude Code opens the folder; any skill or agent you added there yourself stays)
-- VERSION, AGENTS.md, GEMINI.md, AVATAR.md, README.md, CHANGELOG.md, LICENSE, SECURITY.md, CONTRIBUTING.md, llms.txt, .gitattributes, Start Founder OS.bat, Start Founder OS.command, install.sh, uninstall.sh
+- VERSION, AGENTS.md, GEMINI.md, README.md, CHANGELOG.md, LICENSE, SECURITY.md, CONTRIBUTING.md, llms.txt, .gitattributes, Start Founder OS.bat, Start Founder OS.command, install.sh, uninstall.sh
+- AVATAR.md at the root, only if left over from an older install
 
 <only when skills/legal-compliance/references/ exists:> A skill that shipped goes with anything you added inside it. A legal jurisdiction pack, sources or edits you made with /legal-setup, /legal-add-source or /legal-update live in skills/legal-compliance/references/, so copy that folder out first to keep them.
 
@@ -88,7 +89,8 @@ Plugin registration:
 
 System layer:
 - skills/ (all of it, including skills you wrote), scripts/ (all of it, including scripts you wrote and your names list), templates/, rules/, .claude/ (all of it, including generated skills and agents, commands and hooks you wrote and settings.local.json), docs/, updates/, notion-package/, assets/, .githooks/ (all of it, including hooks you added), and the git setting core.hooksPath if it points there
-- VERSION, AGENTS.md, GEMINI.md, AVATAR.md, README.md, CHANGELOG.md, LICENSE, SECURITY.md, CONTRIBUTING.md, llms.txt, .gitattributes, Start Founder OS.bat, Start Founder OS.command, install.sh, uninstall.sh
+- VERSION, AGENTS.md, GEMINI.md, README.md, CHANGELOG.md, LICENSE, SECURITY.md, CONTRIBUTING.md, llms.txt, .gitattributes, Start Founder OS.bat, Start Founder OS.command, install.sh, uninstall.sh
+- AVATAR.md at the root, only if left over from an older install
 
 Personal data (WILL BE DELETED):
 - core/ (identity, voice profile, brand profile, brand assets)

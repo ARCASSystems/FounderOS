@@ -652,7 +652,7 @@ def autosave() -> None:
 def snapshot_refresh() -> None:
     """Regenerate brain/.snapshot.md after the session's writes.
 
-    The snapshot is what 25 output skills read as "the operator's current
+    The snapshot is what 28 skills read as "the operator's current
     state". Nothing refreshed it on a schedule, so from day 2 those skills
     presented week-old flags as today's - the audit's highest-leverage
     finding. Stop is the correct trigger: it runs after every session's

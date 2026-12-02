@@ -13,7 +13,7 @@ mcp_requirements: []
 
 Runs on: local-writes - creates or edits files in your OS folder; needs an agent with write access.
 
-Propose wikilink insertions for one markdown file at a time. Deterministic regex over the filesystem index. No LLM call, no semantic guessing - free-tier accessible.
+Propose wikilink insertions for one markdown file at a time. Apply the path-matching rules below against the filesystem index.
 
 This skill must:
 - Run end to end without writing unless the operator approves.
@@ -51,28 +51,13 @@ If `core/identity.md` does not exist, stop with: `Founder OS not set up here. Ru
 
 If the target file passed to the command does not exist, stop and say so.
 
-**Script status:** this install may or may not ship a `scripts/cross-link.py` helper. Check first.
-
-- If `scripts/cross-link.py` exists, use it (script path below). It does the detection deterministically and writes the diff.
-- If it does not exist, do the detection inline using the rules below, read-only, and produce the proposal manually. Do not claim a script ran when none is present.
-
----
-
-## Procedure (script present)
-
-1. Run `python scripts/cross-link.py <file>` (no `--apply`). This produces the proposal report and unified diff.
-2. Show the operator the report. Do not edit the file.
-3. Ask, naming the file the apply changes: "Add these links to `<file>`?" If the operator says yes, run `python scripts/cross-link.py <file> --apply`. The `brain/relations.yaml` refresh and the log line below are automatic.
-4. After apply, run `python scripts/wiki-build.py` to refresh `brain/relations.yaml`.
-5. Append a single line to `brain/log.md`: `cross-link: <file> +N edges`. Skip the log line if zero edges were applied.
-
-## Procedure (script absent - inline mode)
+## Procedure
 
 1. Read the target file and build an index of candidate paths it mentions.
 2. Apply the detection and skip rules below by hand.
 3. Resolve each candidate against the filesystem. Skip any that do not resolve to an existing wiki file, are ambiguous (basename matches more than one file), or point to an excluded directory.
 4. Present the proposed replacements as a list and a unified diff. Do not write.
-5. On operator approval, apply each replacement with Edit, then run `python scripts/wiki-build.py`.
+5. Ask "Add these links to `<file>`?" On approval, apply each replacement with Edit, then run `python scripts/wiki-build.py`.
 6. Append a single line to `brain/log.md`: `cross-link: <file> +N edges`. Skip if zero.
 
 ---
@@ -174,7 +159,7 @@ Run order after a live session that adds prose references:
 ## What this skill does NOT do
 
 - **No auto-write hook on file edits.** The edge of every write is a human approval. Nothing is written without explicit go-ahead.
-- **No semantic wikilinker.** No LLM call decides what should be linked. Detection is pure regex over the filesystem index. Free-tier accessible by design.
+- **No semantic wikilinker.** Resolve literal paths against the filesystem index.
 - **No bidirectional-link enforcer.** Cross-link does not auto-add inbound back-references on the target file. Edges are intentional, written by the file's author at edit time.
 - **No bulk back-catalog sweep.** One file per invocation. Wrapping it in a shell loop over `clients/**/*.md` defeats the purpose.
 
@@ -183,6 +168,5 @@ Run order after a live session that adds prose references:
 ## Hard rules
 
 - Read-only until the operator approves the proposal.
-- Do not claim `scripts/cross-link.py` ran if this install does not ship it. Fall back to inline mode and say which mode you used.
 - No em dashes or en dashes. Hyphens only. No banned words.
 - No commentary outside the proposal output block.

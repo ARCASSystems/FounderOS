@@ -239,7 +239,7 @@ Under the hood these four verbs run git for you. The rule they live by: git may 
 
 - **Say.** "cross-link this file", "wikilink the references in", "convert backticks to wikilinks", or "retrofit links in".
 - **Outcome.** A proposal that converts backtick-quoted paths and bare prose paths in one markdown file into `[[wikilinks]]`, shown as a list and a unified diff before anything is written. Companion to `wiki-build` - cross-link writes the edges, wiki-build extracts them. Pure regex over the filesystem index, no model reasoning, free-tier accessible.
-- **Reads.** The one target file plus the filesystem index of existing wiki files. Uses `scripts/cross-link.py` if present, falls back to inline detection if not.
+- **Reads.** The one target file plus the filesystem index of existing wiki files. Matches paths using the rules in the skill.
 - **Writes.** Read-only by default. On your approval, edits the same file in place, then runs `wiki-build` to refresh the graph and appends one line to `brain/log.md`.
 - **Voice rules.** No.
 - **Prereqs.** `founder-os-setup` complete. The target file exists.
@@ -828,7 +828,7 @@ Under the hood these four verbs run git for you. The rule they live by: git may 
 
 - **Say.** "check this before I send", "ready to send", or "final review".
 - **Outcome.** A pass or fail verdict across voice, source truth, anti-AI scan, and personalization. Names every issue.
-- **Reads.** The deliverable path. `rules/anti-ai-writing.md` if present.
+- **Reads.** The deliverable path. `rules/writing-style.md` for the writing check.
 - **Writes.** Read-only.
 - **Voice rules.** Optional. Voice consistency is one of the checks but the skill does not load `core/voice-profile.yml` directly. Run `your-voice` first if you want a strict voice match.
 - **Prereqs.** `founder-os-setup` complete.
@@ -876,7 +876,7 @@ Under the hood these four verbs run git for you. The rule they live by: git may 
 
 - **Say.** "is this safe to paste", "can I send this to <tool>", or "classify this data".
 - **Outcome.** A data classification (Public, Internal, Confidential, Restricted) and a safe-path verdict before any paste, upload, or external tool use.
-- **Reads.** `rules/data-handling.md` if present. Data sample from prompt.
+- **Reads.** The data sample, any supplied handling policy, tool approvals and client restrictions.
 - **Writes.** Read-only.
 - **Voice rules.** No.
 - **Prereqs.** `founder-os-setup` complete.
