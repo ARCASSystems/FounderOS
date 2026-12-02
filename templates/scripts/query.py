@@ -343,7 +343,15 @@ def first_heading(text: str) -> str:
 ID_PATTERN = re.compile(r"\b(log|pattern|flag|parked|need|know)-\d{4}-\d{2}-\d{2}-\d{3}\b")
 ID_LINE_PATTERN = re.compile(r"^\s*id:\s*((?:log|pattern|flag|parked|need|know)-\d{4}-\d{2}-\d{2}-\d{3})\s*$")
 ID_DATE_PATTERN = re.compile(r"-(\d{4})-(\d{2})-(\d{2})-\d{3}$")
-DECAY_LINE_PATTERN = re.compile(r"^\s*decay[ _]after:\s*(\S+)", re.IGNORECASE)
+DECAY_LINE_PATTERN = re.compile(
+    r"^\s*(?:-\s+)?(?:decay[ _]after:|\*\*decay[ _]after(?:\*\*:|:\*\*))\s*(\S+)",
+    re.IGNORECASE,
+)
+DECAY_ANCHORS = (
+    re.compile(r"^\s*-?\s*First observed:\s*(\d{4}-\d{2}-\d{2})", re.IGNORECASE),
+    re.compile(r"^\s*-?\s*Date parked:\s*(\d{4}-\d{2}-\d{2})", re.IGNORECASE),
+    re.compile(r"^#{1,6}\s+.*?(\d{4}-\d{2}-\d{2})"),
+)
 FRONTMATTER_DATE_PATTERN = re.compile(r"^\s*(updated|date):\s*(\S+)", re.IGNORECASE)
 
 
@@ -414,11 +422,26 @@ def file_date(path: Path, text: str | None = None) -> date | None:
 def decay_flag(text: str) -> str | None:
     """Return a short decay marker if the file has a decay_after that is past or imminent."""
     today = date.today()
-    for line in text.splitlines()[:40]:
+    lines = text.splitlines()[:40]
+    for line in lines:
         match = DECAY_LINE_PATTERN.match(line)
         if not match:
             continue
-        parsed = parse_date_str(match.group(1))
+        value = match.group(1)
+        parsed = parse_date_str(value)
+        duration = re.fullmatch(r"(\d+)d", value)
+        if duration:
+            for pattern in DECAY_ANCHORS:
+                for candidate in lines:
+                    anchor = pattern.match(candidate)
+                    if anchor and (start := parse_date_str(anchor.group(1))):
+                        try:
+                            parsed = start + timedelta(days=int(duration.group(1)))
+                        except (ValueError, OverflowError):
+                            return None
+                        break
+                if parsed:
+                    break
         if not parsed:
             return None
         if parsed < today:

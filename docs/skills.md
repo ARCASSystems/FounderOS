@@ -238,7 +238,7 @@ Under the hood these four verbs run git for you. The rule they live by: git may 
 ### cross-link
 
 - **Say.** "cross-link this file", "wikilink the references in", "convert backticks to wikilinks", or "retrofit links in".
-- **Outcome.** A proposal that converts backtick-quoted paths and bare prose paths in one markdown file into `[[wikilinks]]`, shown as a list and a unified diff before anything is written. Companion to `wiki-build` - cross-link writes the edges, wiki-build extracts them. Pure regex over the filesystem index, no model reasoning, free-tier accessible.
+- **Outcome.** A proposal that converts backtick-quoted paths and bare prose paths in one markdown file into `[[wikilinks]]`, shown as a list and a unified diff before anything is written. Companion to `wiki-build` - cross-link writes the edges, wiki-build extracts them. It checks each path against the files in your folder.
 - **Reads.** The one target file plus the filesystem index of existing wiki files. Matches paths using the rules in the skill.
 - **Writes.** Read-only by default. On your approval, edits the same file in place, then runs `wiki-build` to refresh the graph and appends one line to `brain/log.md`.
 - **Voice rules.** No.

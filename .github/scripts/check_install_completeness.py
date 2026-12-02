@@ -7,7 +7,7 @@ the templates, scripts, and hooks to place in the founder's working directory. I
 wizard references a file that is not in the repo - or omits a script or hook the runtime
 needs - the install is silently broken on day one. This guard would have caught:
   - _common.py missing from the scripts copy list (wiki-build.py and query.py import it)
-  - session_start_brief.py missing from the hook copy list (session-start-brief.sh calls it)
+  - .claude/hooks/session_start_brief.py missing from the hook copy list
 
 This is a static parity check run in CI on every push and PR. It does NOT execute the
 LLM-driven wizard (that cannot run headlessly); it verifies the wizard's copy contract
@@ -71,7 +71,7 @@ def main() -> int:
                 )
 
     # 3. Every hook that settings.json wires must be named in the wizard, plus the
-    #    session_start_brief.py helper that session-start-brief.sh calls at runtime.
+    #    .claude/hooks/session_start_brief.py helper used by the dispatcher.
     if SETTINGS.exists():
         settings_text = SETTINGS.read_text(encoding="utf-8")
         wired = set(re.findall(r"hooks/([A-Za-z0-9_.-]+\.(?:sh|ps1|py))", settings_text))
@@ -85,7 +85,7 @@ def main() -> int:
 
     if (HOOKS_DIR / "session_start_brief.py").exists() and "session_start_brief.py" not in wizard_text:
         failures.append(
-            "hook session_start_brief.py exists (session-start-brief.sh calls it) but the wizard never names it"
+            ".claude/hooks/session_start_brief.py exists but the wizard never names it"
         )
 
     # 4. scripts/ and templates/scripts/ must hold the same .py set: the wizard copies

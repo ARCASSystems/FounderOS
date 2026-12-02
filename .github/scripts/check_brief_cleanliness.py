@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Brief-cleanliness guard: template example blocks must not inflate a fresh install's first brief.
 
-The SessionStart brief (.claude/hooks/session-start-brief.sh and .ps1) counts live entries in the
+The SessionStart brief (.claude/hooks/session_start_brief.py) counts live entries in the
 operating files a fresh install scaffolds from templates/. Three of those counters are line-based
 and do NOT skip fenced code blocks, so a format-spec or example heading written the wrong way gets
 miscounted as a real entry and the brand-new user's very first brief lies:
@@ -38,8 +38,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent.parent
 
 # Regexes copied from the shipped hooks so this guard polices exactly what the brief would count.
-OPEN_RE = re.compile(r"Status:\s*\**OPEN")              # flags counter (session-start-brief.sh:101)
-H3_RE = re.compile(r"^###\s")                            # decisions pending counter (.sh:166-170)
+OPEN_RE = re.compile(r"Status:\s*\**OPEN")              # flags counter (.claude/hooks/session_start_brief.py)
+H3_RE = re.compile(r"^###\s")                            # decisions pending counter (.claude/hooks/session_start_brief.py)
 DECAY_RE = re.compile(r"^\s*-?\s*Decay after:\s*(.+?)\s*$")
 CONCRETE_DECAY_RE = re.compile(r"^(?:\d{4}-\d{2}-\d{2}|\d+d)$")  # a value the decay scanner resolves
 FENCE_RE = re.compile(r"^\s*```")
