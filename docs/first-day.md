@@ -12,7 +12,7 @@ This page maps the cascade. You don't need to do all of it on day one - but know
 
 ## Why a folder, and not just a good chat
 
-Worth answering before you spend the first 35 to 40 minutes, because if the answer is thin you should close this page.
+You can try one next move before deciding what to save.
 
 You already get good answers out of Claude. Four things here do not come from prompting better.
 
@@ -28,17 +28,17 @@ The trade is simple. A good chat session is a good hour. This compounds across a
 
 ---
 
-## The first run: about 35 to 40 minutes
+## The first run
 
-Three steps make up the first run: the setup interview (about 15 to 20 minutes), then the voice interview and the brand interview (about 10 minutes each). Steps 4 and 5 below are for any time after. Each step activates the skills underneath it.
+Start with the setup wizard. You can return later for the writing and brand interviews.
 
-### Step 1 - Setup wizard (about 15 to 20 minutes)
+### Step 1 - Setup wizard
 
 ```
 /founder-os:setup
 ```
 
-Walks you through about 15-20 prompts across 6 phases (identity, business, priorities, voice/brand seed, tool stack, file generation). Early on it reads which of five operator variants fits you (founder, career-mover, builder, student, team-internal) and writes `core/profile.md` - what the OS leads with for your situation. From your answers it generates: identity, profile, priorities, decisions, cadence, brain layer, role files, network stubs. It also seeds the brain with one starter flag, one pattern, one parked decision, and one log entry dated to the install, so your very first SessionStart brief shows something real instead of a blank screen.
+Start with the age check, then the Python check. The next four questions cover your work, who it is for, where it stands and what is in the way. The wizard then offers one move in chat. If you continue, it checks the folder and asks what must stay private before asking to save a file.
 
 After this step, the OS knows who you are. These skills now work end to end:
 - `/today`, `/next`
@@ -51,7 +51,7 @@ After this step, the OS knows who you are. These skills now work end to end:
 
 Anything you write through these comes out in a neutral tone. The next step fixes that.
 
-### Step 2 - Voice interview (10 min)
+### Step 2 - Voice interview
 
 ```
 /founder-os:voice-interview
@@ -69,7 +69,7 @@ After this step, the writing skills speak as you, not as Claude:
 
 If you skip this, those skills warn you and fall back to a neutral tone.
 
-### Step 3 - Brand interview (10 min)
+### Step 3 - Brand interview
 
 ```
 /founder-os:brand-interview

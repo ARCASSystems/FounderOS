@@ -200,6 +200,8 @@ Run `verify` and show the founder its one-screen report (the nine substrate chec
 Keep it to the report plus one or two lines of plain reading. Do not turn a clean result into a lecture.
 
 ### 6.3 Backlog and finish line
+
+For any discovery question still open, keep its section number and the task that needs it. Include 0.7 for a later work preference session and 0.9 for optional tool logging if deferred. When the person returns to one of those tasks, use the original question in that section.
 Show any skipped or deferred items from the setup. Save them to `core/setup-backlog.md` as a simple markdown list under the heading `## Setup Backlog`. Create the file if it does not exist. Do not scatter deferred items across other files.
 
 Echo the backlog back in the session, split so the founder knows what actually blocks them versus what can wait:

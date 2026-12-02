@@ -4,6 +4,34 @@ Load this when you start the wizard. It covers the adults-only question, the Pyt
 
 ---
 
+## Fresh folder: one move before the first save
+
+Use this route only on a fresh install. Keep the reset and resume routes in the setup skill. Start with the exact adult question in 0.A. Wait for a clear yes. Run the three Python checks in 0.P as directed. Stop if the check fails. Briefly explain that this folder is for one person and works while Claude Code is open. If the person wants to stop, stop.
+
+The age question counts as question one. Ask the next four in order, one at a time. Use answers already given. A person can skip any of these four. Keep the answers in this chat.
+
+2. What are you working on, in your role?
+3. Who is this work for?
+4. Where does that stand today?
+5. What is the main thing stopping you from taking the next step?
+
+Offer one action in chat now. Tie it to their blocker and say what result to look for. For a venture, use the test and target rules in `founder-next-move` with the facts they gave. Before proposing a test, read any existing progress card. If a test is open, use its original target and wait for the founder's decision. Until they know they may take orders, suggest a way to learn about the problem. For an operator, stay within the work they own. For a learner, name one thing to practise. If a missing fact prevents a useful suggestion, make finding that fact the action. Do not run a writer, refresh a snapshot or record a run for this preview.
+
+After showing the action, offer to keep its target in `context/progress-card.md` or continue setup. A stop leaves the answers in chat. Before saving anything, run the existing-folder check in 0.6, settle the destination (including the vault choice in 0.5 if relevant), and ask the privacy questions in 0.8. Name each file you want to write, including any progress marker, and wait for a yes. A yes to the card covers that file only. Never replace an open test. If the person closes the chat before saving, a fresh chat can only recover answers that were saved.
+
+Use the “Want to keep going?” check in 0.0 when offering to continue after the move. Count this as consent, separate from discovery. Finish phase 0 once the destination, privacy and consent are settled. During later phases, return to the original questions below **when the answer is first needed**. Keep their wording and skip rules. Do not repeat an answer or run the list as another interview.
+
+| When | Questions to return to |
+|---|---|
+| Drafting identity and profile in phase 1 | 0.1 name and work, 0.2 roster if needed, 0.2.1 role, 0.2.2 profile check, 0.2.5 positioning and 0.2.6 founder or operator details. Use the four chat answers first. |
+| Choosing where the files go | 0.5 knowledge store and vault follow-up, 0.6 existing setup and 0.8 privacy. Repeat the folder check if the destination changes. |
+| Setting up the weekly plan or first project | 0.3 active work, 0.4 priorities and 0.5.5 time zone. |
+| Choosing a tool or filling its stack entry | 0.5 email, calendar, customer tracker and main channel. Ask 0.5.2 when choosing mobile capture and 0.2.7 when the business model first matters. |
+| Setting work preferences | Offer 0.7 at a later preference session. Until then leave those fields open. |
+| Choosing tool-call logging | Offer 0.9 when the person wants a record of tool use. Leave logging off until they opt in. |
+
+Leave optional fields empty or use their existing unset value. Keep outstanding questions in the setup backlog with their section numbers so the person can return to them. If setup resumes, use its marker and the saved answers. Continue at the first missing detail needed for that phase.
+
 ## Phase 0.A: Adults only (the first question, before the Python check)
 
 Before anything else, the Python check included, ask one plain question and wait for the answer:
@@ -20,7 +48,7 @@ Never ask for a date of birth. This is the product's own floor, and it is not an
 
 ## Phase 0.P: Python preflight (runs right after Phase 0.A)
 
-Founder OS needs Python 3.11+ for its runtime scripts, and the wizard is about to ask 15 to 20 minutes of questions. Check for Python FIRST, so a missing prerequisite surfaces before the founder invests that time, not after.
+Check for Python 3.11 or newer before the interview.
 
 Probe in this order and stop at the first one that answers with version 3.11 or higher:
 
@@ -30,9 +58,9 @@ Probe in this order and stop at the first one that answers with version 3.11 or 
 
 Three spellings because machines differ: bare `python3` is unreliable on Windows (it often triggers the Microsoft Store stub instead of a real interpreter), and `py` exists only on Windows. Remember WHICH spelling answered and use that same spelling for every script the wizard runs later.
 
-- **One of the three answers with 3.11+:** say nothing about it (a passing preflight is invisible) and continue to Phase 0.0.
-- **One answers but below 3.11:** say plainly: "Your machine has Python [found version], and Founder OS needs 3.11 or newer. Install the current version from python.org/downloads (about two minutes). Then close Claude Code completely and open this folder again, because an app that is already open cannot see a program installed after it started. On Windows, if a Claude icon stays next to the clock, right-click it and choose Quit. Then say 'set up Founder OS' again. Everything else is ready. Stuck? The troubleshooting page that ships with Founder OS, docs/troubleshooting.md, covers the common snags." Then stop the wizard.
-- **All three miss:** say plainly: "One thing to install before we start: Python, the free engine the Founder OS scripts run on. Download it at python.org/downloads and pick 3.11 or newer. On Windows, tick 'Add python.exe to PATH' in the installer. Then close Claude Code completely and open this folder again, because an app that is already open cannot see a program installed after it started. On Windows, if a Claude icon stays next to the clock, right-click it and choose Quit. Then say 'set up Founder OS' again and we start from here. Stuck? The troubleshooting page that ships with Founder OS, docs/troubleshooting.md, covers the common snags." Then stop the wizard. Do NOT run the interview first - twenty minutes of answers against an engine that cannot run is the wrong order.
+- **One of the three answers with 3.11+:** say nothing about it (a passing preflight is invisible) and start the fresh-folder preview above. On a reset, continue to Phase 0.0.
+- **One answers but below 3.11:** say plainly: "Your machine has Python [found version], and Founder OS needs 3.11 or newer. Install the current version from python.org/downloads. Then close Claude Code completely and open this folder again, because an app that is already open cannot see a program installed after it started. On Windows, if a Claude icon stays next to the clock, right-click it and choose Quit. Then say 'set up Founder OS' again. Everything else is ready. Stuck? The troubleshooting page that ships with Founder OS, docs/troubleshooting.md, covers the common snags." Then stop the wizard.
+- **All three miss:** say plainly: "One thing to install before we start: Python, the free engine the Founder OS scripts run on. Download it at python.org/downloads and pick 3.11 or newer. On Windows, tick 'Add python.exe to PATH' in the installer. Then close Claude Code completely and open this folder again, because an app that is already open cannot see a program installed after it started. On Windows, if a Claude icon stays next to the clock, right-click it and choose Quit. Then say 'set up Founder OS' again and we start from here. Stuck? The troubleshooting page that ships with Founder OS, docs/troubleshooting.md, covers the common snags." Then stop the wizard. Do NOT run the interview first - check the engine first.
 - **The founder says they installed Python but the probes still miss:** the open app is almost always still holding the old program list. Repeat the close-and-reopen step in one line before anything else, then point to `docs/troubleshooting.md` (the Microsoft Store line and the Mac developer-tools pop-up are both there).
 
 ---
@@ -51,10 +79,10 @@ Say (verbatim, or close paraphrase matching the user's tone):
 
 Routing:
 
-- If the user says "yes" / "go" / "continue" / any positive signal: proceed to Phase 0.1.
+- If the user says "yes" / "go" / "continue" / any positive signal: on a fresh install, continue from the preview using the table above. On a reset, proceed to Phase 0.1.
 - If the user asks a question first: answer it briefly, then ask the framing question again. Do not start Phase 0.1 until you have a clean yes.
 - If the user says at any point that they are under 18, stop as Phase 0.A says, even after a yes there.
-- If the user says they wanted team-shared or always-on: name the gap honestly. "That's not what Founder OS ships today. The personal version takes about 15 to 20 minutes to set up. Want that, or stop here?" Respect a stop.
+- If the user says they wanted team-shared or always-on: name the gap honestly. "That's not what Founder OS ships today. This version is for one person. Want that, or stop here?" Respect a stop.
 
 Do not skip this phase. Users who arrived via "set up Founder OS" benefit from the reset too - "Founder OS" is ambiguous to a first-time reader and the rest of the wizard assumes a clean expectation contract.
 
@@ -62,7 +90,7 @@ Do not skip this phase. Users who arrived via "set up Founder OS" benefit from t
 
 ## PHASE 0: DISCOVERY
 
-Ask these questions one at a time. Record answers internally.
+On the fresh-folder route, use these sections at the points listed above. Ask one question at a time. Hold answers in chat until the founder agrees to save them.
 
 ### 0.1 Who Are You?
 Ask: "Let's set up your Founder OS. First - what's your name, and what do you do? Give me the one-sentence version of your business (or businesses if you run more than one)."

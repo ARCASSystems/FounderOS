@@ -22,6 +22,8 @@ If the user passed "reset": make sure the backup in `SKILL.md` ("Already set up?
 ## PHASE 1: IDENTITY + GLOBAL LAYER
 
 ### 1.1 Identity File
+
+For a fresh install, use the answers from the chat first. Ask the original questions in discovery 0.1 through 0.2.6 only for missing identity and profile details. Apply the role and learning-only branches there. Leave deferred preferences unset. Name the files before asking to save them.
 Using discovery answers, draft `core/identity.md`. Read the template from `templates/identity.md` for structure. Personalize with their actual background, positioning, work style, decision style, communication preferences, and overwhelm triggers.
 
 The `## Positioning` section is load-bearing. Populate:

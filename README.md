@@ -8,7 +8,7 @@
 
 ![Doc and Install Parity](https://github.com/ARCASSystems/FounderOS/actions/workflows/doc-parity.yml/badge.svg) ![guardian](https://github.com/ARCASSystems/FounderOS/actions/workflows/guardian.yml/badge.svg) ![LinkedIn Pack Acceptance](https://github.com/ARCASSystems/FounderOS/actions/workflows/linkedin-pack.yml/badge.svg)
 
-Get an operating system with your first team already on it: five named digital employees with written job descriptions, a brain that keeps everything you tell it and invents nothing, and your working life - clients, pipeline, decisions, the week - modelled in files you own. Six files run your company, or the part of one you run. Claude works from them every session.
+Founder OS comes with five digital employees. Each has a written job. Your clients, pipeline and decisions live in files you own.
 
 Built from markdown and Python because every AI reads both. The model is the part you will swap one day. The brain is the part you keep.
 
@@ -30,9 +30,9 @@ Owned by you. Runs locally in Claude Code. Talk to it.
 
 Install, answer the wizard's questions, and by the end of the first sitting:
 
-- **An OS built around your actual work.** The wizard interviews you - what you run, who waits on you, what is stuck - and writes your six operating files from the answers, filled, not blank. The deeper layers are named waits, not surprises: quarterly targets and business-context rows arrive marked for you to fill, and voice and brand are two ten-minute interviews you run right after.
+- **An OS built around your actual work.** The wizard interviews you - what you run, who waits on you, what is stuck - and writes your six operating files from the answers, filled, not blank. The deeper layers are named waits, not surprises: quarterly targets and business-context rows arrive marked for you to fill, and voice and brand are two separate interviews you run right after.
 - **Your first team, named and chartered.** A daily assistant, a next-move caller, a capture filer, an account manager, and a reviewer that audits the other four. Each has a written job description, a list of exactly what it may touch, and a track record that starts empty and fills as you grade its runs. All five start gated: they propose, you decide.
-- **A brain that remembers and does not invent.** What you tell it lands in plain markdown: log, flags, patterns, parked decisions, knowledge. Raw dumps are captured whole; meetings and passing facts file with your confirm. A name or number said once stays marked unconfirmed until you confirm it, and money figures and contact details never enter the provisional ledger at all, by design.
+- **Notes you can check.** After setup, the capture hook can save a rant when capture is on. For other kinds of notes, Claude can suggest what to keep and ask before filing it. A name or number can stay unconfirmed until you check it.
 - **Your digital infrastructure, modelled.** Clients and leads, today and the week, decisions made and parked, your network, your tool stack, and the two profile slots your voice and brand interviews fill. One folder you can read, back up, move, or delete.
 - **A gate between a draft and a send.** The OS writes the client update, the follow-up, the proposal, and its skills are written to draft and stop. For the five starter roles that line is also in each role's charter and its skill's declared tool list, kept identical and audited for drift - a written contract, not a polite request in a prompt.
 
@@ -42,19 +42,19 @@ If you stop using it, you lose nothing: it is a folder of files you can read wit
 
 ## The one habit that makes it compound
 
-Tell it what happened. Say what you did, what someone said, what is stuck - typed, dictated, or pasted in from your phone. A session that hears something worth keeping writes it into your files, so the next session starts warmer than this one; captures land raw, and one word ("dream") distils them into patterns, flags, and parked decisions. Once a week, close the loop: the retro offers the distil pass if captures are sitting raw, rolls the week, forces a keep-or-kill on every stall, and grades the team, so the roles that perform earn more room. Seconds a day, twenty minutes a week. Everything else in here compounds off those two habits.
+Tell it what happened. Review what was saved before you rely on it. Say “dream” to review raw captures for patterns, flags and decisions.
 
 ## Who runs this
 
 You run the business, run a P&L inside one, or run a role inside one. Owner, agency lead, consultancy head, head of department, the employee a whole workstream lands on. If work stops with you, this fits, and the wizard reads which one you are and shapes the OS to it:
 
-- **The founder.** The North Star is the next paying customer. The pipeline, the cadence, and the next-move caller all point at it.
+- **The founder.** Choose one step toward a paying customer. You speak to buyers and make the sale. Until you know you may take orders, use the step to learn how buyers handle the problem today.
 - **The employee a workstream lands on.** You tell the wizard who you answer to and what is yours to own. The next-move caller aims at the work you own, and the account manager drafts the status update to whoever is waiting on it.
 - **The career-mover, the builder, the student.** Same brain, same capture, same cadence, led by what your situation needs. The next-move engine speaks founder and operator today, and a student with an idea gets a first test from one line; for the rest it says so honestly instead of pretending.
 
-You are sharp but your day is chopped into thirty-minute pieces. You have tried productivity templates that promised the world and quietly stopped getting opened by week three. This is not a template. It is an operating layer: it listens, routes, forgets nothing, and pushes back when you are about to ship something half-baked.
+You can return to the notes you chose to keep.
 
-## Prove it in ten minutes, offline
+## Try it offline
 
 Most of the claims above are checkable on your machine without trusting us:
 
@@ -176,7 +176,7 @@ The OS routes on natural language. Say what you need ("set up my voice profile",
 
 ### Your first session, in nine sentences
 
-Setup ends by telling you who you have. This is what to type next. Say these out loud or paste them; none of them is a command you have to remember, and every one works on a fresh install (number 9 will offer the ten-minute voice interview first, so drafts sound like you and not like a template).
+Setup ends by telling you who you have. This is what to type next. Type or paste one of these requests. For number 9, start with the writing style interview.
 
 1. `What's on for today?`
 2. `Log this: <whatever just happened>`
@@ -257,12 +257,12 @@ Cowork is merging into the main Claude app (Pro and Max first), and from 6 Octob
 
 ---
 
-## Setup ladder (the four steps add up to about 45 minutes - stop after step 2 and come back any time)
+## Setup ladder
 
-1. **Install** - pick an [install path](#install) above (5 min). If your install uses git (curl or clone paths, or after "own my history"), setup wires the privacy guard for you; `./scripts/install-git-hooks.sh` re-wires it by hand if you ever need to. Out of the box it already blocks committed secrets (API keys, tokens, bot tokens, PEM private keys, passwords inside a link) and AI-attribution trailers - no config needed. To also block private names, open `scripts/private-name-patterns.txt` and add the names that must never enter your files (`\bClientName\b` - a client under NDA, a person you keep off the record); the name check stays off until that file has a pattern, while the secret and AI-attribution checks run regardless. Do not add your own name: once you own your history, your identity file is tracked by design, and your own name as a pattern would block every save that touches it. The file is gitignored, so the names in it never enter your history or any push. On a ZIP install this step waits until you turn on version history - there is nothing to wire before then.
-2. **Say "set up Founder OS"** (or run `/setup`, or `/founder-os:setup` on a plugin install) - the wizard builds your operating layer from your answers (about 15 to 20 minutes). It reads which kind of operator you are (founder, career-mover, builder, student) so the OS leads with what your situation needs, and seeds your brain with a starter flag, pattern, parked decision, and log entry so your first session is not a blank screen.
-3. **Say "set up my voice profile"** (or run `/founder-os:voice-interview`) - so every writing skill sounds like you, not Claude (10 min)
-4. **Say "set up my brand profile"** (or run `/founder-os:brand-interview`) - so every deliverable looks like you (10 min). Three interviews exist and do different jobs: voice-interview = how YOU write, brand-interview = how your documents LOOK, brand-voice-interview = how a BRAND you run writes (only if you run one)
+1. **Install** - pick an [install path](#install) above. If your install uses git (curl or clone paths, or after "own my history"), setup wires the privacy guard for you; `./scripts/install-git-hooks.sh` re-wires it by hand if you ever need to. Out of the box it already blocks committed secrets (API keys, tokens, bot tokens, PEM private keys, passwords inside a link) and AI-attribution trailers - no config needed. To also block private names, open `scripts/private-name-patterns.txt` and add the names that must never enter your files (`\bClientName\b` - a client under NDA, a person you keep off the record); the name check stays off until that file has a pattern, while the secret and AI-attribution checks run regardless. Do not add your own name: once you own your history, your identity file is tracked by design, and your own name as a pattern would block every save that touches it. The file is gitignored, so the names in it never enter your history or any push. On a ZIP install this step waits until you turn on version history - there is nothing to wire before then.
+2. **Say "set up Founder OS"** (or run `/setup`, or `/founder-os:setup` on a plugin install). Start with one next move in chat. You can choose what to save. Later, the first brief may show an overdue example flag dated 2024. It came with the folder.
+3. **Say "set up my voice profile"** (or run `/founder-os:voice-interview`) to set your writing style.
+4. **Say "set up my brand profile"** (or run `/founder-os:brand-interview`) - so every deliverable looks like you. Three interviews exist and do different jobs: voice-interview = how YOU write, brand-interview = how your documents LOOK, brand-voice-interview = how a BRAND you run writes (only if you run one)
 
 After that, say "check my OS readiness" to audit the OS any time, "what's on for today?" for a one-screen view of today, and "what should I do next?" for one recommended action. (On a plugin install the commands are `/founder-os:status`, `/founder-os:today` and `/founder-os:next`. On a ZIP, clone or curl install they are `/today` and `/next`, and the readiness check is best asked for in words, because Claude Code's own `/status` screen takes that name.) Full first-day path in [docs/first-day.md](docs/first-day.md). Full per-command reference in [docs/commands.md](docs/commands.md). Full per-skill reference (outcome, reads, writes, voice rules, prereqs, follow-ups) in [docs/skills.md](docs/skills.md).
 

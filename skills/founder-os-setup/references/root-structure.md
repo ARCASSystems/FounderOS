@@ -8,6 +8,8 @@ Load this when identity and the global layer are done. It builds the full folder
 
 ### 2.1 Choose Location
 
+Use the destination already agreed after the preview. If it changes, check the new folder and its privacy needs before writing there.
+
 The founder must end up with ONE folder they think of as "my OS." Where it lands depends on how setup was reached. Detect which case you are in before asking anything:
 
 - **Setup is running inside the cloned repo** (the curl or git-clone paths - the current working directory contains both `.claude-plugin/` and `.git/`): set up IN PLACE, right here. This folder becomes the single folder the founder owns - their data, the hooks, and the commands all live together. Do NOT ask for a different location and do NOT create a second folder. Confirm in plain language: "Setting up your OS in this folder: [cwd]. This is yours - a normal git repo you can back up, move, or fork. Nothing phones home." Then build the structure below into the current folder.
@@ -319,6 +321,8 @@ The pre-commit guard backstops this order: it refuses any commit while personal 
 Then confirm with the founder that the guard is live. Out of the box it already blocks committed secrets (API keys, tokens, bot tokens, PEM private keys, passwords inside a link) and AI-attribution trailers. It never refuses a save for the product's own writing rules, so a pasted email with a long dash saves fine. The NAME check stays inactive until `scripts/private-name-patterns.txt` has at least one pattern - patterns are for names that must never enter their files (a client under NDA), NEVER the founder's own name, which is tracked in their identity file by design. The file is gitignored, so the names in it never enter your history or any push.
 
 ### 2.4 First Weekly Sprint
+If the work, priorities or time zone are still missing, use the original questions in discovery 0.3, 0.4 and 0.5.5 here.
+
 Ask: "Let's set your first weekly sprint. You mentioned these priorities: [list from 0.4]. Which of these are MUST DO this week (max 3), which are SHOULD DO, and which can wait?"
 
 Write the answers into `cadence/weekly-commitments.md`.

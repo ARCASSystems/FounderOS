@@ -75,6 +75,8 @@ If they don't have a task yet (no active clients, pre-revenue, just starting), s
 
 ### 5.0 Write Tool Stack to stack.json
 
+Ask any missing tool questions from discovery 0.5 as their fields come up. Use 0.2.7 for the business model. Offer 0.5.2 when choosing how to capture notes away from the laptop. Keep skipped fields empty.
+
 Take the tool-stack answers captured in Phase 0.5 (knowledge base, email, calendar, automation, CRM, file storage, meeting notes, voice input, server, prospecting DB, video tool, booking, primary channel) plus the business model confirmed in Phase 0.2.7, and write them to `stack.json` at the Founder OS root.
 
 Steps:
