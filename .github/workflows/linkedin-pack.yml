@@ -21,3 +21,25 @@ jobs:
 
       - name: Run tracked LinkedIn pack acceptance suite
         run: python3 -m unittest discover -s .github/tests -p "test_*.py" -v
+
+  start-files:
+    # The double-click start files, on the three systems a founder may have.
+    # On a Mac runner the .command runs under the Mac's own bash, with Apple's
+    # boxes answered by a stand-in. On a Windows runner the .bat and the form
+    # script run for real. Nothing is opened on any of them.
+    name: Start files on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    if: github.repository == 'ARCASSystems/FounderOS'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the start-file door tests
+        run: python -m unittest discover -s .github/tests -p "test_start_door.py" -v

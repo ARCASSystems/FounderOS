@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Start Founder OS - double-click this file to begin (Mac).
 #
-# What it does: opens Claude Code in this folder. On a fresh install it
-# starts the setup wizard for you; after that it just opens your OS.
+# What it does: opens your AI tool in this folder (Claude Code, unless you
+# pick Codex or Gemini CLI in the first box). On a fresh install it starts
+# the setup wizard for you. After that it just opens your OS.
 # It installs nothing and sends nothing anywhere.
 #
 # First run on a Mac: if macOS blocks this file because it cannot verify the
@@ -24,7 +25,70 @@ for p in "$HOME/.local/bin" "/usr/local/bin" "/opt/homebrew/bin" "$HOME/.claude/
 done
 export PATH
 
-if ! command -v claude >/dev/null 2>&1; then
+# The door. On a folder nobody has set up yet, two small boxes ask your name
+# and which AI tool you will use (Claude Code, Codex or Gemini CLI). The
+# answers go to state/onboarding.json in this folder and nowhere else. No
+# password and no key is asked for: you sign in inside the tool, with your own
+# account. Cancel either box and nothing is saved and Claude Code opens, as it
+# always has. To pick again, delete state/onboarding.json.
+# The boxes are Apple's own (osascript). Not yet run by us on a real Mac.
+os_tool=""
+answers="state/onboarding.json"
+if [ ! -e "$answers" ] && [ ! -s "state/setup-complete.json" ] && [ ! -s "state/setup-progress.json" ] \
+   && [ ! -f "core/identity.md" ] && [ "${FOUNDER_OS_NO_FORM:-}" != "1" ] \
+   && [ "$(uname -s)" = "Darwin" ] && command -v osascript >/dev/null 2>&1; then
+  os_pick=""
+  if os_name="$(osascript -e 'text returned of (display dialog "What should we call you?" default answer "" with title "Founder OS" buttons {"Cancel", "Next"} default button "Next")' 2>/dev/null)"; then
+    os_pick="$(osascript -e 'choose from list {"Claude Code - everything works", "Codex - step by step, not yet run by us", "Gemini CLI - step by step, not yet run by us"} with title "Founder OS" with prompt "Which AI tool will you use? You sign in inside the tool, with your own account. Founder OS never sees your password." default items {"Claude Code - everything works"}' 2>/dev/null)" || os_pick=""
+  fi
+  case "$os_pick" in
+    Claude*) os_picked="claude" ;;
+    Codex*) os_picked="codex" ;;
+    Gemini*) os_picked="gemini" ;;
+    *) os_picked="" ;;
+  esac
+  if [ -n "$os_picked" ]; then
+    mkdir -p state
+    clean_name="$(printf '%s' "$os_name" | tr -d '"\\' | tr '\n\r\t' '   ' | cut -c1-80)"
+    printf '{"name":"%s","tool":"%s","answered":"%s"}' "$clean_name" "$os_picked" "$(date +%Y-%m-%d)" > "$answers"
+  fi
+fi
+# The boxes write the tool as "tool":"codex" with no spaces. A file edited by
+# hand into another shape reads as Claude Code, the full route.
+if [ -s "$answers" ]; then
+  case "$(cat "$answers")" in
+    *'"tool":"codex"'*) os_tool="codex" ;;
+    *'"tool":"gemini"'*) os_tool="gemini" ;;
+  esac
+fi
+
+tool_name=""
+tool_page=""
+if [ "$os_tool" = "codex" ]; then
+  tool_name="Codex"
+  tool_page="https://developers.openai.com/codex/cli/"
+elif [ "$os_tool" = "gemini" ]; then
+  tool_name="Gemini CLI"
+  tool_page="https://github.com/google-gemini/gemini-cli"
+fi
+
+if [ -n "$os_tool" ] && ! command -v "$os_tool" >/dev/null 2>&1; then
+  echo ""
+  echo "$tool_name was not found on this Mac. Opening its page now:"
+  echo "  $tool_page"
+  echo "Install it, then double-click this file again."
+  echo ""
+  echo "Picked the wrong tool? Delete the file state/onboarding.json in this"
+  echo "folder and double-click this file again."
+  echo ""
+  echo "Stuck? See docs/troubleshooting.md in this folder."
+  echo ""
+  open "$tool_page" 2>/dev/null || true
+  read -r -p "Press Enter to close this window..."
+  exit 1
+fi
+
+if [ -z "$os_tool" ] && ! command -v claude >/dev/null 2>&1; then
   # The desktop-app route below follows Anthropic's docs: the app includes
   # Claude Code but does not add the claude command to PATH, so this file
   # cannot open it. Not yet watched on a fresh install.
@@ -99,6 +163,35 @@ fi
 # started and did not finish. Resuming that is recoverable. Opening silently,
 # which is what completion-wins did, is the exact failure these markers exist
 # to end.
+if [ -n "$os_tool" ]; then
+  echo "Opening $tool_name in this folder. The first time, it asks you to sign in"
+  echo "with your own account. Founder OS never sees your password."
+  echo "We have not run Founder OS in $tool_name ourselves yet. It reads the same"
+  echo "files and follows setup step by step, with no slash commands."
+  echo ""
+fi
+if [ "$os_tool" = "codex" ]; then
+  # Codex takes the first message as an argument (codex --help, 0.45.0, read
+  # 3 Dec 2026).
+  if [ -s "state/setup-progress.json" ]; then
+    exec codex "continue Founder OS setup where it left off"
+  elif [ -s "state/setup-complete.json" ] || [ -f "core/identity.md" ]; then
+    exec codex
+  else
+    exec codex "set up Founder OS"
+  fi
+fi
+if [ "$os_tool" = "gemini" ]; then
+  # Gemini CLI is opened plain and you type the first line yourself: we have
+  # not run Founder OS in it, so this file passes it nothing unchecked.
+  if [ -s "state/setup-progress.json" ]; then
+    echo "When it opens, type: continue Founder OS setup where it left off"
+  elif [ ! -s "state/setup-complete.json" ] && [ ! -f "core/identity.md" ]; then
+    echo "When it opens, type: set up Founder OS"
+  fi
+  echo ""
+  exec gemini
+fi
 if [ -s "state/setup-progress.json" ]; then
   exec claude "continue Founder OS setup where it left off"
 elif [ -s "state/setup-complete.json" ]; then

@@ -1,8 +1,9 @@
 @echo off
 rem Start Founder OS - double-click this file to begin (Windows).
 rem
-rem What it does: opens Claude Code in this folder. On a fresh install it
-rem starts the setup wizard for you; after that it just opens your OS.
+rem What it does: opens your AI tool in this folder (Claude Code, unless you
+rem pick Codex or Gemini CLI in the first window). On a fresh install it
+rem starts the setup wizard for you. After that it just opens your OS.
 rem It installs nothing and sends nothing anywhere.
 rem
 rem If Windows showed a security warning before running this: that is normal
@@ -34,6 +35,30 @@ if exist "desktop.ini" if exist "assets\arcas.ico" (
   attrib +r "%~dp0." >nul 2>nul
 )
 
+rem -- The door. On a folder nobody has set up yet, one small window asks two
+rem -- things: your name, and which AI tool you will use (Claude Code, Codex or
+rem -- Gemini CLI). The answers go to state\onboarding.json in this folder and
+rem -- nowhere else. No password and no key is asked for: you sign in inside
+rem -- the tool, with your own account. Cancel the window, or run this on a
+rem -- machine without PowerShell, and nothing is saved and Claude Code opens,
+rem -- as it always has. To pick again, delete state\onboarding.json.
+set "OS_TOOL="
+set "OS_FRESH=1"
+if exist "state\onboarding.json" set "OS_FRESH="
+if exist "state\setup-complete.json" set "OS_FRESH="
+if exist "state\setup-progress.json" set "OS_FRESH="
+if exist "core\identity.md" set "OS_FRESH="
+if defined OS_FRESH if exist "scripts\start-form.ps1" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\start-form.ps1" >nul 2>nul
+)
+rem -- The form writes the tool as "tool":"codex" with no spaces. A file edited
+rem -- by hand into another shape reads as Claude Code, the full route.
+if exist "state\onboarding.json" (
+  findstr /i /c:"\"tool\":\"codex\"" "state\onboarding.json" >nul 2>nul && set "OS_TOOL=codex"
+  findstr /i /c:"\"tool\":\"gemini\"" "state\onboarding.json" >nul 2>nul && set "OS_TOOL=gemini"
+)
+if defined OS_TOOL goto tool_checked
+
 rem -- Is Claude Code installed? A double-click starts with the PATH Windows
 rem -- had at sign-in, so a fresh install of Claude Code is often not on it
 rem -- yet. Look in the two places its installers put it before saying it is
@@ -44,6 +69,7 @@ where claude >nul 2>nul
 if errorlevel 1 if exist "%APPDATA%\npm\claude.cmd" set "PATH=%APPDATA%\npm;%PATH%"
 where claude >nul 2>nul
 if errorlevel 1 goto no_claude
+:tool_checked
 
 rem -- Early heads-up only: Python 3.11+ check. The setup wizard runs the
 rem -- real preflight; this just saves you a surprise twenty minutes in.
@@ -85,6 +111,8 @@ rem -- Finishing setup deletes the progress marker, so the two never coexist in
 rem -- a healthy install; when they do, the last thing that happened was a setup
 rem -- that started and did not finish. Resuming is recoverable; opening
 rem -- silently is the failure these markers exist to end.
+if /i "%OS_TOOL%"=="codex" goto open_codex
+if /i "%OS_TOOL%"=="gemini" goto open_gemini
 if defined OS_MID (
   claude "continue Founder OS setup where it left off"
 ) else (
@@ -121,4 +149,79 @@ echo.
 echo Stuck? See docs/troubleshooting.md in this folder.
 echo.
 start "" "https://claude.com/download"
+pause
+goto :eof
+
+:open_codex
+rem -- Codex takes the first message as an argument (codex --help, 0.45.0,
+rem -- read 3 Dec 2026). It asks for its own sign-in the first time it runs.
+where codex >nul 2>nul
+if errorlevel 1 if exist "%APPDATA%\npm\codex.cmd" set "PATH=%APPDATA%\npm;%PATH%"
+where codex >nul 2>nul
+if errorlevel 1 goto no_codex
+echo Opening Codex in this folder. The first time, Codex asks you to sign in
+echo with your own account. Founder OS never sees your password.
+echo We have not run Founder OS in Codex ourselves yet. It reads the same
+echo files and follows setup step by step, with no slash commands.
+echo.
+if defined OS_MID (
+  codex "continue Founder OS setup where it left off"
+) else (
+  if defined OS_DONE (
+    codex
+  ) else (
+    if exist "core\identity.md" (
+      codex
+    ) else (
+      codex "set up Founder OS"
+    )
+  )
+)
+goto :eof
+
+:open_gemini
+rem -- Gemini CLI is opened plain and you type the first line yourself: we
+rem -- have not run Founder OS in it, so this file passes it nothing unchecked.
+where gemini >nul 2>nul
+if errorlevel 1 if exist "%APPDATA%\npm\gemini.cmd" set "PATH=%APPDATA%\npm;%PATH%"
+where gemini >nul 2>nul
+if errorlevel 1 goto no_gemini
+echo Opening Gemini CLI in this folder. The first time, it asks you to sign in
+echo with your own account. Founder OS never sees your password.
+echo We have not run Founder OS in Gemini CLI ourselves yet. It reads the same
+echo files and follows setup step by step, with no slash commands.
+echo.
+if defined OS_MID echo When it opens, type: continue Founder OS setup where it left off
+if not defined OS_MID if not defined OS_DONE if not exist "core\identity.md" echo When it opens, type: set up Founder OS
+echo.
+  gemini
+goto :eof
+
+:no_codex
+echo.
+echo Codex was not found on this computer. Opening its install page now:
+echo   https://developers.openai.com/codex/cli/
+echo Install it, then double-click this file again.
+echo.
+echo Picked the wrong tool? Delete the file state\onboarding.json in this
+echo folder and double-click this file again.
+echo.
+echo Stuck? See docs/troubleshooting.md in this folder.
+echo.
+start "" "https://developers.openai.com/codex/cli/"
+pause
+goto :eof
+
+:no_gemini
+echo.
+echo Gemini CLI was not found on this computer. Opening its page now:
+echo   https://github.com/google-gemini/gemini-cli
+echo Install it, then double-click this file again.
+echo.
+echo Picked the wrong tool? Delete the file state\onboarding.json in this
+echo folder and double-click this file again.
+echo.
+echo Stuck? See docs/troubleshooting.md in this folder.
+echo.
+start "" "https://github.com/google-gemini/gemini-cli"
 pause

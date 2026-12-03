@@ -132,6 +132,7 @@ SHIPPED_SCRIPTS=(
   private-name-patterns.txt.template query.py register_census.py
   render-playbook.py render-skills.py scrape.py selfdoc_check.py
   session_changes.py set_folder_icon.sh skill_health.py skills_sync.py
+  start-form.ps1
   unconfirmed_facts.py unit_math.py user-prompt-capture.py verify.py
   what-to-change.py where.py wiki-build.py writing_scorecard.py
 )

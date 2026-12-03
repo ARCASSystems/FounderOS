@@ -24,7 +24,11 @@ Three steps and one sentence typed. The gentlest path there is.
 2. Right-click the file and choose **Extract All** (Windows) or double-click it (Mac). Windows puts a folder inside a folder - open the inner one, called **Founder OS**, the one that contains `CLAUDE.md`. Move it wherever you keep your work. It is already named, so there is nothing to rename.
 3. Open the folder in Claude Code and say **"set up Founder OS"**. Two ways in:
    - **No terminal - the Claude desktop app.** Download it from [claude.com/download](https://claude.com/download), sign in, open the **Code** tab, click the folder control under the prompt box, and pick the Founder OS folder. The desktop app includes Claude Code, so nothing else is installed. This route follows Anthropic's docs, and we have not yet watched a fresh install run it.
-   - **With the Claude Code terminal tool.** Double-click **Start Founder OS** (the file ending `.bat` on Windows, the one ending `.command` on a Mac). It opens Claude Code in the folder and starts the setup wizard for you. After setup, the same double-click just opens your OS - it is the standing front door, not a one-time installer.
+   - **With the Claude Code terminal tool.** Double-click **Start Founder OS** (the file ending `.bat` on Windows, the one ending `.command` on a Mac). The first time, a small window asks two things: your name, and which AI tool you will use. Then it opens that tool in the folder and starts the setup wizard for you. After setup, the same double-click just opens your OS - it is the standing front door, not a one-time installer.
+     - **What the window keeps.** Your two answers go into `state/onboarding.json` in this folder and nowhere else. It asks for no password and no key. You sign in inside the tool, with your own account, and the tool keeps that sign-in, not Founder OS. Close the window without answering and Claude Code opens, as before.
+     - **Picking again.** Delete `state/onboarding.json` and double-click the start file.
+     - **A key instead of a subscription.** Each tool asks for it at its own sign-in. Keys for the things you connect later (a messaging bot, a voice service) go in the `.env` file in this folder, which you type into yourself. Never paste a key into the chat.
+     - **Not yet run by us:** the Mac boxes on a real Mac, and setup inside Codex or Gemini CLI. On Windows every route the start file takes is covered by tests, and the window has been drawn and checked. Nobody has clicked through it on a fresh laptop yet.
 
 First-run notes, so nothing surprises you:
 
@@ -248,6 +252,7 @@ Founder OS is plain markdown, so other agents can read it. Here is exactly what 
 
 - **The setup wizard, the slash commands, the hooks and the session brief run in Claude Code.** That is where Founder OS is built and tested.
 - **In Codex or Gemini CLI** you can read the files, and you can follow `skills/founder-os-setup/SKILL.md` by hand, one question at a time. You do it without the hooks, the commands or the session brief. We have not tested that path.
+- **The start file can open either one for you.** Pick Codex or Gemini CLI in its first window and it opens that tool in the folder, or opens the tool's install page if it is not on your computer. Codex is given "set up Founder OS" as its first line. Gemini CLI opens plain and the start file tells you what to type. What each tool costs and which plans include it is on its own site. We do not repeat it here because it changes.
 - `AGENTS.md` (Codex) and `GEMINI.md` (Gemini CLI) tell those agents the same thing, and carry the founder safety rules with them.
 
 If you have a paid Claude plan, run setup in Claude Code. You can open the same folder in another agent afterwards to read and draft.
