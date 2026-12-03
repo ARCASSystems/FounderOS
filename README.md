@@ -8,7 +8,7 @@
 
 ![Doc and Install Parity](https://github.com/ARCASSystems/FounderOS/actions/workflows/doc-parity.yml/badge.svg) ![guardian](https://github.com/ARCASSystems/FounderOS/actions/workflows/guardian.yml/badge.svg) ![LinkedIn Pack Acceptance](https://github.com/ARCASSystems/FounderOS/actions/workflows/linkedin-pack.yml/badge.svg)
 
-Founder OS comes with five digital employees. Each has a written job. Your clients, pipeline and decisions live in files you own.
+Get an operating system with your first team already on it: five named digital employees with written job descriptions, a brain that keeps what you save to it in plain files you can read, and your working life - clients, pipeline, decisions, the week - modelled in files you own. Six files run your company, or the part of one you run. Claude works from them every session.
 
 Built from markdown and Python because every AI reads both. The model is the part you will swap one day. The brain is the part you keep.
 
@@ -42,7 +42,7 @@ If you stop using it, you lose nothing: it is a folder of files you can read wit
 
 ## The one habit that makes it compound
 
-Tell it what happened. Review what was saved before you rely on it. Say “dream” to review raw captures for patterns, flags and decisions.
+Tell it what happened. Say what you did, what someone said, what is stuck - typed, dictated, or pasted in from your phone. With capture on, a raw dump is saved as you give it. For anything else the session suggests what to keep and files it on your yes, so the next session starts warmer than this one. Captures land raw, and one word ("dream") distils them into patterns, flags, and parked decisions. Once a week, close the loop: the retro offers the distil pass if captures are sitting raw, rolls the week, forces a keep-or-kill on every stall, and grades the team, so the roles that perform earn more room. Everything else in here compounds off those two habits.
 
 ## Who runs this
 
@@ -52,7 +52,7 @@ You run the business, run a P&L inside one, or run a role inside one. Owner, age
 - **The employee a workstream lands on.** You tell the wizard who you answer to and what is yours to own. The next-move caller aims at the work you own, and the account manager drafts the status update to whoever is waiting on it.
 - **The career-mover, the builder, the student.** Same brain, same capture, same cadence, led by what your situation needs. The next-move engine speaks founder and operator today, and a student with an idea gets a first test from one line; for the rest it says so honestly instead of pretending.
 
-You can return to the notes you chose to keep.
+You are sharp but your day is chopped into thirty-minute pieces. You have tried productivity templates that promised the world and quietly stopped getting opened by week three. This is not a template. It is an operating layer: it listens, routes, keeps what you save, and pushes back when you are about to ship something half-baked.
 
 ## Try it offline
 
@@ -408,7 +408,7 @@ Have an idea but no business yet? That counts. Say **"I have an idea"** and desc
 
 ## Status
 
-Version 1.56.0. Public release. 97 skills, 47 commands, 1444 tests. Every push to main runs three CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, the LinkedIn pack acceptance suite; the maintainer's private-name check runs in the local commit hook) and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here; it is not shipped in this repo, so the badge row above is the claim you can verify.
+Version 1.56.0. Public release. 97 skills, 47 commands, 1467 tests. Every push to main runs three CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, the LinkedIn pack acceptance suite; the maintainer's private-name check runs in the local commit hook) and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here; it is not shipped in this repo, so the badge row above is the claim you can verify.
 
 **The dependency floor, as of this release.** One Claude plan, no API key, nothing to pip install - with two named exceptions, both optional and both failing closed with the exact command when their package is absent: `scripts/scrape.py` (the fetch helper behind web research) asks for `httpx selectolax tenacity` and falls back to the built-in fetcher, and `scripts/pitch_deck.py` asks for `python-pptx` to render a deck to `.pptx`, where the markdown spec it renders from is the deliverable either way. The optional local voice tier asks for `faster-whisper` and Piper, and is off until you turn it on. Every other shipped script is standard library only.
 
