@@ -89,7 +89,7 @@ Show a quick status: what is done, what is next. Track anything skipped or defer
 
 **Write the resume marker (mandatory, same moment as the status).** A session can close before setup finishes. Before these markers, an interrupted setup reopened as an ordinary session with no explanation, because the launchers branched on `core/identity.md` - written when setup builds your folders in Phase 2.2, long before setup is actually done. Two files fix that:
 
-- **After the fresh-folder preview and its write checks, before Phase 1 writes anything**, delete `state/setup-complete.json` if it is there. A re-run is an unfinished setup from that instant on, and leaving the old completion marker in place means both markers exist together, completion wins the tie, and an interrupted re-run reopens as an ordinary session with no explanation - the precise failure the markers exist to end.
+- **Before Phase 1 writes anything**, delete `state/setup-complete.json` if it is there. A re-run is an unfinished setup from that instant on, and leaving the old completion marker in place means both markers exist together, completion wins the tie, and an interrupted re-run reopens as an ordinary session with no explanation - the precise failure the markers exist to end.
 - The preview is part of phase 0. It does not complete that phase or write a marker. After EVERY phase completes, write `state/setup-progress.json` (create `state/` if needed):
   `{"finished_phase": "<the phase that just completed, e.g. 2>", "next_phase": "<the next one>", "updated": "<YYYY-MM-DD>"}`
 - After Phase 6's verify health check passes - and not one moment earlier - write `state/setup-complete.json`:

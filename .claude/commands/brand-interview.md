@@ -1,5 +1,5 @@
 ---
-description: Set up your brand profile. Say "set up my brand profile" (or run /founder-os:brand-interview). Captures your visual identity (colors, fonts, logo) into core/brand-profile.yml. Activates branded outputs (your-deliverable-template, branded proposals, branded client updates). Takes about 10 minutes.
+description: Set up your brand profile. Say "set up my brand profile" (or run /founder-os:brand-interview). Captures your visual identity (colors, fonts, logo) into core/brand-profile.yml. Activates branded outputs (your-deliverable-template, branded proposals, branded client updates).
 allowed-tools: ["Read", "Write", "Edit", "Bash"]
 ---
 

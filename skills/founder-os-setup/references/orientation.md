@@ -75,7 +75,7 @@ Say what each one gives them, not what it reads. One line each. Do not paste the
 > - **The account manager** - writes the update or the progress report for a client, or for whoever you answer to, in your voice, from what your files actually record. It writes the draft. Sending stays yours.
 > - **The reviewer** - reviews the other four. Reads what you said about their work and proposes changes to how they are defined. It never changes anything on its own.
 >
-> All five are defined and idle. Nothing has run yet, and the chart says so honestly rather than pretending you have a team with a track record. Tomorrow morning, say 'run my morning' and the first one goes to work. The account manager is the one with a prerequisite: it writes in your voice, so it waits for the ten-minute voice step right after this tour."
+> All five are defined and idle. Nothing has run yet, and the chart says so honestly rather than pretending you have a team with a track record. Tomorrow morning, say 'run my morning' and the first one goes to work. The account manager is the one with a prerequisite: it writes in your voice, so it waits for the voice step right after this tour."
 
 Then two sentences on how it grows, because this is the part that answers "so what":
 
@@ -101,7 +101,7 @@ If they say skip it now, write `Ended [today's date] - going straight to stage 3
 > "Three things to try right now:
 > 1. Ask 'what should I focus on next?' (or run `/next`) - that is the one who names your next move, and you get a single recommended step: toward your next paying customer, or toward the work you own if you run a role inside a company.
 > 2. Ask 'what's on for today?' (or run `/today`) - that is your assistant, giving you a one-screen view of your day.
-> 3. Say 'set up my voice' - a 10-minute step so every post, email, and proposal the OS writes sounds like you, not like a robot. (The exact command is in the next message.)"
+> 3. Say 'set up my voice' - a short interview, so every post, email, and proposal the OS writes sounds like you, not like a robot. (The exact command is in the next message.)"
 
 Keep the three to three. More than three next steps is the overwhelm this OS exists to remove. The voice step is also covered in 6.2 Step 1 with the path-correct command, so here it stays natural-language only and does not need the prefix.
 
@@ -122,15 +122,15 @@ When you render the orientation block below, substitute every `<prefix>` literal
 
 **Open with their profile.** Read `core/profile.md` (written in Phase 1.1.5). Open the orientation with the operator's `frame` in one line, then point them at their `lead surfaces` first - the files and skills their variant needs - before the generic walkthrough below. A career-mover should hear about their positioning and proof-of-value record before they hear about pipeline cadence; a student should hear about capture and recall first. The generic block below still applies to everyone; the profile only decides what leads. Say once that the variant changes nothing about what is available - every skill works for them - and that they can change it any time by saying "update my profile".
 
-"Your Founder OS is set up. The operating layer is live. Two more 10-minute steps activate the writing skills:
+"Your Founder OS is set up. The operating layer is live. Two more short steps activate the writing skills:
 
-**Step 1 - Voice profile.** Say "set up my voice profile" (or run `<prefix>voice-interview`). The interview captures how you write. After this, linkedin-post, client-update, proposal-writer, email-drafter, content-repurposer, sop-writer, and your-voice all write as you instead of as Claude. ~10 minutes.
+**Step 1 - Voice profile.** Say "set up my voice profile" (or run `<prefix>voice-interview`). The interview captures how you write. After this, linkedin-post, client-update, proposal-writer, email-drafter, content-repurposer, sop-writer, and your-voice all write as you instead of as Claude.
 
-**Step 2 - Brand profile.** Say "set up my brand profile" (or run `<prefix>brand-interview`). Captures your visual brand (colors, fonts, logo). After this, your-deliverable-template, branded proposals, and branded client updates render in your visual identity. ~10 minutes.
+**Step 2 - Brand profile.** Say "set up my brand profile" (or run `<prefix>brand-interview`). Captures your visual brand (colors, fonts, logo). After this, your-deliverable-template, branded proposals, and branded client updates render in your visual identity.
 
 **Step 3 - Check readiness.** Say "check my OS readiness" (or run `<prefix>status`). Returns a 0-100% score across Core, Voice and Brand, Cadence, Business Context, and Brain Layer. Names the next 3 high-impact moves.
 
-**Optional - Legal compliance.** If your business has regulatory, tax, or employment compliance requirements, say "set up legal compliance" (or run `<prefix>legal-setup`). This activates jurisdiction-aware legal guidance and deadline tracking in the SessionStart brief. ~5 minutes.
+**Optional - Legal compliance.** If your business has regulatory, tax, or employment compliance requirements, say "set up legal compliance" (or run `<prefix>legal-setup`). This activates jurisdiction-aware legal guidance and deadline tracking in the SessionStart brief.
 
 Then start using it. You do not need to memorize commands - just talk to Claude.
 

@@ -8,7 +8,7 @@ Load this when identity and the global layer are done. It builds the full folder
 
 ### 2.1 Choose Location
 
-Use the destination already agreed after the preview. If it changes, check the new folder and its privacy needs before writing there.
+If this conversation ran the fresh-folder preview and the person agreed a destination in it, use that one. If it changes, check the new folder and its privacy needs before writing there. On a resume or a reset nothing has been agreed in this conversation, so follow the detection below and get the confirmation it asks for before any file is written.
 
 The founder must end up with ONE folder they think of as "my OS." Where it lands depends on how setup was reached. Detect which case you are in before asking anything:
 

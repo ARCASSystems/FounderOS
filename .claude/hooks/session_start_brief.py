@@ -725,7 +725,7 @@ def welcome_banner(repo: Path) -> list[str] | None:
         '  - "help me onboard" or "what do I do"',
         "",
         "Your personal brain - your files, queryable by you. Not team-shared. Not always-on.",
-        "(15-20 minutes. The wizard asks who you are, what you run, and what is slowing you down.)",
+        "(The wizard asks who you are, what you run, and what is slowing you down.)",
     ]
 
 

@@ -18,7 +18,7 @@ It is NOT a framework. It is NOT a multi-tenant AI platform. It is a product you
 
 Say "set up Founder OS" to personalize this for your situation. If you prefer a slash command, it depends on how you installed: `/setup` on a ZIP or git-clone install, `/founder-os:setup` on a plugin install.
 
-The wizard asks you questions about who you are, what you run, what tools you use, and what is slowing you down. From your answers it generates all the operating files in this repo - personalized to you. Takes 15-20 minutes the first time.
+The wizard asks you questions about who you are, what you run, what tools you use, and what is slowing you down. From your answers it generates all the operating files in this repo - personalized to you.
 
 ## Updates
 
@@ -106,7 +106,7 @@ Run it on demand against any claim or decision with `/founder-os:devil`. The ful
 
 If any of the 6 context files above is missing on session start, the OS is not yet set up. Do not fabricate context, do not invent past decisions, do not pretend to know the founder. Reply with this exact message and stop:
 
-> Founder OS is installed but not personalized yet. Say "set up Founder OS" to start the wizard - it generates your identity, priorities, and cadence files (15 to 20 min). If you prefer a slash command: /setup on a ZIP or git-clone install, /founder-os:setup on a plugin install. Or ask me to bootstrap minimal versions from the templates in templates/.
+> Founder OS is installed but not personalized yet. Say "set up Founder OS" to start the wizard - it generates your identity, priorities, and cadence files. If you prefer a slash command: /setup on a ZIP or git-clone install, /founder-os:setup on a plugin install. Or ask me to bootstrap minimal versions from the templates in templates/.
 
 This rule is non-negotiable. A wrong recommendation built on hallucinated context is worse than no recommendation at all.
 

@@ -25,7 +25,7 @@ If a command is not behaving as documented, say "audit the OS" (or run `/founder
 ### `/founder-os:setup`
 
 - **Or say.** "set up Founder OS"
-- **Outcome.** A guided interview of about 15 to 20 prompts across six phases, about 15 to 20 minutes, ends with your full operating layer on disk. Final summary lists every file written.
+- **Outcome.** A guided interview across six phases ends with your full operating layer on disk. Final summary lists every file written.
 - **Args.** None.
 - **Writes.** `core/identity.md`, `context/priorities.md`, `context/decisions.md`, `context/clients.md`, `context/companies.md`, `cadence/daily-anchors.md`, `cadence/weekly-commitments.md`, `brain/log.md`, `brain/flags.md`. Outside your folder, each shown to you first: the auto-memory `MEMORY.md` index in `~/.claude/projects/<slug>/memory/`, and a marked Founder OS block in `~/.claude/CLAUDE.md`, which Claude Code loads in every project (an existing file is backed up first). See [install.md](install.md#what-setup-writes-outside-your-folder).
 - **Prereqs.** Founder OS plugin or folder present, a paid Claude plan, Python 3.11 or newer, and you are 18 or over. Setup asks the age question first and checks Python before the interview.
@@ -35,7 +35,7 @@ If a command is not behaving as documented, say "audit the OS" (or run `/founder
 ### `/founder-os:voice-interview`
 
 - **Or say.** "set up my voice profile"
-- **Outcome.** A short interview (about 3 writing samples plus 8 shaping questions, ~10 minutes) plus a voice profile written to disk. The interview captures rhythm, openings, closings, contractions, idiosyncrasies, buyer language, and reading level.
+- **Outcome.** A short interview (about 3 writing samples plus 8 shaping questions) plus a voice profile written to disk. The interview captures rhythm, openings, closings, contractions, idiosyncrasies, buyer language, and reading level.
 - **Args.** None.
 - **Writes.** `core/voice-profile.yml`.
 - **Prereqs.** `/founder-os:setup` complete (so `core/` exists).

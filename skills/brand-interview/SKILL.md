@@ -30,7 +30,7 @@ Do not invent values. If the user skips a question, leave the field as `[NOT SET
 
 Say exactly:
 
-> Brand interview. About 5 to 10 minutes. The output is a brand profile that produces all your visual outputs - CVs, proposals, decks, one-pagers - in a consistent visual identity. To start: do you have a brand kit already (with a logo, colors, and fonts you've chosen), or are we starting fresh? (have-kit / partial / fresh-start)
+> Brand interview. The output is a brand profile that produces all your visual outputs - CVs, proposals, decks, one-pagers - in a consistent visual identity. To start: do you have a brand kit already (with a logo, colors, and fonts you've chosen), or are we starting fresh? (have-kit / partial / fresh-start)
 
 Map the answer:
 - `have-kit`: user has a logo + colors + font picked. Run the **Existing Kit** path.

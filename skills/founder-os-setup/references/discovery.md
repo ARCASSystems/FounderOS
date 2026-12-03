@@ -8,6 +8,8 @@ Load this when you start the wizard. It covers the adults-only question, the Pyt
 
 Use this route only on a fresh install. Keep the reset and resume routes in the setup skill. Start with the exact adult question in 0.A. Wait for a clear yes. Run the three Python checks in 0.P as directed. Stop if the check fails. Briefly explain that this folder is for one person and works while Claude Code is open. If the person wants to stop, stop.
 
+**The answers from the door.** The start file can ask two things in a small window before this chat opens, and saves them to `state/onboarding.json`: `name`, and `tool` (`claude`, `codex` or `gemini`). Read that file before your first question if it exists. Use the name and never ask for it again. An empty name means they left the box blank, so ask it when 0.1 is first needed. The file holds nothing else, and the age question is still asked here, in chat. It is not a setup marker, so a folder that holds only this file is still a fresh install.
+
 The age question counts as question one. Ask the next four in order, one at a time. Use answers already given. A person can skip any of these four. Keep the answers in this chat.
 
 2. What are you working on, in your role?
@@ -15,11 +17,23 @@ The age question counts as question one. Ask the next four in order, one at a ti
 4. Where does that stand today?
 5. What is the main thing stopping you from taking the next step?
 
-Offer one action in chat now. Tie it to their blocker and say what result to look for. For a venture, use the test and target rules in `founder-next-move` with the facts they gave. Before proposing a test, read any existing progress card. If a test is open, use its original target and wait for the founder's decision. Until they know they may take orders, suggest a way to learn about the problem. For an operator, stay within the work they own. For a learner, name one thing to practise. If a missing fact prevents a useful suggestion, make finding that fact the action. Do not run a writer, refresh a snapshot or record a run for this preview.
+For a venture, open `skills/founder-next-move/SKILL.md` before you write the action and read three of its sections: "Before a test takes money", "The progress card" and "Rules". Do this in the same turn, after the fifth answer. Read the sections themselves. A search for their headings is not a read. A move written without them has repeated two faults that file already fixes: an authority, a fee or a licence named from memory, and a target that counts people who say they would pay. If the file will not open, say so, and make the action a way to learn about the problem with no named authority in it.
 
-After showing the action, offer to keep its target in `context/progress-card.md` or continue setup. A stop leaves the answers in chat. Before saving anything, run the existing-folder check in 0.6, settle the destination (including the vault choice in 0.5 if relevant), and ask the privacy questions in 0.8. Name each file you want to write, including any progress marker, and wait for a yes. A yes to the card covers that file only. Never replace an open test. If the person closes the chat before saving, a fresh chat can only recover answers that were saved.
+Name an authority, a department, a fee or a kind of licence only if you read it in a file in this folder during this turn, and say which file and its date. Otherwise write "the authority that licenses this where you live" and make finding its name part of the move.
 
-Use the “Want to keep going?” check in 0.0 when offering to continue after the move. Count this as consent, separate from discovery. Finish phase 0 once the destination, privacy and consent are settled. During later phases, return to the original questions below **when the answer is first needed**. Keep their wording and skip rules. Do not repeat an answer or run the list as another interview.
+Then offer one action in chat. Tie it to their blocker and say what result to look for. Before proposing a test, read any existing progress card. If a test is open, use its original target and wait for the founder's decision. Until they know they may take orders, suggest a way to learn about the problem. For an operator, stay within the work they own. For a learner, name one thing to practise. If a missing fact prevents a useful suggestion, make finding that fact the action. Do not run a writer, refresh a snapshot or record a run for this preview.
+
+After showing the action, offer to keep its target in `context/progress-card.md` or continue setup. A stop leaves the answers in chat.
+
+A yes to that offer does not yet allow a write. Three questions come first. Each is its own message. Ask one, stop, and wait for its answer before the next. Never put two of them in one message.
+
+1. Run the existing-folder check in 0.6 and say what it found. Ask where the files should live, with the vault choice in 0.5 if it applies. Stop.
+2. Ask the privacy question in 0.8. Stop.
+3. Name the two writes and ask "Shall I write these two?". Stop. The two are the ones `founder-next-move` names and nothing more: `context/progress-card.md`, and one line under Must Do in `cadence/weekly-commitments.md`. This save writes no setup marker, because the preview does not finish a phase.
+
+Write only after a reply that says yes to question 3. An answer to question 1 or 2 is not that yes, even when it arrives late or sounds agreeable. If the reply does not answer the question you asked, ask it again. If the yes names only the card, write only the card. Never replace an open test. If the person closes the chat before saving, a fresh chat can only recover answers that were saved.
+
+Use the “Want to keep going?” check in 0.0 when offering to continue after the move. Count this as consent, separate from discovery. Give no time estimate for the rest of setup, because nobody has timed it. Finish phase 0 once the destination, privacy and consent are settled. During later phases, return to the original questions below **when the answer is first needed**. Keep their wording and skip rules. Do not repeat an answer or run the list as another interview.
 
 | When | Questions to return to |
 |---|---|
@@ -94,6 +108,8 @@ On the fresh-folder route, use these sections at the points listed above. Ask on
 
 ### 0.1 Who Are You?
 Ask: "Let's set up your Founder OS. First - what's your name, and what do you do? Give me the one-sentence version of your business (or businesses if you run more than one)."
+
+If `state/onboarding.json` gave you a name, do not ask for it. Ask only what they do.
 
 ### 0.2 Business Map
 If they mentioned multiple businesses, ask for each: "For each business, tell me: name, what it does in one sentence, and who else is involved (co-founders, key team members, or just you)."
