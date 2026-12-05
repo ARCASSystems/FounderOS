@@ -2,6 +2,22 @@
 
 All notable releases. Format follows the user-value-first commit naming rule (`rules/commit-naming.md`).
 
+## v1.57.0 - 2026-12-05
+
+A new founder gets one move before the long interview, is asked before anything is saved, and can open the tool they already use. The pack is `updates/1.57.0-the-first-session.md`.
+
+- **One move before the interview.** On a fresh folder, setup asks five short questions and offers one thing to do this week, in chat.
+- **Three questions before any save.** Where the files live, who else can see them, and whether to write the two named files. Setup writes only after a yes to the third.
+- **A saved move comes back.** Save the move, close the app before setup is done, and the next double-click opens on that move, to review it or carry on with setup.
+- **A first window at the door.** The start file asks your name and which AI tool you use, saves the two answers to `state/onboarding.json`, and asks for no password and no key. Cancel closes it. Windows shows one window (`scripts/start-form.ps1`), a Mac shows two of Apple's own boxes.
+- **Codex and Gemini CLI can be opened from the door.** Claude Code is the standard route. Setup has not been run by us inside the other two, and the window says so.
+- **Plain words reach the email and meeting skills.** `email-drafter` and `meeting-prep` join the short list in `skills/discoverable.yaml`.
+- **`founder-next-move` is stricter.** No test that hands the product to a stranger before the founder knows they may, never "needs no licence", and no authority, fee or licence named from memory.
+- **No unmeasured minutes.** The time figures for setup and the voice and brand interviews are removed everywhere they appeared.
+- **Search shows review dates** for an entry whose waiting period is written as a date or as a number of days.
+- **README and plugin descriptions** say the OS keeps what you save to it.
+- **Not yet run by us:** the Mac boxes on a real Mac, setup inside Codex or Gemini CLI, the desktop app route, and a person clicking through the Windows window on a fresh laptop.
+
 ## v1.56.0 - 2026-10-24
 
 A founder's test now lives on one card that comes back next session. The pack is `updates/1.56.0-the-progress-card.md`.

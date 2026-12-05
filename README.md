@@ -2,7 +2,7 @@
 
 > **You need:** a paid Claude plan (Pro, Max, Team or Enterprise), Python 3.11 or newer, and to be 18 or over.
 >
-> **Do this:** [download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.56.0/FounderOS-1.56.0.zip), unzip it, open the **Founder OS** folder in Claude Code, and say **"set up Founder OS"**.
+> **Start with the Claude Code terminal tool:** [download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.57.0/FounderOS-1.57.0.zip), unzip it, open the **Founder OS** folder in Claude Code, and say **"set up Founder OS"**.
 >
 > **Stuck?** [docs/troubleshooting.md](docs/troubleshooting.md) lists what you might see and what to do.
 
@@ -18,7 +18,7 @@ Owned by you. Runs locally in Claude Code. Talk to it.
 
 **New here? [Read the Founder OS page](https://arcassystems.com/founder-os)** on the ARCAS website. It explains what Founder OS is, its four parts, how setup goes, what the first week looks like, and the common questions.
 
-**[Download Founder OS](https://github.com/ARCASSystems/FounderOS/releases/download/v1.56.0/FounderOS-1.56.0.zip)** - unzip it, open the folder in Claude Code, and say "set up Founder OS". With the Claude desktop app, open the **Code** tab and pick the folder with the folder control under the prompt box, with no terminal (per Anthropic's docs, not yet tested by us). With the Claude Code terminal tool installed, double-clicking **Start Founder OS** does it for you. Or install via plugin marketplace, one-line curl, or git clone. See [Install](#install) below.
+**[Download Founder OS](https://github.com/ARCASSystems/FounderOS/releases/download/v1.57.0/FounderOS-1.57.0.zip)** - unzip it, open the folder in Claude Code, and say "set up Founder OS". The standard route is the Claude Code terminal tool: with it installed, double-click **Start Founder OS** in the folder and it opens for you. The desktop app's **Code** tab is a separate route, and we have not watched a fresh install there. Or install via plugin marketplace, one-line curl, or git clone. See [Install](#install) below.
 
 ---
 
@@ -172,7 +172,7 @@ Git is deliberately not on the list. The OS runs without it: every session's fil
 
 ## How to use it - talk to Claude
 
-The OS routes on natural language. Say what you need ("set up my voice profile", "what's on for today?", "prep me for my call with Sarah") and the right skill fires. Slash commands are speed shortcuts for power users, not the primary surface. If you forget what's available, say "show me what you can do" (or run `/founder-os:menu`) and the OS returns 5 to 7 capabilities scored against your current state.
+Say what you need in plain words. "Draft a follow-up email to the cafe owner I met last week" and "prep me for my call tomorrow" each reach their own skill without you naming it. Read a draft before you send it. A few everyday requests work that way. For anything else, name the skill, as in "use the proposal-writer skill". Slash commands are speed shortcuts for power users, not the primary surface. If you forget what's available, say "show me what you can do" (or run `/founder-os:menu`) and the OS returns 5 to 7 capabilities scored against your current state.
 
 ### Your first session, in nine sentences
 
@@ -204,7 +204,7 @@ Four install paths, plus Cowork as a companion once one of them is in place. The
 
 ### Download ZIP (no Git or terminal)
 
-1. **[Download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.56.0/FounderOS-1.56.0.zip)**
+1. **[Download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.57.0/FounderOS-1.57.0.zip)**
 2. Right-click, **Extract All** (Windows) or double-click it (Mac). Inside is a folder called **Founder OS**. Put it wherever you keep your work.
 3. Open the folder in Claude Code and say **"set up Founder OS"** (or run `/setup`). In the Claude desktop app: **Code** tab, then the folder control under the prompt box, pick the folder, with no terminal (per Anthropic's docs, not yet tested by us). If you have the Claude Code terminal tool, double-click **Start Founder OS** in the folder instead (the `.bat` file on Windows, the `.command` file on a Mac), and it opens Claude Code right there with the wizard talking. The desktop app does not add that terminal tool, so with the app alone the start file explains the desktop route and opens the download page rather than failing. First run only: Windows may show "Windows protected your PC" - click **More info**, then **Run anyway** (the file is plain text, right-click and Edit to read it). If Windows says Smart App Control blocked it, use the desktop app route above instead. On a Mac, the first double-click may be blocked: then open System Settings, then Privacy & Security, click Open Anyway, and confirm with Open. Those are Apple's current steps for blocked downloads, and we have not yet run the start file on a real Mac.
 
@@ -408,7 +408,7 @@ Have an idea but no business yet? That counts. Say **"I have an idea"** and desc
 
 ## Status
 
-Version 1.56.0. Public release. 97 skills, 47 commands, 1467 tests. Every push to main runs three CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, the LinkedIn pack acceptance suite; the maintainer's private-name check runs in the local commit hook) and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here; it is not shipped in this repo, so the badge row above is the claim you can verify.
+Version 1.57.0. Public release. 97 skills, 47 commands, 1471 tests. Every push to main runs three CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, the LinkedIn pack acceptance suite, which also runs the start-file tests on Linux, a Mac and Windows; the maintainer's private-name check runs in the local commit hook) and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here; it is not shipped in this repo, so the badge row above is the claim you can verify.
 
 **The dependency floor, as of this release.** One Claude plan, no API key, nothing to pip install - with two named exceptions, both optional and both failing closed with the exact command when their package is absent: `scripts/scrape.py` (the fetch helper behind web research) asks for `httpx selectolax tenacity` and falls back to the built-in fetcher, and `scripts/pitch_deck.py` asks for `python-pptx` to render a deck to `.pptx`, where the markdown spec it renders from is the deliverable either way. The optional local voice tier asks for `faster-whisper` and Piper, and is off until you turn it on. Every other shipped script is standard library only.
 
