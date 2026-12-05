@@ -19,7 +19,8 @@ This skill also fires on everyday questions like "what do I do" and "how does th
 
 1. **`state/setup-progress.json` exists and holds a record:** setup was interrupted. Go to **Resuming** at the bottom of this file. Do not re-run anything.
 2. **`state/setup-complete.json` exists, or `core/identity.md` exists with neither marker:** Founder OS is already set up here. Do NOT re-run setup and do not touch a file. Say in one line: "Founder OS is already set up in this folder." Then answer what they asked, or offer the menu ("say 'show me what you can do'"). Add one line: "If you really want to start over, say 'reset Founder OS'." Stop there.
-3. **Neither marker and no `core/identity.md`:** a fresh install. Carry on with the surface check below.
+3. **Neither marker nor identity, but a nonempty `context/progress-card.md`:** the person may have saved a first move before finishing setup. On a return visit, use the adult check in discovery 0.A before coaching. Read the card and show the last saved action and its target. Ask "Would you like to review this action or continue setup?" For a review, compare the result with the saved target. Wait for their decision and use the progress card rules for any write. If they choose setup, run the Python check and reuse answers the card already holds. Ask only for missing details. Leave the card and its weekly deadline in place as setup continues. If they explicitly requested reset, follow the backup and reset path below.
+4. **No markers, identity or saved card:** a fresh install. Carry on with the surface check below.
 
 Two signals skip step 2: the founder said "reset" (or the word reset came in with the request), or `/setup` passed a confirmed re-run. Then back up before anything is written or deleted:
 

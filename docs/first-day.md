@@ -40,7 +40,7 @@ Start with the setup wizard. You can return later for the writing and brand inte
 
 Start with the age check, then the Python check. The next four questions cover your work, who it is for, where it stands and what is in the way. The wizard then offers one move in chat. If you continue, it checks the folder and asks what must stay private before asking to save a file.
 
-After this step, the OS knows who you are. These skills now work end to end:
+If you saved a progress card and stopped before setup finished, open the same folder again. Ask to review the saved action or continue setup. Once you finish setup, try a task from this list:
 - `/today`, `/next`
 - weekly-review, priority-triage
 - brain-log, decision-framework

@@ -29,23 +29,26 @@ export PATH
 # and which AI tool you will use (Claude Code, Codex or Gemini CLI). The
 # answers go to state/onboarding.json in this folder and nowhere else. No
 # password and no key is asked for: you sign in inside the tool, with your own
-# account. Cancel either box and nothing is saved and Claude Code opens, as it
-# always has. To pick again, delete state/onboarding.json.
+# account. Cancel either box to close without saving. To pick again, delete state/onboarding.json.
 # The boxes are Apple's own (osascript). Not yet run by us on a real Mac.
 os_tool=""
 answers="state/onboarding.json"
 if [ ! -e "$answers" ] && [ ! -s "state/setup-complete.json" ] && [ ! -s "state/setup-progress.json" ] \
-   && [ ! -f "core/identity.md" ] && [ "${FOUNDER_OS_NO_FORM:-}" != "1" ] \
+   && [ ! -f "core/identity.md" ] && [ ! -s "context/progress-card.md" ] && [ "${FOUNDER_OS_NO_FORM:-}" != "1" ] \
    && [ "$(uname -s)" = "Darwin" ] && command -v osascript >/dev/null 2>&1; then
   os_pick=""
-  if os_name="$(osascript -e 'text returned of (display dialog "What should we call you?" default answer "" with title "Founder OS" buttons {"Cancel", "Next"} default button "Next")' 2>/dev/null)"; then
-    os_pick="$(osascript -e 'choose from list {"Claude Code - everything works", "Codex - step by step, not yet run by us", "Gemini CLI - step by step, not yet run by us"} with title "Founder OS" with prompt "Which AI tool will you use? You sign in inside the tool, with your own account. Founder OS never sees your password." default items {"Claude Code - everything works"}' 2>/dev/null)" || os_pick=""
+  if os_name="$(osascript -e 'text returned of (display dialog "What should we call you? You can leave this blank." default answer "" with title "Founder OS" buttons {"Cancel", "Next"} default button "Next")' 2>/dev/null)"; then
+    os_pick="$(osascript -e 'choose from list {"Claude Code - standard setup", "Codex - step by step, not yet run by us", "Gemini CLI - step by step, not yet run by us"} with title "Founder OS" with prompt "Choose a tool. OK saves your name, tool and the date in state/onboarding.json in this folder. Cancel closes without saving." default items {"Claude Code - standard setup"}' 2>/dev/null)" || os_pick=""
   fi
   case "$os_pick" in
     Claude*) os_picked="claude" ;;
     Codex*) os_picked="codex" ;;
     Gemini*) os_picked="gemini" ;;
-    *) os_picked="" ;;
+    *)
+      echo ""
+      echo "Closed without saving. Double-click Start Founder OS again when you are ready."
+      exit 0
+      ;;
   esac
   if [ -n "$os_picked" ]; then
     mkdir -p state
@@ -177,6 +180,8 @@ if [ "$os_tool" = "codex" ]; then
     exec codex "continue Founder OS setup where it left off"
   elif [ -s "state/setup-complete.json" ] || [ -f "core/identity.md" ]; then
     exec codex
+  elif [ -s "context/progress-card.md" ]; then
+    exec codex "Open my saved progress card and help me choose whether to review it or continue setup."
   else
     exec codex "set up Founder OS"
   fi
@@ -187,7 +192,11 @@ if [ "$os_tool" = "gemini" ]; then
   if [ -s "state/setup-progress.json" ]; then
     echo "When it opens, type: continue Founder OS setup where it left off"
   elif [ ! -s "state/setup-complete.json" ] && [ ! -f "core/identity.md" ]; then
-    echo "When it opens, type: set up Founder OS"
+    if [ -s "context/progress-card.md" ]; then
+      echo "When it opens, type: Open my saved progress card and help me choose whether to review it or continue setup."
+    else
+      echo "When it opens, type: set up Founder OS"
+    fi
   fi
   echo ""
   exec gemini
@@ -198,6 +207,8 @@ elif [ -s "state/setup-complete.json" ]; then
   exec claude
 elif [ -f "core/identity.md" ]; then
   exec claude
+elif [ -s "context/progress-card.md" ]; then
+  exec claude "Open my saved progress card and help me choose whether to review it or continue setup."
 else
   exec claude "set up Founder OS"
 fi

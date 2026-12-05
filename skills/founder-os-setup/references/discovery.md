@@ -8,7 +8,7 @@ Load this when you start the wizard. It covers the adults-only question, the Pyt
 
 Use this route only on a fresh install. Keep the reset and resume routes in the setup skill. Start with the exact adult question in 0.A. Wait for a clear yes. Run the three Python checks in 0.P as directed. Stop if the check fails. Briefly explain that this folder is for one person and works while Claude Code is open. If the person wants to stop, stop.
 
-**The answers from the door.** The start file can ask two things in a small window before this chat opens, and saves them to `state/onboarding.json`: `name`, and `tool` (`claude`, `codex` or `gemini`). Read that file before your first question if it exists. Use the name and never ask for it again. An empty name means they left the box blank, so ask it when 0.1 is first needed. The file holds nothing else, and the age question is still asked here, in chat. It is not a setup marker, so a folder that holds only this file is still a fresh install.
+**The answers from the door.** The start file can ask two things in a small window before this chat opens, and saves them to `state/onboarding.json`: `name`, and `tool` (`claude`, `codex` or `gemini`). Read that file before your first question if it exists. Use the name and never ask for it again. An empty name means they left the box blank, so ask it when 0.1 is first needed. The launcher also saves the date. The age question is still asked here, in chat. It is not a setup marker, so a folder that holds only this file is still a fresh install.
 
 The age question counts as question one. Ask the next four in order, one at a time. Use answers already given. A person can skip any of these four. Keep the answers in this chat.
 

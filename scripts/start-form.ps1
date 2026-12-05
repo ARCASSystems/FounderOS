@@ -15,8 +15,7 @@
 #   -Preview <file.png>                        draw the window to a picture, show nothing
 #   set FOUNDER_OS_NO_FORM=1                   do nothing at all (scripted installs)
 #
-# Cancel or close the window and nothing is saved. The start file then opens
-# Claude Code, exactly as it did before this window existed.
+# Exit 3 tells the start file that the person cancelled or closed the form.
 
 param(
     [string]$Name = '',
@@ -102,7 +101,7 @@ function Add-Label([string]$text, [int]$y, [int]$h, $useFont, $colour) {
 
 [void](Add-Label 'Two things before we start' 22 30 $bold $null)
 
-[void](Add-Label 'What should we call you?' 68 22 $null $null)
+[void](Add-Label 'What should we call you? (optional)' 68 22 $null $null)
 $nameBox = New-Object System.Windows.Forms.TextBox
 $nameBox.Location = New-Object System.Drawing.Point(28, 94)
 $nameBox.Size = New-Object System.Drawing.Size(464, 26)
@@ -113,7 +112,7 @@ $form.Controls.Add($nameBox)
 [void](Add-Label 'Which AI tool will you use?' 140 22 $null $null)
 
 $choices = @(
-    @{ tool = 'claude'; title = 'Claude Code'; about = 'Everything works: setup, the commands, the session brief.' },
+    @{ tool = 'claude'; title = 'Claude Code'; about = 'Standard setup with commands and a session brief.' },
     @{ tool = 'codex'; title = 'Codex'; about = 'Reads the same files and follows setup step by step. No commands, no session brief. Not yet run by us.' },
     @{ tool = 'gemini'; title = 'Gemini CLI'; about = 'Works like Codex. Not yet run by us.' }
 )
@@ -138,7 +137,7 @@ foreach ($c in $choices) {
 }
 $radios['claude'].Checked = $true
 
-[void](Add-Label 'You sign in inside the tool, with your own account. Founder OS never sees your password. A key, if you use one, stays in a file on this computer.' 374 58 $small $grey)
+[void](Add-Label 'Start saves your name, tool and the date to state/onboarding.json in this folder. Cancel closes without saving. Sign in inside the tool.' 374 58 $small $grey)
 
 $start = New-Object System.Windows.Forms.Button
 $start.Text = 'Start'
@@ -183,6 +182,9 @@ if ($result -eq [System.Windows.Forms.DialogResult]::OK) {
     $picked = 'claude'
     foreach ($t in $tools) { if ($radios[$t].Checked) { $picked = $t } }
     Save-Answers $nameBox.Text $picked
+} else {
+    $form.Dispose()
+    exit 3
 }
 $form.Dispose()
 exit 0

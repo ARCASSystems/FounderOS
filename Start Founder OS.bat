@@ -39,17 +39,29 @@ rem -- The door. On a folder nobody has set up yet, one small window asks two
 rem -- things: your name, and which AI tool you will use (Claude Code, Codex or
 rem -- Gemini CLI). The answers go to state\onboarding.json in this folder and
 rem -- nowhere else. No password and no key is asked for: you sign in inside
-rem -- the tool, with your own account. Cancel the window, or run this on a
-rem -- machine without PowerShell, and nothing is saved and Claude Code opens,
-rem -- as it always has. To pick again, delete state\onboarding.json.
+rem -- the tool, with your own account. Cancel closes the launcher. To pick again, delete state\onboarding.json.
 set "OS_TOOL="
 set "OS_FRESH=1"
 if exist "state\onboarding.json" set "OS_FRESH="
 if exist "state\setup-complete.json" set "OS_FRESH="
 if exist "state\setup-progress.json" set "OS_FRESH="
 if exist "core\identity.md" set "OS_FRESH="
+set "OS_CARD="
+if exist "context\progress-card.md" for %%A in ("context\progress-card.md") do if %%~zA GTR 0 set "OS_CARD=1"
+if defined OS_CARD set "OS_FRESH="
 if defined OS_FRESH if exist "scripts\start-form.ps1" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\start-form.ps1" >nul 2>nul
+  where powershell >nul 2>nul
+  if not errorlevel 1 (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\start-form.ps1"
+    if errorlevel 3 if not errorlevel 4 exit /b 0
+    rem -- Any other failure is the window itself not opening, on a machine that
+    rem -- restricts PowerShell for example. That must not strand anyone at the
+    rem -- door, so say it in one line and carry on to Claude Code.
+    if errorlevel 1 (
+      echo The first window could not open, so this is opening Claude Code, the standard route.
+      echo.
+    )
+  )
 )
 rem -- The form writes the tool as "tool":"codex" with no spaces. A file edited
 rem -- by hand into another shape reads as Claude Code, the full route.
@@ -122,7 +134,11 @@ if defined OS_MID (
     if exist "core\identity.md" (
       claude
     ) else (
-      claude "set up Founder OS"
+      if defined OS_CARD (
+        claude "Open my saved progress card and help me choose whether to review it or continue setup."
+      ) else (
+        claude "set up Founder OS"
+      )
     )
   )
 )
@@ -173,7 +189,11 @@ if defined OS_MID (
     if exist "core\identity.md" (
       codex
     ) else (
-      codex "set up Founder OS"
+      if defined OS_CARD (
+        codex "Open my saved progress card and help me choose whether to review it or continue setup."
+      ) else (
+        codex "set up Founder OS"
+      )
     )
   )
 )
@@ -192,7 +212,13 @@ echo We have not run Founder OS in Gemini CLI ourselves yet. It reads the same
 echo files and follows setup step by step, with no slash commands.
 echo.
 if defined OS_MID echo When it opens, type: continue Founder OS setup where it left off
-if not defined OS_MID if not defined OS_DONE if not exist "core\identity.md" echo When it opens, type: set up Founder OS
+if not defined OS_MID if not defined OS_DONE if not exist "core\identity.md" (
+  if defined OS_CARD (
+    echo When it opens, type: Open my saved progress card and help me choose whether to review it or continue setup.
+  ) else (
+    echo When it opens, type: set up Founder OS
+  )
+)
 echo.
   gemini
 goto :eof

@@ -40,6 +40,10 @@ discoverable:
     why: fires on "I need help with X" and "this keeps eating my week" - situations, not command names, and the moment matters because the default answer to both is a one-off chat that fixes nothing
   - skill: unit-economics
     why: fires on "what should I charge" and "price my box" - asked mid-conversation by founders who have never heard the skill's name. Without native discovery an 8 Oct test run did the arithmetic without the skill, so the contribution formulas, the batch costing and the source-tag rule never applied
+  - skill: email-drafter
+    why: fires on "draft a follow-up email", the first ordinary task a founder tries after setup. On 5 Dec two test runs wrote the email without this skill, and one came out with long dashes the skill forbids
+  - skill: meeting-prep
+    why: fires on "prep me for my call with" - a situation with a clock on it, asked by people who will never look up what the skill is called
 
 never_touch:
   - skill: supabase

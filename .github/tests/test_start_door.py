@@ -17,9 +17,9 @@ What it pins:
 - no answers file means Claude Code, exactly as before the door existed
 - the Windows form script writes a file the .bat can read, refuses an unknown
   tool, and does nothing at all when FOUNDER_OS_NO_FORM is set
-- cancelling either Mac box saves nothing and opens Claude Code
+- cancelling either Mac box closes without saving or opening a tool
 
-Generated from the maintainer suite. The Windows classes skip off Windows.
+This file is the one copy of these tests. The maintainer suite loads it. The Windows classes skip off Windows.
 """
 
 from __future__ import annotations
@@ -151,6 +151,46 @@ class DoorTests(unittest.TestCase):
         self.assertIn("Founder OS never sees your password", out)
         self.assertIn("We have not run Founder OS in Codex ourselves yet", out)
         self.assertNotIn("LAUNCH claude", out)
+
+    def test_saved_card_with_no_setup_marker_returns_to_the_action(self):
+        card = self.folder / "context" / "progress-card.md"
+        card.parent.mkdir()
+        card.write_text("# Progress card\nOriginal target", encoding="utf-8")
+        for tool in ("claude", "codex", "gemini"):
+            with self.subTest(tool=tool):
+                self._install(tool)
+                self._answers(tool)
+                out = self._run()
+                self.assertIn("Open my saved progress card", out)
+                self.assertNotIn("set up Founder OS", out)
+                self.assertIn("Original target", card.read_text(encoding="utf-8"))
+
+    def test_cancel_stops_before_the_tool_check(self):
+        form = self.folder / "scripts" / "start-form.ps1"
+        form.parent.mkdir()
+        form.touch()
+        launcher = self.folder / "Start Founder OS.bat"
+        script = launcher.read_bytes().replace(b"where powershell >nul 2>nul", b"cmd /c exit 0")
+        launcher.write_bytes(script.replace(b"rem onboarding window removed", b"cmd /c exit 3"))
+        out = self._run()
+        self.assertNotIn("LAUNCH", out)
+        self.assertNotIn("was not found", out)
+        self.assertFalse((self.folder / "state" / "onboarding.json").exists())
+
+    def test_a_window_that_cannot_open_carries_on_to_claude(self):
+        # A machine that restricts PowerShell: the form script fails outright.
+        # Nobody may be left at the door with no tool opened.
+        form = self.folder / "scripts" / "start-form.ps1"
+        form.parent.mkdir()
+        form.touch()
+        self._install("claude")
+        launcher = self.folder / "Start Founder OS.bat"
+        script = launcher.read_bytes().replace(b"where powershell >nul 2>nul", b"cmd /c exit 0")
+        launcher.write_bytes(script.replace(b"rem onboarding window removed", b"cmd /c exit 1"))
+        out = self._run()
+        self.assertIn("The first window could not open", out)
+        self.assertIn('LAUNCH claude "set up Founder OS"', out)
+        self.assertFalse((self.folder / "state" / "onboarding.json").exists())
 
     def test_codex_never_shows_the_claude_not_found_screen(self):
         self._answers("codex")
@@ -364,6 +404,17 @@ class MacDoorTests(unittest.TestCase):
         out = self._run(tools=("claude",))
         self.assertIn("LAUNCH claude set up Founder OS", out)
 
+    def test_saved_card_with_no_setup_marker_returns_to_the_action(self):
+        card = self.folder / "context" / "progress-card.md"
+        card.parent.mkdir()
+        card.write_text("# Progress card\nOriginal target", encoding="utf-8")
+        for tool in ("claude", "codex", "gemini"):
+            with self.subTest(tool=tool):
+                self._answers(tool)
+                out = self._run(tools=(tool,))
+                self.assertIn("Open my saved progress card", out)
+                self.assertNotIn("set up Founder OS", out)
+
     def test_the_boxes_write_a_file_the_start_file_then_reads(self):
         # A stand-in for Apple's osascript: the name box answers with a name
         # that carries a quote and a backslash, the list box picks Codex.
@@ -380,13 +431,15 @@ class MacDoorTests(unittest.TestCase):
         self.assertRegex(record["answered"], r"^\d{4}-\d{2}-\d{2}$")
         self.assertIn("LAUNCH codex set up Founder OS", out)
 
-    def test_cancelling_the_first_box_saves_nothing_and_opens_claude(self):
+    def test_cancelling_the_first_box_saves_nothing_and_exits(self):
         self._stub("osascript", "exit 1")
         out = self._run(tools=("claude",), boxes=True)
         self.assertFalse(self.answers.exists())
-        self.assertIn("LAUNCH claude set up Founder OS", out)
+        self.assertNotIn("LAUNCH", out)
+        self.assertNotIn("Opening its page", out)
+        self.assertIn("Closed without saving", out)
 
-    def test_cancelling_the_list_saves_nothing_and_opens_claude(self):
+    def test_cancelling_the_list_saves_nothing_and_exits(self):
         self._stub("osascript",
                    'case "$2" in\n'
                    '  *"display dialog"*) echo "Riya" ;;\n'
@@ -394,7 +447,9 @@ class MacDoorTests(unittest.TestCase):
                    'esac\nexit 0')
         out = self._run(tools=("claude",), boxes=True)
         self.assertFalse(self.answers.exists())
-        self.assertIn("LAUNCH claude set up Founder OS", out)
+        self.assertNotIn("LAUNCH", out)
+        self.assertNotIn("Opening its page", out)
+        self.assertIn("Closed without saving", out)
 
 
 if __name__ == "__main__":
