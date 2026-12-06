@@ -60,7 +60,8 @@ jobs:
           Set-Content -LiteralPath (Join-Path $other 'mine.txt') -Value 'MINE'
           $code = Invoke-Setup "/DIR=`"$other`""
           if ($code -ne 7) { throw "a folder with other files in it was not refused (exit $code)" }
-          $there = @(Get-ChildItem -LiteralPath $other -Force).Name
+          # @() around the names, not the files: one name alone would be a string, and [0] its first letter.
+          $there = @(Get-ChildItem -LiteralPath $other -Force | ForEach-Object Name)
           if ($there.Count -ne 1 -or $there[0] -ne 'mine.txt') { throw "the refused install wrote into the folder: $($there -join ', ')" }
           "a folder with other files in it was refused with exit 7 and left alone"
 
