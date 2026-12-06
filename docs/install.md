@@ -32,7 +32,7 @@ Both installers are new and not signed yet, so your computer warns you before it
 
 1. Download the installer. Your browser may say the file is not commonly downloaded. Choose **Keep** (in Edge: the three dots next to the file, **Keep**, then **Keep anyway**).
 2. Double-click it. Windows shows "Windows protected your PC": click **More info**, then **Run anyway**. If Windows says Smart App Control blocked it, there is no Run anyway button. Use the ZIP and the desktop-app route below instead.
-3. Click through. The folder goes to `C:\Users\<your name>\Founder OS`, and you can pick another place. The installer writes only into an empty or new folder, never into one that already has files in it, and never into a network folder whose path starts with `\\`. It needs no administrator password.
+3. Click through. The folder goes to `C:\Users`, inside your own user folder, and you can pick another place. The installer writes only into an empty or new folder, never into one that already has files in it, and never into a network folder whose path starts with `\\`. It needs no administrator password.
 4. Leave **Open Founder OS now** ticked and click **Finish**. The first window opens (the last step below). A **Founder OS** shortcut is on your Desktop and in the Start menu for next time.
 
 **Steps on a Mac:**
