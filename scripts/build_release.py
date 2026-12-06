@@ -13,7 +13,19 @@ What it produces, into `dist/`:
   FounderOS-<version>.zip.sha256   the checksum line for the release notes
   FounderOS.zip                    the same bytes under a name that never changes
   FounderOS.zip.sha256             its checksum line
-  FounderOS-<version>.dmg          macOS only, and only when hdiutil is there
+  FounderOS-<version>-Setup.exe    Windows only, when Inno Setup 6 is installed
+  FounderOS-Setup.exe              the same bytes under a name that never changes
+  FounderOS-<version>.pkg          macOS only, when pkgbuild and productbuild are there
+  FounderOS.pkg                    the same bytes under a name that never changes
+  (each installer with its .sha256 line, as the ZIP has)
+
+Why the installers: a ZIP asks a stranger to extract it before anything works,
+and Explorer even lets them run the Start file from inside it, where it finds
+nothing. The installer is one file: double-click, and the folder lands in a
+place they own with a shortcut. Its recipe for Windows is
+`.github/installer/founder-os.iss`. The Mac package is built here in full.
+Each is built on its own system, so a release takes a Windows machine and a
+Mac (GitHub's runners do both, see `.github/workflows/installers.yml`).
 
 Why the unversioned copy: GitHub serves
 `releases/latest/download/FounderOS.zip` from whichever release is newest,
@@ -62,7 +74,7 @@ Usage:
 
   python scripts/build_release.py                 # version from VERSION
   python scripts/build_release.py --version 1.56.0
-  python scripts/build_release.py --skip-dmg
+  python scripts/build_release.py --zip-only     # no installer, on any system
   python scripts/build_release.py --allow-dirty  # build anyway, marked in the output
 """
 
@@ -70,6 +82,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import shutil
 import stat
 import subprocess
@@ -83,6 +96,9 @@ REPO = Path(__file__).resolve().parents[1]
 # looks at for the next several years, so it is the product name, not a slug.
 FOLDER_NAME = "Founder OS"
 ASSET_STEM = "FounderOS"
+
+INNO_RECIPE = REPO / ".github" / "installer" / "founder-os.iss"
+PKG_ID = "com.arcassystems.founderos"
 
 # MS-DOS attribute bits, as stored in the low byte of external_attr.
 DOS_READONLY = 0x01
@@ -318,11 +334,12 @@ def write_checksum(zip_path: Path) -> Path:
     return sidecar
 
 
-def write_stable_copy(zip_path: Path) -> tuple[Path, Path]:
+def write_stable_copy(zip_path: Path, stable_name: str | None = None) -> tuple[Path, Path]:
     """dist/FounderOS.zip: the same bytes as the versioned asset, under the one
     name `releases/latest/download/FounderOS.zip` resolves to. Its own
-    checksum line names the file it sits next to."""
-    stable = zip_path.with_name(f"{ASSET_STEM}.zip")
+    checksum line names the file it sits next to. The installers pass their own
+    stable name (FounderOS-Setup.exe, FounderOS.pkg) for the same reason."""
+    stable = zip_path.with_name(stable_name or f"{ASSET_STEM}.zip")
     if stable.exists():
         stable.unlink()
     shutil.copyfile(zip_path, stable)
@@ -347,60 +364,176 @@ def upload_lines(version: str, groups: list[list[Path]]) -> list[str]:
     ]
 
 
-def build_dmg(version: str, out_dir: Path) -> Path | None:
-    """Build the Mac disk image. Returns None, with a reason, when it cannot."""
-    if sys.platform != "darwin":
-        print("  dmg: skipped, not running on macOS")
-        return None
-    if shutil.which("hdiutil") is None:
-        print("  dmg: skipped, hdiutil not found")
-        return None
-
-    staging = out_dir / "_dmg" / FOLDER_NAME
-    if staging.parent.exists():
-        shutil.rmtree(staging.parent)
-    staging.mkdir(parents=True)
-
+def stage_tree(work: Path) -> Path:
+    """Write the committed tree to `work/Founder OS/`, as the ZIP carries it:
+    the bytes at HEAD, CRLF where .gitattributes says, the exec bit from git's
+    index. Both installers are built from this, so all three downloads hold the
+    same files. Returns the `Founder OS` folder."""
+    if work.exists():
+        shutil.rmtree(work)
+    tree = work / FOLDER_NAME
+    tree.mkdir(parents=True)
     entries = tracked_files()
     blobs = read_blobs([rel for rel, _ in entries])
     crlf = crlf_paths([rel for rel, _ in entries])
     for rel, mode in entries:
-        target = staging / rel
+        target = tree / rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        data = blobs[rel]                         # committed bytes, as above
+        data = blobs[rel]
         target.write_bytes(to_crlf(data) if rel in crlf else data)
         if mode == 0o100755:
             target.chmod(0o755)
+    return tree
 
-    icns = REPO / "assets" / "arcas.icns"
-    if icns.is_file():
-        shutil.copy2(icns, staging.parent / ".VolumeIcon.icns")
-        if shutil.which("SetFile"):
-            subprocess.run(["SetFile", "-a", "C", str(staging.parent)], check=False)
-        else:
-            print("  dmg: volume icon copied but not marked "
-                  "(SetFile missing - run xcode-select --install)")
 
-    dmg_path = out_dir / f"{ASSET_STEM}-{version}.dmg"
-    if dmg_path.exists():
-        dmg_path.unlink()
+def find_iscc() -> str | None:
+    """Inno Setup's compiler: on PATH, or where its installer puts it (per user
+    first, then for all users)."""
+    found = shutil.which("iscc")
+    if found:
+        return found
+    candidates: list[Path] = []
+    if os.environ.get("LOCALAPPDATA"):
+        candidates.append(Path(os.environ["LOCALAPPDATA"]) / "Programs" / "Inno Setup 6" / "ISCC.exe")
+    for var in ("ProgramFiles(x86)", "ProgramFiles"):
+        if os.environ.get(var):
+            candidates.append(Path(os.environ[var]) / "Inno Setup 6" / "ISCC.exe")
+    for c in candidates:
+        if c.is_file():
+            return str(c)
+    return None
+
+
+class InstallerFailed(Exception):
+    """The tool was there and the build still failed. Never a skip: a release
+    built on the right system must not quietly ship without its installer."""
+
+
+def build_exe(version: str, out_dir: Path) -> Path | None:
+    """The Windows installer. None, with a reason, when this is not Windows or
+    Inno Setup 6 is not installed."""
+    if sys.platform != "win32":
+        print("  exe: skipped, not running on Windows")
+        return None
+    iscc = find_iscc()
+    if iscc is None:
+        print("  exe: skipped, Inno Setup 6 not found (free: https://jrsoftware.org/isdl.php)")
+        return None
+
+    work = out_dir / "_exe"
+    tree = stage_tree(work)
+    base = f"{ASSET_STEM}-{version}-Setup"
+    exe_path = out_dir / f"{base}.exe"
+    if exe_path.exists():
+        exe_path.unlink()
     r = subprocess.run(
-        ["hdiutil", "create", "-volname", FOLDER_NAME, "-srcfolder",
-         str(staging.parent), "-ov", "-format", "UDZO", str(dmg_path)],
+        [iscc, "/Q", f"/DAppVersion={version}", f"/DSourceDir={tree}",
+         f"/DOutputDir={out_dir}", f"/DOutputBase={base}", str(INNO_RECIPE)],
         capture_output=True, text=True,
     )
-    shutil.rmtree(staging.parent, ignore_errors=True)
-    if r.returncode != 0:
-        print(f"  dmg: hdiutil failed - {r.stderr.strip()}")
+    shutil.rmtree(work, ignore_errors=True)
+    if r.returncode != 0 or not exe_path.is_file():
+        raise InstallerFailed("Inno Setup failed:\n" + ((r.stdout or "") + (r.stderr or "")).strip()[-1500:])
+    return exe_path
+
+
+# The Mac package installs into the person's own home folder ("Install for me
+# only" is the only choice offered), so macOS asks for no administrator
+# password and the files belong to them. The check refuses a home that already
+# holds Founder OS, so a second install never overwrites what they wrote.
+PKG_DISTRIBUTION = """<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>Founder OS</title>
+    <domains enable_anywhere="false" enable_currentUserHome="true" enable_localSystem="false"/>
+    <options customize="never" require-scripts="false" hostArchitectures="x86_64,arm64"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <installation-check script="noFounderOSYet()"/>
+    <script><![CDATA[
+function noFounderOSYet() {
+    var home = system.env.HOME;
+    if (home && system.files.fileExistsAtPath(home + '/Founder OS/CLAUDE.md')) {
+        my.result.title = 'Founder OS is already installed';
+        my.result.message = 'Your home folder already has a Founder OS folder. Installing again could overwrite your own files, so this installer will not. To get the newest version, open Founder OS and say: update Founder OS';
+        my.result.type = 'Fatal';
+        return false;
+    }
+    return true;
+}
+    ]]></script>
+    <choices-outline>
+        <line choice="founder-os"/>
+    </choices-outline>
+    <choice id="founder-os" visible="false" title="Founder OS">
+        <pkg-ref id="{pkg_id}"/>
+    </choice>
+    <pkg-ref id="{pkg_id}" version="{version}" onConclusion="none">founder-os-component.pkg</pkg-ref>
+</installer-gui-script>
+"""
+
+PKG_CONCLUSION = """<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+body { font-family: -apple-system, Helvetica, sans-serif; font-size: 13px; line-height: 1.5; }
+</style></head><body>
+<h2>Founder OS is installed</h2>
+<p>It is in your home folder, in a folder called <b>Founder OS</b>.</p>
+<p>To begin, open that folder and double-click <b>Start Founder OS</b>. A small window asks your name and which AI tool you use.</p>
+<p>Your own notes and plans are saved in that folder too. Removing Founder OS later never deletes them unless you delete the folder yourself.</p>
+</body></html>
+"""
+
+
+def build_pkg(version: str, out_dir: Path) -> Path | None:
+    """The Mac installer package. None, with a reason, when this is not a Mac
+    or Apple's package tools are missing."""
+    if sys.platform != "darwin":
+        print("  pkg: skipped, not running on macOS")
         return None
-    return dmg_path
+    if shutil.which("pkgbuild") is None or shutil.which("productbuild") is None:
+        print("  pkg: skipped, pkgbuild or productbuild not found (xcode-select --install)")
+        return None
+
+    work = out_dir / "_pkg"
+    payload = work / "payload"
+    stage_tree(payload)
+    resources = work / "resources"
+    resources.mkdir(parents=True)
+    (resources / "conclusion.html").write_text(PKG_CONCLUSION, encoding="utf-8")
+    dist_xml = work / "distribution.xml"
+    dist_xml.write_text(PKG_DISTRIBUTION.replace("{pkg_id}", PKG_ID).replace("{version}", version),
+                        encoding="utf-8")
+    component = work / "founder-os-component.pkg"
+
+    # install-location "/" is read against the home folder, because the only
+    # domain the distribution enables is the current user's home.
+    r = subprocess.run(
+        ["pkgbuild", "--root", str(payload), "--identifier", PKG_ID,
+         "--version", version, "--install-location", "/", str(component)],
+        capture_output=True, text=True,
+    )
+    if r.returncode != 0:
+        shutil.rmtree(work, ignore_errors=True)
+        raise InstallerFailed("pkgbuild failed:\n" + (r.stderr or r.stdout).strip()[-1500:])
+
+    pkg_path = out_dir / f"{ASSET_STEM}-{version}.pkg"
+    if pkg_path.exists():
+        pkg_path.unlink()
+    r = subprocess.run(
+        ["productbuild", "--distribution", str(dist_xml), "--resources", str(resources),
+         "--package-path", str(work), str(pkg_path)],
+        capture_output=True, text=True,
+    )
+    shutil.rmtree(work, ignore_errors=True)
+    if r.returncode != 0 or not pkg_path.is_file():
+        raise InstallerFailed("productbuild failed:\n" + (r.stderr or r.stdout).strip()[-1500:])
+    return pkg_path
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build the Founder OS release assets.")
     ap.add_argument("--version", help="Release version. Defaults to the VERSION file.")
     ap.add_argument("--out", default="dist", help="Output directory (default: dist).")
-    ap.add_argument("--skip-dmg", action="store_true", help="Do not attempt the dmg.")
+    ap.add_argument("--zip-only", action="store_true",
+                    help="Build the ZIP only, no installer for this system.")
     ap.add_argument("--allow-dirty", action="store_true",
                     help="Build from HEAD even with uncommitted changes present.")
     args = ap.parse_args()
@@ -426,18 +559,28 @@ def main() -> int:
         print("  WARNING: --allow-dirty was passed and the tree is dirty. The "
               "archive still holds HEAD, so it does NOT contain your uncommitted work.")
 
-    dmg = None
-    if not args.skip_dmg:
-        dmg = build_dmg(version, out_dir)
-        if dmg is not None:
-            print(f"  dmg: {dmg.name}  {dmg.stat().st_size / (1024 * 1024):.1f} MB")
+    groups: list[list[Path]] = [[zip_path, sidecar], [stable, stable_sidecar]]
+    if not args.zip_only:
+        for kind, builder, stable_name in (("exe", build_exe, f"{ASSET_STEM}-Setup.exe"),
+                                           ("pkg", build_pkg, f"{ASSET_STEM}.pkg")):
+            try:
+                built = builder(version, out_dir)
+            except InstallerFailed as e:
+                print(f"  {kind}: FAILED\n{e}")
+                return 1
+            if built is None:
+                continue
+            built_sidecar = write_checksum(built)
+            built_stable, built_stable_sidecar = write_stable_copy(built, stable_name)
+            print(f"  {kind}: {built.name}  {built.stat().st_size / (1024 * 1024):.1f} MB, "
+                  f"stable copy {built_stable.name}")
+            groups += [[built, built_sidecar], [built_stable, built_stable_sidecar]]
 
     print()
     print("Release checklist:")
-    print("  1. Upload to the release tagged v" + version + " (the versioned asset,")
+    print("  1. Upload to the release tagged v" + version + " (each versioned asset,")
     print("     then the stable copy every release must also carry):")
-    for line in upload_lines(version, [[zip_path, sidecar], [stable, stable_sidecar],
-                                       [dmg] if dmg is not None else []]):
+    for line in upload_lines(version, groups):
         print("       " + line)
     print("  2. Prove GitHub serves them - the text check alone said 'Current' for")
     print("     v1.56.0 while its asset was a 404:")

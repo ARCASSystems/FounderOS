@@ -1,0 +1,131 @@
+name: Installers
+
+# Builds the Windows installer on GitHub's Windows machine and the Mac package
+# on its Mac, installs each there with nobody at the keyboard, checks what
+# landed, and keeps both files as build outputs for the release. A release takes
+# its .exe and .pkg from here, because each can only be built on its own system.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    if: github.repository == 'ARCASSystems/FounderOS'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Inno Setup 6
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Build
+        run: python scripts/build_release.py
+
+      - name: Install with no person, then check what landed
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = (Resolve-Path 'dist/FounderOS-Setup.exe').Path
+          $tracked = @(git ls-files).Count
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{EB09646F-7163-4A47-A966-34B45AD5C565}_is1'
+
+          # No folder given: Documents here is not synced, so that is where it goes.
+          $p = Start-Process $exe -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "install exited $($p.ExitCode)" }
+          $dir = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Founder OS'
+          $n = @(Get-ChildItem -LiteralPath $dir -Recurse -File -Force).Count
+          if ($n -ne $tracked) { throw "installed $n files, git tracks $tracked" }
+          foreach ($f in 'CLAUDE.md', 'VERSION', 'Start Founder OS.bat') {
+            if (-not (Test-Path -LiteralPath (Join-Path $dir $f))) { throw "missing $f" }
+          }
+          if (-not (Test-Path ([Environment]::GetFolderPath('Desktop') + '\Founder OS.lnk'))) { throw 'no Desktop shortcut' }
+          "installed $n files into $dir"
+
+          # A second install over the same folder must be refused and change nothing.
+          Add-Content -LiteralPath (Join-Path $dir 'CLAUDE.md') -Value 'MINE'
+          $h = (Get-FileHash -LiteralPath (Join-Path $dir 'CLAUDE.md')).Hash
+          $p = Start-Process $exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dir`"" -Wait -PassThru
+          if ($p.ExitCode -eq 0) { throw 'a second install over Founder OS was not refused' }
+          if ((Get-FileHash -LiteralPath (Join-Path $dir 'CLAUDE.md')).Hash -ne $h) { throw 'the second install changed CLAUDE.md' }
+          "second install refused with exit $($p.ExitCode)"
+
+          # Uninstall removes the entry and keeps every file.
+          $unins = (Get-ItemProperty $key).UninstallString.Trim('"')
+          Start-Process $unins -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait | Out-Null
+          for ($i = 0; $i -lt 60 -and (Test-Path $key); $i++) { Start-Sleep -Milliseconds 500 }
+          if (Test-Path $key) { throw 'uninstall left the Apps entry' }
+          $left = @(Get-ChildItem -LiteralPath $dir -Recurse -File -Force).Count
+          if ($left -ne $tracked) { throw "uninstall left $left of $tracked files" }
+          "uninstall kept all $left files"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: |
+            dist/FounderOS-*-Setup.exe
+            dist/FounderOS-*-Setup.exe.sha256
+            dist/FounderOS-Setup.exe
+            dist/FounderOS-Setup.exe.sha256
+
+  mac:
+    name: Mac package
+    runs-on: macos-latest
+    if: github.repository == 'ARCASSystems/FounderOS'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build
+        run: python scripts/build_release.py
+
+      - name: Install with no person, then check what landed
+        run: |
+          set -euo pipefail
+          tracked=$(git ls-files | wc -l | tr -d ' ')
+          # The current user's home, no administrator password.
+          installer -pkg dist/FounderOS.pkg -target CurrentUserHomeDirectory
+          dir="$HOME/Founder OS"
+          n=$(find "$dir" -type f | wc -l | tr -d ' ')
+          [ "$n" = "$tracked" ] || { echo "installed $n files, git tracks $tracked"; exit 1; }
+          [ -x "$dir/Start Founder OS.command" ] || { echo "Start file is not runnable"; exit 1; }
+          owner=$(stat -f %Su "$dir/CLAUDE.md")
+          [ "$owner" = "$(id -un)" ] || { echo "files belong to $owner, not $(id -un)"; exit 1; }
+          touch "$dir/written-by-the-person.md" || { echo "the person cannot write in their own folder"; exit 1; }
+          echo "installed $n files into $dir, owned by $owner"
+
+          # A second install over the same home must be refused.
+          echo MINE >> "$dir/CLAUDE.md"
+          before=$(shasum -a 256 "$dir/CLAUDE.md")
+          if installer -pkg dist/FounderOS.pkg -target CurrentUserHomeDirectory; then
+            echo "a second install over Founder OS was not refused"; exit 1
+          fi
+          [ "$(shasum -a 256 "$dir/CLAUDE.md")" = "$before" ] || { echo "the second install changed CLAUDE.md"; exit 1; }
+          echo "second install refused"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-installer
+          path: |
+            dist/FounderOS-*.pkg
+            dist/FounderOS-*.pkg.sha256
+            dist/FounderOS.pkg
+            dist/FounderOS.pkg.sha256
