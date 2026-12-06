@@ -7,7 +7,7 @@ name: Installers
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'work/**']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
