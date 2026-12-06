@@ -2,6 +2,19 @@
 
 All notable releases. Format follows the user-value-first commit naming rule (`rules/commit-naming.md`).
 
+## v1.58.0 - 2026-12-06
+
+Windows and Mac each get one installer file in place of the ZIP. The pack is `updates/1.58.0-the-installer.md`.
+
+- **Windows installer.** `FounderOS-1.58.0-Setup.exe` installs into `C:\Users\<name>\Founder OS` with no administrator password, adds a Desktop and Start menu shortcut, and opens the first window at the end.
+- **Mac installer package.** `FounderOS-1.58.0.pkg` installs into the home folder for the current user only, with no administrator password. Its last page says how to find the folder.
+- **Never over your files.** The Windows installer writes only into an empty or new folder, and refuses a folder that holds Founder OS, sits inside it, holds anything else, or is a network path. `VERSION` and `CLAUDE.md` land last. The Mac package refuses a home folder that already has a Founder OS folder.
+- **Uninstall on Windows keeps the folder** and everything in it, and says so.
+- **The ZIP stays** for Linux and for any computer that will not run an installer.
+- **The release check asks GitHub for both installers** as well as the ZIP, so a release without them fails.
+- **The docs** walk through each warning, each refusal, and finding the folder on a Mac.
+- **Not yet run by us:** a double-click of either file by a person, the browser and system warnings on these files, the Mac package on a real Mac, and a stranger installing it. Both files are unsigned.
+
 ## v1.57.0 - 2026-12-05
 
 A new founder gets one move before the long interview, is asked before anything is saved, and can open the tool they already use. The pack is `updates/1.57.0-the-first-session.md`.

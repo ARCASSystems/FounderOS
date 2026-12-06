@@ -2,7 +2,7 @@
 
 > **You need:** a paid Claude plan (Pro, Max, Team or Enterprise), Python 3.11 or newer, and to be 18 or over.
 >
-> **Start with the Claude Code terminal tool:** [download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.57.0/FounderOS-1.57.0.zip), unzip it, open the **Founder OS** folder in Claude Code, and say **"set up Founder OS"**.
+> **Start here:** download the installer for your computer, [Windows](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0-Setup.exe) or [Mac](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.pkg), and double-click it. It puts a **Founder OS** folder in your home folder. If setup does not start by itself, open that folder in Claude Code and say **"set up Founder OS"**. The installers are not signed yet, so your computer warns you first: [the install steps](#install) show what to click. On Linux, [download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.zip) instead.
 >
 > **Stuck?** [docs/troubleshooting.md](docs/troubleshooting.md) lists what you might see and what to do.
 
@@ -18,7 +18,7 @@ Owned by you. Runs locally in Claude Code. Talk to it.
 
 **New here? [Read the Founder OS page](https://arcassystems.com/founder-os)** on the ARCAS website. It explains what Founder OS is, its four parts, how setup goes, what the first week looks like, and the common questions.
 
-**[Download Founder OS](https://github.com/ARCASSystems/FounderOS/releases/download/v1.57.0/FounderOS-1.57.0.zip)** - unzip it, open the folder in Claude Code, and say "set up Founder OS". The standard route is the Claude Code terminal tool: with it installed, double-click **Start Founder OS** in the folder and it opens for you. The first time, a small window asks your name and which AI tool you use. The desktop app's **Code** tab is a separate route, and we have not watched a fresh install there. Or install via plugin marketplace, one-line curl, or git clone. See [Install](#install) below.
+**Download Founder OS for [Windows](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0-Setup.exe) or [Mac](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.pkg)**, double-click the file and click through the installer. It puts a **Founder OS** folder in your home folder. On Windows the last screen opens it for you. On a Mac, open the folder and double-click **Start Founder OS**. The first time, a small window asks your name and which AI tool you use, then Claude Code opens and setup starts talking. The standard route is the Claude Code terminal tool. Without it, the Start file shows the desktop app's **Code** tab route instead, and we have not watched a fresh install there. On Linux, [download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.zip). Or install via plugin marketplace, one-line curl, or git clone. See [Install](#install) below.
 
 ---
 
@@ -200,23 +200,27 @@ A fuller list, generated from the skills actually installed on your machine, is 
 
 Four install paths, plus Cowork as a companion once one of them is in place. The one that needs no Git and no terminal comes first. Full step-by-step for each in [docs/install.md](docs/install.md).
 
-**Not comfortable in a terminal?** Start with the ZIP download below - three steps and one sentence typed - or the plugin install after it. Neither needs a terminal.
+**Not comfortable in a terminal?** Start with the installer below - download, double-click, click through - or the plugin install after it. Neither needs a terminal.
 
-### Download ZIP (no Git or terminal)
+### Download the installer (no Git or terminal)
 
-1. **[Download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.57.0/FounderOS-1.57.0.zip)**
-2. Right-click, **Extract All** (Windows) or double-click it (Mac). Inside is a folder called **Founder OS**. Put it wherever you keep your work.
-3. Open the folder in Claude Code and say **"set up Founder OS"** (or run `/setup`). In the Claude desktop app: **Code** tab, then the folder control under the prompt box, pick the folder, with no terminal (per Anthropic's docs, not yet tested by us). If you have the Claude Code terminal tool, double-click **Start Founder OS** in the folder instead (the `.bat` file on Windows, the `.command` file on a Mac), and a small window asks your name and which AI tool you use, then opens that tool with the wizard talking. Claude Code is the standard route. The desktop app does not add that terminal tool, so with the app alone the start file explains the desktop route and opens the download page rather than failing. First run only: Windows may show "Windows protected your PC" - click **More info**, then **Run anyway** (the file is plain text, right-click and Edit to read it). If Windows says Smart App Control blocked it, use the desktop app route above instead. On a Mac, the first double-click may be blocked: then open System Settings, then Privacy & Security, click Open Anyway, and confirm with Open. Those are Apple's current steps for blocked downloads, and we have not yet run the start file on a real Mac.
+1. Download the file for your computer: **[Windows installer](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0-Setup.exe)** or **[Mac package](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.pkg)**. On Linux, take the **[ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.zip)** and follow [Path 0 in docs/install.md](docs/install.md#path-0---download-no-git-or-terminal-required).
+2. Double-click it. Both files are new and not signed yet, so your computer warns you first:
+   - **Windows:** your browser may say the file is not commonly downloaded. Choose **Keep**. Then Windows shows "Windows protected your PC": click **More info**, then **Run anyway**. If Windows says Smart App Control blocked it, there is no Run anyway button: take the ZIP instead and open the folder from the Claude desktop app, as [docs/install.md](docs/install.md) shows.
+   - **Mac:** macOS says it cannot check the package. Open System Settings, then **Privacy & Security**, scroll down, click **Open Anyway**, and confirm with **Open**.
+   - These are Microsoft's and Apple's documented steps. We have not seen these warnings on these two files ourselves, and nobody has run the Mac package on a real Mac yet.
+3. Click through the installer. It puts a folder called **Founder OS** in your home folder (`C:\Users\<your name>\Founder OS` on Windows), and it never writes into a folder that already has files in it. On Windows, leave the last box ticked and click **Finish**: Founder OS opens, and a shortcut is on your Desktop. On a Mac, open Finder, click **Go**, then **Home** (or press Shift-Command-H), open **Founder OS** and double-click **Start Founder OS**.
+4. A small window asks your name and which AI tool you use, then Claude Code opens with setup talking. If you only have the Claude desktop app, the Start file says so and shows the other way in: the **Code** tab, the folder control under the prompt box, pick the Founder OS folder, and say **"set up Founder OS"** (per Anthropic's docs, not yet tested by us).
 
 That is the whole install. No git, no curl, no terminal command, no account beyond the Claude plan you already have.
 
-**To update, open your Founder OS folder and say "update Founder OS".** The OS re-downloads the ZIP itself, refreshes its own engine files, and never touches your data. Do not download a new ZIP and extract it over your folder: that replaces your personal CLAUDE.md, rules and settings. If you already extracted a new ZIP into a new folder, setup starts fresh there and your data stays in the old folder: open the old folder and update it instead.
+**To update, open your Founder OS folder and say "update Founder OS".** The OS downloads the newest version itself, refreshes its own engine files, and never touches your data. Running a newer installer does not update you: it stops when your home folder already has a Founder OS folder, so nothing of yours is overwritten. Never extract a new ZIP over your folder either: that replaces your personal CLAUDE.md, rules and settings. If you already extracted a new ZIP into a new folder, setup starts fresh there and your data stays in the old folder: open the old folder and update it instead.
 
 **Already have notes?** If you keep an Obsidian vault or a folder of markdown, setup can move the OS in next to your notes instead of starting a separate folder - your existing files are never touched. Say "set up Founder OS inside my vault". Details in [docs/adopt-existing-notes.md](docs/adopt-existing-notes.md).
 
 **When to choose:** You want the fastest path from zero to owning the system, with nothing new installed on your machine. The folder is yours from the first second - plain markdown you can read, back up, or delete.
 
-**The ZIP is the door, git is the steady state.** Version history is off at first; the OS still snapshots every change each session. When you are settled in, say **"own my history"** once - the OS installs git itself and wires everything, nothing for you to type. From then on updates flow through git instead of ZIP re-downloads, history and undo go all the way back, and git keeps itself maintained. One yes, and the update problem is solved permanently.
+**The download is the door, git is the steady state.** Version history is off at first; the OS still snapshots every change each session. When you are settled in, say **"own my history"** once - the OS installs git itself and wires everything, nothing for you to type. From then on updates flow through git instead of ZIP re-downloads, history and undo go all the way back, and git keeps itself maintained. One yes, and the update problem is solved permanently.
 
 ### Plugin marketplace (no terminal, cleanest Claude Code experience)
 
@@ -408,7 +412,7 @@ Have an idea but no business yet? That counts. Say **"I have an idea"** and desc
 
 ## Status
 
-Version 1.57.0. Public release. 97 skills, 47 commands, 1480 tests. Every push to main runs three CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, and the LinkedIn pack acceptance suite, which also runs the start-file tests on Linux, a Mac and Windows). The maintainer's private-name check runs in the local commit hook, and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here. It is not shipped in this repo, so the badge row above is the claim you can verify.
+Version 1.58.0. Public release. 97 skills, 47 commands, 1483 tests. Every push to main runs three CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, and the LinkedIn pack acceptance suite, which also runs the start-file tests on Linux, a Mac and Windows). The maintainer's private-name check runs in the local commit hook, and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here. It is not shipped in this repo, so the badge row above is the claim you can verify.
 
 **The dependency floor, as of this release.** One Claude plan, no API key, nothing to pip install - with two named exceptions, both optional and both failing closed with the exact command when their package is absent: `scripts/scrape.py` (the fetch helper behind web research) asks for `httpx selectolax tenacity` and falls back to the built-in fetcher, and `scripts/pitch_deck.py` asks for `python-pptx` to render a deck to `.pptx`, where the markdown spec it renders from is the deliverable either way. The optional local voice tier asks for `faster-whisper` and Piper, and is off until you turn it on. Every other shipped script is standard library only.
 

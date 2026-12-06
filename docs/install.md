@@ -1,28 +1,54 @@
 # Install paths
 
-Four ways to install FounderOS, plus Cowork as a companion once one of them is in place. The ZIP download (Path 0) needs no Git and no terminal and comes first; pick whichever matches how you work. None of them lock you in - if you outgrow one path, you can move to another without losing your data.
+Four ways to install FounderOS, plus Cowork as a companion once one of them is in place. The download (Path 0) needs no Git and no terminal and comes first. Pick whichever matches how you work. None of them lock you in - if you outgrow one path, you can move to another without losing your data.
 
 **Stuck?** Start with [troubleshooting.md](troubleshooting.md). It lists what you might see (Python not found, a blocked Start file, an unknown command, a setup that stopped halfway) and what to do about each.
 
-**Not comfortable in a terminal?** Use Path 0 (ZIP download) or Path A (Claude Code plugin). Both run without a single terminal command.
+**Not comfortable in a terminal?** Use Path 0 (the download) or Path A (Claude Code plugin). Both run without a single terminal command.
 
 If you are still stuck, email `solutions@arcassystems.com` with the path you tried and the error you hit.
 
 ---
 
-## Path 0 - Download ZIP (no Git or terminal required)
+## Path 0 - Download (no Git or terminal required)
 
-Three steps and one sentence typed. The gentlest path there is.
+One file, a double-click, and a few clicks. The gentlest path there is.
 
 **Best for:** Anyone who wants to own the system with nothing new installed beyond Python. Anyone who does not have git and does not want to think about it.
 
-**Requirements:** Claude Code with a paid Claude plan (Pro, Max, Team or Enterprise - it does not run on the free plan), and Python 3.11+. The setup wizard asks one question first (are you 18 or over), then checks Python before the interview starts, and tells you plainly if it is missing. After you install Python, close Claude Code completely and open the folder again: an app that was already open cannot see a program installed after it started.
+**Requirements:** Claude Code with a paid Claude plan (Pro, Max, Team or Enterprise - it does not run on the free plan), and Python 3.11+. The installer does not install either of them. The setup wizard asks one question first (are you 18 or over), then checks Python before the interview starts, and tells you plainly if it is missing. After you install Python, close Claude Code completely and open the folder again: an app that was already open cannot see a program installed after it started.
 
-**Steps:**
+**What to download:**
 
-1. [Download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.57.0/FounderOS-1.57.0.zip).
-2. Right-click the file and choose **Extract All** (Windows) or double-click it (Mac). Windows puts a folder inside a folder - open the inner one, called **Founder OS**, the one that contains `CLAUDE.md`. Move it wherever you keep your work. It is already named, so there is nothing to rename.
-3. Open the folder in Claude Code and say **"set up Founder OS"**. Two ways in:
+- **Windows:** [FounderOS-1.58.0-Setup.exe](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0-Setup.exe), the installer.
+- **Mac:** [FounderOS-1.58.0.pkg](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.pkg), the installer package.
+- **Linux, or when an installer will not run:** [FounderOS-1.58.0.zip](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.zip), the same folder as a ZIP.
+
+All three give you the same **Founder OS** folder. Where these docs say a ZIP install, they mean any of the three: the folder works the same way, with no git until you turn version history on.
+
+Both installers are new and not signed yet, so your computer warns you before it runs them. The steps below follow Microsoft's and Apple's documentation. We have not seen these warnings on these two files ourselves.
+
+**Steps on Windows:**
+
+1. Download the installer. Your browser may say the file is not commonly downloaded. Choose **Keep** (in Edge: the three dots next to the file, **Keep**, then **Keep anyway**).
+2. Double-click it. Windows shows "Windows protected your PC": click **More info**, then **Run anyway**. If Windows says Smart App Control blocked it, there is no Run anyway button. Use the ZIP and the desktop-app route below instead.
+3. Click through. The folder goes to `C:\Users\<your name>\Founder OS`, and you can pick another place. The installer writes only into an empty or new folder, never into one that already has files in it, and never onto a network drive. It needs no administrator password.
+4. Leave **Open Founder OS now** ticked and click **Finish**. The first window opens (the last step below). A **Founder OS** shortcut is on your Desktop and in the Start menu for next time.
+
+**Steps on a Mac:**
+
+1. Download the package and double-click it. macOS says it cannot check the package and will not open it. Open System Settings, then **Privacy & Security**, scroll down, click **Open Anyway**, and confirm with **Open**.
+2. Click through. The package installs for you only, into your home folder, in a folder called **Founder OS**. It asks for no administrator password. If your home folder already has a Founder OS folder, it stops and changes nothing.
+3. Open the folder: in Finder, click **Go** in the menu bar, then **Home** (or press Shift-Command-H). Open **Founder OS** and double-click **Start Founder OS** (the last step below).
+
+Not yet run by us on a real Mac: the package's double-click, its warning, and the Start file's boxes. GitHub's Mac machines build the package and install it with nobody at the keyboard on every change, then check what landed. A person double-clicking is a different path, and nobody has taken it yet.
+
+**Steps with the ZIP (Linux, or a blocked installer):**
+
+1. Download the ZIP.
+2. Right-click the file and choose **Extract All** (Windows) or double-click it (Mac). On Linux, use your file manager or `unzip`. Windows puts a folder inside a folder - open the inner one, called **Founder OS**, the one that contains `CLAUDE.md`. Move it wherever you keep your work. It is already named, so there is nothing to rename.
+
+**Last step, on every route:** open the folder in Claude Code and say **"set up Founder OS"**. Two ways in:
    - **No terminal - the Claude desktop app.** Download it from [claude.com/download](https://claude.com/download), sign in, open the **Code** tab, click the folder control under the prompt box, and pick the Founder OS folder. The desktop app includes Claude Code, so nothing else is installed. This route follows Anthropic's docs, and we have not yet watched a fresh install run it.
    - **With the Claude Code terminal tool.** Double-click **Start Founder OS** (the file ending `.bat` on Windows, the one ending `.command` on a Mac). The first time, a small window asks two things: your name, and which AI tool you will use. Claude Code in the terminal is the standard setup route. Codex and Gemini CLI are optional and unverified for a full setup. After setup, the same double-click just opens your OS - it is the standing front door, not a one-time installer.
      - **What the window keeps.** Start saves the optional name, tool and date to `state/onboarding.json` in this folder. It asks for no password and no key. You sign in inside the tool, with your own account, and the tool keeps that sign-in, not Founder OS. Cancel or close the picker to exit without saving or opening a tool.
@@ -32,27 +58,28 @@ Three steps and one sentence typed. The gentlest path there is.
 
 First-run notes, so nothing surprises you:
 
-- **Windows** may show "Windows protected your PC" for a downloaded script. Click **More info**, then **Run anyway**. The file is plain text: right-click it and choose Edit to read everything it does before running, if you like. If Windows says Smart App Control blocked it, there is no Run anyway button: use the desktop-app route above instead.
+- **The ZIP on Windows:** the Start file may show "Windows protected your PC", because it came in a download. Click **More info**, then **Run anyway**. The file is plain text: right-click it and choose Edit to read everything it does before running, if you like. If Windows says Smart App Control blocked it, there is no Run anyway button: use the desktop-app route above instead.
 - **Run it from the extracted folder, not from inside the ZIP.** Windows can show a ZIP like a folder, but a file opened from inside it runs from a temporary copy and nothing saves. The Start file stops and says so if you try.
-- **Mac**: the first double-click may be blocked, because macOS blocks downloads it cannot verify. If it is, open System Settings, then **Privacy & Security**, scroll down, click **Open Anyway**, and confirm with **Open**. Those are Apple's current steps for blocked downloads. We have not yet run the start file on a real Mac.
+- **Mac**: the first double-click on Start Founder OS may be blocked, because macOS blocks downloads it cannot verify. If it is, open System Settings, then **Privacy & Security**, scroll down, click **Open Anyway**, and confirm with **Open**. Those are Apple's current steps for blocked downloads. We have not yet run the start file on a real Mac.
 - **If the Claude Code terminal tool is not installed**, the start file says so, explains the desktop-app route, and opens the Claude download page - nothing breaks. The desktop app does not add the terminal tool, so if you only have the app, open the folder from its Code tab instead of double-clicking.
 - **Prefer no scripts?** The spoken way works identically: open the folder in Claude Code and say **"set up Founder OS"** (or run `/setup`).
-- **The folder icon** appears on Windows the first time you double-click **Start Founder OS**. Windows only reads a folder's icon setting once the folder is marked as customised, and extracting a ZIP does not mark it, so the launcher does it. On a Mac, run `bash scripts/set_folder_icon.sh` from the folder once if you want the same thing (it ships with the ZIP and the clone, which are the paths where there is a folder to brand); it needs Xcode Command Line Tools and says so plainly if they are missing. Either way it is cosmetic. Nothing about the OS depends on it.
+- **The folder icon** appears on Windows straight away after the installer. On the ZIP route it appears the first time you double-click **Start Founder OS**: Windows only reads a folder's icon setting once the folder is marked as customised, and extracting a ZIP does not mark it, so the launcher does it. On a Mac, run `bash scripts/set_folder_icon.sh` from the folder once if you want the same thing (it ships with the ZIP and the clone, which are the paths where there is a folder to brand); it needs Xcode Command Line Tools and says so plainly if they are missing. Either way it is cosmetic. Nothing about the OS depends on it.
 
 Commands use bare names on this path (`/setup`, `/today`), same as the git-clone path.
 
 **Already have notes?** If you keep an Obsidian vault or a folder of markdown, setup can move the OS in next to your notes instead of starting a fresh folder - your existing files are never touched, and the wizard asks before anything that would collide. Say "set up Founder OS inside my vault". Full picture, including what your old notes can and cannot do afterwards, in [adopt-existing-notes.md](adopt-existing-notes.md).
 
-**Updates:** open your Founder OS folder and say "update Founder OS" (or run `/update`). The OS re-downloads the ZIP itself, refreshes only its own engine files (skills, commands, scripts, docs), and never touches your data. You approve before anything is applied. Do not download a new ZIP and extract it over your folder: that replaces your personal CLAUDE.md, rules and settings. More in [Updating, and what stays yours](#updating-and-what-stays-yours).
+**Updates:** open your Founder OS folder and say "update Founder OS" (or run `/update`). The OS downloads the newest version itself, refreshes only its own engine files (skills, commands, scripts, docs), and never touches your data. You approve before anything is applied. Running a newer installer does not update you: it stops at a folder that already holds Founder OS. Do not download a new ZIP and extract it over your folder: that replaces your personal CLAUDE.md, rules and settings. More in [Updating, and what stays yours](#updating-and-what-stays-yours).
 
-**Version history on this path:** off at first, by design - there is no git on the machine yet. You are still covered: the OS snapshots every file it touches, every session, and `/changes` shows exactly what changed with a one-command restore per file. When you want full history ("undo to before this morning", a complete timeline), say **"own my history"** - with your yes, the OS installs git itself, turns the folder into a repository, and wires the privacy guard. You never type a git command. This is the recommended steady state: once git is on, updates flow through it instead of ZIP re-downloads, and git maintains itself - the ZIP was the door, not the destination.
+**Version history on this path:** off at first, by design - there is no git on the machine yet. You are still covered: the OS snapshots every file it touches, every session, and `/changes` shows exactly what changed with a one-command restore per file. When you want full history ("undo to before this morning", a complete timeline), say **"own my history"** - with your yes, the OS installs git itself, turns the folder into a repository, and wires the privacy guard. You never type a git command. This is the recommended steady state: once git is on, updates flow through it instead of ZIP re-downloads, and git maintains itself - the download was the door, not the destination.
 
 **Pros**
-- No Git, no curl, no terminal.
+- No Git, no curl, no terminal, nothing to extract on Windows or a Mac.
 - The folder is yours from the first second - plain markdown, no hidden state.
 - Updates and version history are both one sentence away, handled for you.
 
 **Cons**
+- The installers are not signed yet, so Windows and macOS warn you before they run.
 - Version history starts off until you graduate it on (session snapshots cover you meanwhile).
 - Slash commands use bare names (`/setup`), not the `/founder-os:` namespace.
 
@@ -210,8 +237,8 @@ Full surface-by-surface compatibility detail in [docs/tools-and-mcps.md](tools-a
 
 | You have... | Pick |
 |---|---|
-| Nothing but Claude Code + a Pro/Max plan, and you want the fastest ownership path | Path 0 (ZIP) |
-| Only the Claude desktop app, no terminal | Path 0 (ZIP), opened from the Code tab |
+| Nothing but Claude Code + a Pro/Max plan, and you want the fastest ownership path | Path 0 (the installer, or the ZIP on Linux) |
+| Only the Claude desktop app, no terminal | Path 0 (the installer or the ZIP), opened from the Code tab |
 | Claude Code + Pro/Max plan, and you want the slash commands available in every project | Path A (plugin) |
 | bash + git + Python 3.11+ and you like the terminal | Path E (curl) |
 | Claude Code, plugin install failed | Path B (git clone) |
@@ -223,7 +250,7 @@ You can switch paths anytime. The OS is your files - they are the same regardles
 
 ## Updating, and what stays yours
 
-To update, open your Founder OS folder and say "update Founder OS". No git needed: a ZIP install updates over a plain download, and every other path uses the same command.
+To update, open your Founder OS folder and say "update Founder OS". No git needed: an installer or ZIP install updates over a plain download, and every other path uses the same command. Running a newer installer is not an update: it stops at a folder that already holds Founder OS.
 
 **Never extract a new ZIP over your folder.** Do not download a new ZIP and extract it over your folder: that replaces your personal CLAUDE.md, rules and settings. If you extract a new ZIP into a NEW folder instead, setup starts fresh there, and your old data stays in the old folder. Nothing is lost, but nothing moves across either: open the old folder and say "update Founder OS" there.
 

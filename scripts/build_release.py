@@ -477,7 +477,8 @@ body { font-family: -apple-system, Helvetica, sans-serif; font-size: 13px; line-
 </style></head><body>
 <h2>Founder OS is installed</h2>
 <p>It is in your home folder, in a folder called <b>Founder OS</b>.</p>
-<p>To begin, open that folder and double-click <b>Start Founder OS</b>. A small window asks your name and which AI tool you use.</p>
+<p>To find it: in Finder, click <b>Go</b> in the menu bar, then <b>Home</b> (or press Shift-Command-H). Open <b>Founder OS</b> and double-click <b>Start Founder OS</b>. A small window asks your name and which AI tool you use.</p>
+<p>If macOS says it cannot open Start Founder OS, open System Settings, then <b>Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b>, and confirm with <b>Open</b>.</p>
 <p>Your own notes and plans are saved in that folder too. Removing Founder OS later never deletes them unless you delete the folder yourself.</p>
 </body></html>
 """

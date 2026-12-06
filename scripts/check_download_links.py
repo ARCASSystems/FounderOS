@@ -55,11 +55,18 @@ STABLE_RE = re.compile(
 # Files that carry a download link a human clicks.
 DOC_FILES = ("README.md", "docs/install.md")
 
-# The shape we are enforcing, and the shape we are replacing.
+# The shape we are enforcing, and the shape we are replacing. From 1.58.0 a
+# release carries three files a person downloads: the Windows installer, the
+# Mac package and the ZIP. A link to any of them must name the current version.
+# The version part stops at the first "-Setup" or extension, so "1.58.0-Setup"
+# never reads as a version.
 ASSET_RE = re.compile(
     r"https://github\.com/ARCASSystems/FounderOS/releases/download/"
-    r"v(?P<tag>[0-9][0-9A-Za-z.\-]*)/FounderOS-(?P<asset>[0-9][0-9A-Za-z.\-]*)\.zip"
+    r"v(?P<tag>[0-9][0-9A-Za-z.\-]*?)/FounderOS-(?P<asset>[0-9][0-9A-Za-z.\-]*?)"
+    r"(?P<kind>-Setup\.exe|\.pkg|\.zip)(?![0-9A-Za-z.])"
 )
+# The installers a release must serve, by file ending.
+INSTALLER_KINDS = ("-Setup.exe", ".pkg")
 BRANCH_ZIP_RE = re.compile(
     r"https://github\.com/ARCASSystems/FounderOS/archive/refs/heads/main\.zip"
 )
@@ -69,8 +76,8 @@ def version() -> str:
     return (REPO / "VERSION").read_text(encoding="utf-8").strip().lstrip("v")
 
 
-def asset_url(v: str) -> str:
-    return f"{RELEASES}/download/v{v}/FounderOS-{v}.zip"
+def asset_url(v: str, kind: str = ".zip") -> str:
+    return f"{RELEASES}/download/v{v}/FounderOS-{v}{kind}"
 
 
 def check(root: Path | None = None) -> list[str]:
@@ -99,10 +106,10 @@ def check(root: Path | None = None) -> list[str]:
                 continue  # the stable latest link: right for every version
             problems.append(f"{rel}: no release-asset download link found. Expected {want}")
             continue
-        for tag, asset in found:
+        for tag, asset, kind in found:
             if tag != v or asset != v:
                 problems.append(
-                    f"{rel}: links release v{tag} asset FounderOS-{asset}.zip "
+                    f"{rel}: links release v{tag} asset FounderOS-{asset}{kind} "
                     f"but VERSION says {v}. Run: python scripts/check_download_links.py --fix"
                 )
     return problems
@@ -117,7 +124,7 @@ def fix() -> int:
         if not path.is_file():
             continue
         text = path.read_text(encoding="utf-8")
-        new = ASSET_RE.sub(want, text)
+        new = ASSET_RE.sub(lambda m: asset_url(v, m.group("kind")), text)
         new = BRANCH_ZIP_RE.sub(want, new)
         if new != text:
             path.write_text(new, encoding="utf-8", newline="")
@@ -127,14 +134,17 @@ def fix() -> int:
 
 
 def urls_to_verify(root: Path | None = None) -> list[str]:
-    """The download URLs a release must actually serve: the versioned asset
-    for VERSION, and the stable latest link. Every release uploads the stable
-    copy (build_release.py's checklist), and forgetting it used to fail
-    nothing because no doc in this repo links it. The website and anyone
-    with an old link do, so it is checked whether a doc here uses it or not."""
+    """The download URLs a release must actually serve: the versioned ZIP for
+    VERSION, the stable latest link, and the two installers. Every release
+    uploads the stable copy (build_release.py's checklist), and forgetting it
+    used to fail nothing because no doc in this repo links it. The website and
+    anyone with an old link do, so it is checked whether a doc here uses it or
+    not. The installers are checked the same way: the website gives Windows the
+    .exe and a Mac the .pkg, and a release without them quietly sends every
+    visitor the ZIP instead."""
     root = root or REPO
     v = (root / "VERSION").read_text(encoding="utf-8").strip().lstrip("v")
-    return [asset_url(v), STABLE_URL]
+    return [asset_url(v), STABLE_URL] + [asset_url(v, kind) for kind in INSTALLER_KINDS]
 
 
 def _status(url: str, method: str, extra: dict | None = None, timeout: float = 20) -> int:

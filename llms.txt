@@ -12,7 +12,7 @@ The system has four layers, the same four the Founder OS Playbook draws on a nap
 
 - [Founder OS page](https://arcassystems.com/founder-os): the ARCAS page for Founder OS - what it is, its four parts, how setup goes, what the first week looks like, and common questions.
 - [README](https://github.com/ARCASSystems/FounderOS/blob/main/README.md): the full product picture - who it is for, what it costs, what ships in the repo, and the setup ladder.
-- [Install guide](https://github.com/ARCASSystems/FounderOS/blob/main/docs/install.md): the ZIP download (no Git or terminal), the Claude Code plugin marketplace, one-line curl, or a manual git clone.
+- [Install guide](https://github.com/ARCASSystems/FounderOS/blob/main/docs/install.md): the download (an installer for Windows or Mac, or the ZIP, with no Git or terminal), the Claude Code plugin marketplace, one-line curl, or a manual git clone.
 - [First day](https://github.com/ARCASSystems/FounderOS/blob/main/docs/first-day.md): what to do in your first session.
 - [Troubleshooting](https://github.com/ARCASSystems/FounderOS/blob/main/docs/troubleshooting.md): what you see, and what to do, when the install or setup gets stuck.
 
