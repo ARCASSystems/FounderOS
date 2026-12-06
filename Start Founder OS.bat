@@ -155,9 +155,13 @@ echo The Claude Code terminal tool was not found on this computer.
 echo Founder OS runs inside Claude Code, which needs a paid Claude plan
 echo (Pro, Max, Team or Enterprise). It is not free.
 echo.
-echo No terminal needed - use the Claude desktop app (opening the download page now):
+echo No terminal needed - use the Claude desktop app. Its download page opens now.
+echo Close that page if you already have the app.
 echo   1. Install it and sign in with your Claude account
-echo   2. Open the Code tab, click the folder control under the prompt box, pick this folder
+echo   2. Open the Code tab, click the folder control under the prompt box, and pick this folder:
+rem -- A FOR variable is expanded after the line is read, so an & or ) in the
+rem -- folder's path prints as text instead of breaking the line.
+for %%I in ("%~dp0.") do echo      %%~fI
 echo   3. Type: set up Founder OS
 echo.
 echo Prefer the terminal? Install Claude Code from

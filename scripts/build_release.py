@@ -330,7 +330,9 @@ def build_zip(version: str, out_dir: Path, allow_dirty: bool = False) -> Path:
 def write_checksum(zip_path: Path) -> Path:
     digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
     sidecar = zip_path.with_suffix(zip_path.suffix + ".sha256")
-    sidecar.write_text(f"{digest}  {zip_path.name}\n", encoding="utf-8")
+    # newline="\n": on Windows, text mode would write \r\n, and `sha256sum -c`
+    # on a Mac or Linux then reads the \r as part of the file name and fails.
+    sidecar.write_text(f"{digest}  {zip_path.name}\n", encoding="utf-8", newline="\n")
     return sidecar
 
 

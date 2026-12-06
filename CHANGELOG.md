@@ -12,7 +12,9 @@ Windows and Mac each get one installer file in place of the ZIP. The pack is `up
 - **Uninstall on Windows keeps the folder** and everything in it, and says so.
 - **The ZIP stays** for Linux and for any computer that will not run an installer.
 - **The release check asks GitHub for both installers** as well as the ZIP, so a release without them fails.
-- **The docs** walk through each warning, each refusal, and finding the folder on a Mac.
+- **The docs** walk through each warning, each refusal, and finding the folder on Windows and on a Mac.
+- **The Start file names its own folder.** When the Claude Code terminal tool is missing, it prints the folder's full path to pick in the desktop app, on Windows and on a Mac.
+- **Checksum files end in a plain line ending.** A `.sha256` built on Windows ended in a Windows line ending, so `sha256sum -c` on a Mac or Linux could not find the file. This was true of earlier ZIP releases too.
 - **Not yet run by us:** a double-click of either file by a person, the browser and system warnings on these files, the Mac package on a real Mac, and a stranger installing it. Both files are unsigned.
 
 ## v1.57.0 - 2026-12-05

@@ -6,7 +6,7 @@
 >
 > **Stuck?** [docs/troubleshooting.md](docs/troubleshooting.md) lists what you might see and what to do.
 
-![Doc and Install Parity](https://github.com/ARCASSystems/FounderOS/actions/workflows/doc-parity.yml/badge.svg) ![guardian](https://github.com/ARCASSystems/FounderOS/actions/workflows/guardian.yml/badge.svg) ![LinkedIn Pack Acceptance](https://github.com/ARCASSystems/FounderOS/actions/workflows/linkedin-pack.yml/badge.svg)
+![Doc and Install Parity](https://github.com/ARCASSystems/FounderOS/actions/workflows/doc-parity.yml/badge.svg) ![guardian](https://github.com/ARCASSystems/FounderOS/actions/workflows/guardian.yml/badge.svg) ![LinkedIn Pack Acceptance](https://github.com/ARCASSystems/FounderOS/actions/workflows/linkedin-pack.yml/badge.svg) ![Installers](https://github.com/ARCASSystems/FounderOS/actions/workflows/installers.yml/badge.svg)
 
 Get an operating system with your first team already on it: five named digital employees with written job descriptions, a brain that keeps what you save to it in plain files you can read, and your working life - clients, pipeline, decisions, the week - modelled in files you own. Six files run your company, or the part of one you run. Claude works from them every session.
 
@@ -214,7 +214,7 @@ Four install paths, plus Cowork as a companion once one of them is in place. The
 
 That is the whole install. No git, no curl, no terminal command, no account beyond the Claude plan you already have.
 
-**To update, open your Founder OS folder and say "update Founder OS".** The OS downloads the newest version itself, refreshes its own engine files, and never touches your data. Running a newer installer does not update you: it stops when your home folder already has a Founder OS folder, so nothing of yours is overwritten. Never extract a new ZIP over your folder either: that replaces your personal CLAUDE.md, rules and settings. If you already extracted a new ZIP into a new folder, setup starts fresh there and your data stays in the old folder: open the old folder and update it instead.
+**To update, open your Founder OS folder and say "update Founder OS".** The OS downloads the newest version itself, refreshes its own engine files, and never touches your data. Running a newer installer does not update you. It stops when your home folder already has a Founder OS folder, so nothing of yours is overwritten. If your Founder OS is anywhere else, the installer makes a second, empty one in your home folder, and your work stays in the old folder. Never extract a new ZIP over your folder either: that replaces your personal CLAUDE.md, rules and settings. If you already extracted a new ZIP into a new folder, setup starts fresh there and your data stays in the old folder: open the old folder and update it instead.
 
 **Already have notes?** If you keep an Obsidian vault or a folder of markdown, setup can move the OS in next to your notes instead of starting a separate folder - your existing files are never touched. Say "set up Founder OS inside my vault". Details in [docs/adopt-existing-notes.md](docs/adopt-existing-notes.md).
 
@@ -412,7 +412,7 @@ Have an idea but no business yet? That counts. Say **"I have an idea"** and desc
 
 ## Status
 
-Version 1.58.0. Public release. 97 skills, 47 commands, 1483 tests. Every push to main runs three CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, and the LinkedIn pack acceptance suite, which also runs the start-file tests on Linux, a Mac and Windows). The maintainer's private-name check runs in the local commit hook, and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here. It is not shipped in this repo, so the badge row above is the claim you can verify.
+Version 1.58.0. Public release. 97 skills, 47 commands, 1483 tests. Every push to main runs four CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, the LinkedIn pack acceptance suite, which also runs the start-file tests on Linux, a Mac and Windows, and the installer check, which builds the Windows installer and the Mac package and installs each on GitHub's own Windows and Mac machines). The maintainer's private-name check runs in the local commit hook, and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here. It is not shipped in this repo, so the badge row above is the claim you can verify.
 
 **The dependency floor, as of this release.** One Claude plan, no API key, nothing to pip install - with two named exceptions, both optional and both failing closed with the exact command when their package is absent: `scripts/scrape.py` (the fetch helper behind web research) asks for `httpx selectolax tenacity` and falls back to the built-in fetcher, and `scripts/pitch_deck.py` asks for `python-pptx` to render a deck to `.pptx`, where the markdown spec it renders from is the deliverable either way. The optional local voice tier asks for `faster-whisper` and Piper, and is off until you turn it on. Every other shipped script is standard library only.
 

@@ -70,7 +70,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Messages]
 SelectDirBrowseLabel=Your own notes and plans are saved in this folder too, so pick a place you will find again. To continue, click Install. To pick a different folder, click Browse.
 FinishedHeadingLabel=Founder OS is installed
-FinishedLabel=A Founder OS shortcut is on your Desktop. Your Founder OS folder is in C:\Users, inside the folder with your name, unless you picked another place.%n%nLeave the box below ticked and click Finish. A small window asks your name and which AI tool you use.
+FinishedLabel=A Founder OS shortcut is on your Desktop. Your Founder OS folder is in C:\Users, inside your own user folder, unless you picked another place.%n%nLeave the box below ticked and click Finish. A small window asks your name and which AI tool you use.
 ClickFinish=Click Finish to close this window.
 ConfirmUninstall=Remove the Founder OS shortcuts from this computer?%n%nYour Founder OS folder and everything you saved in it stay where they are.
 UninstalledAll=The Founder OS shortcuts are removed. Your Founder OS folder is still where it was.

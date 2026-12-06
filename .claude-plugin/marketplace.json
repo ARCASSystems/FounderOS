@@ -16,7 +16,7 @@
         "source": "github",
         "repo": "ARCASSystems/FounderOS"
       },
-      "description": "An operating system with your first team already on it: five named digital employees with written job descriptions, gated until you grade their runs, and a brain that keeps what you save to it in plain files you can read. 97 skills, 47 commands, six role modes. The wizard interviews you and models your working life in plain markdown you own: clients, pipeline, decisions, cadence, voice, brand. No server, no key, no git required - ZIP install, one Claude plan. Files any AI can read: the model is the part you swap, the brain is the part you keep",
+      "description": "An operating system with your first team already on it: five named digital employees with written job descriptions, gated until you grade their runs, and a brain that keeps what you save to it in plain files you can read. 97 skills, 47 commands, six role modes. The wizard interviews you and models your working life in plain markdown you own: clients, pipeline, decisions, cadence, voice, brand. No server, no key, no git required - an installer or a ZIP, one Claude plan. Files any AI can read: the model is the part you swap, the brain is the part you keep",
       "version": "1.58.0",
       "strict": true
     }
