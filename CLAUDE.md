@@ -112,7 +112,7 @@ This rule is non-negotiable. A wrong recommendation built on hallucinated contex
 
 When someone asks to open a saved progress card before finishing setup, use the saved-card path in `skills/founder-os-setup/SKILL.md`. The saved card takes precedence over this empty-folder message.
 
-Two asks are never answered with that message: "set up Founder OS" (and its plain-language forms), and, when `state/setup-progress.json` exists, "continue Founder OS setup" or "resume setup". Both run the `founder-os-setup` skill at `skills/founder-os-setup/SKILL.md`. A progress file means setup was interrupted part way, and the skill picks up where it stopped.
+Two more asks are never answered with that message: "set up Founder OS" (and its plain-language forms), and, when `state/setup-progress.json` exists, "continue Founder OS setup" or "resume setup". Both run the `founder-os-setup` skill at `skills/founder-os-setup/SKILL.md`. A progress file means setup was interrupted part way, and the skill picks up where it stopped.
 
 ## Runtime honesty - any capable agent can drive this OS
 

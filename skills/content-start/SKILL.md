@@ -39,7 +39,7 @@ The route is only as good as what it knows. Before choosing, read `brain/.snapsh
 Before drafting anything, check whether the OS holds your voice:
 
 - Does `core/voice-profile.yml` exist with real values, not template placeholders? Are you writing for yourself or for a brand you run (is there a `brands/<slug>/voice.yml`)?
-- **No voice profile**: say so plainly and offer to set it up first (`voice-interview`, about ten minutes). If they want to proceed without it, the writing skills fall back to anti-AI defaults: clean, but not yet theirs. Be honest about the trade.
+- **No voice profile**: say so plainly and offer to set it up first (`voice-interview`). If they want to proceed without it, the writing skills fall back to anti-AI defaults: clean, but not yet theirs. Be honest about the trade.
 - **Brand content**: if the idea is for one of their brands rather than their personal voice, route the voice through `brand-voice-interview` output instead.
 
 Branch on what you actually find. Do not assume the voice is set.

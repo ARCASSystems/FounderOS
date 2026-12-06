@@ -28,7 +28,7 @@ Three steps and one sentence typed. The gentlest path there is.
      - **What the window keeps.** Start saves the optional name, tool and date to `state/onboarding.json` in this folder. It asks for no password and no key. You sign in inside the tool, with your own account, and the tool keeps that sign-in, not Founder OS. Cancel or close the picker to exit without saving or opening a tool.
      - **Picking again.** Delete `state/onboarding.json` and double-click the start file.
      - **A key instead of a subscription.** Each tool asks for it at its own sign-in. Keys for the things you connect later (a messaging bot, a voice service) go in the `.env` file in this folder, which you type into yourself. Never paste a key into the chat.
-     - **Not yet run by us:** the Mac boxes on a real Mac, and setup inside Codex or Gemini CLI. On Windows every route the start file takes is covered by tests, and the window has been drawn and checked. Nobody has clicked through it on a fresh laptop yet.
+     - **Not yet run by us:** the Mac boxes on a real Mac, and setup inside Codex or Gemini CLI. On Windows the routes the start file takes are covered by tests, with the window itself replaced by a stand-in, and the window has been drawn and checked. Nobody has clicked through it on a fresh laptop yet. The Mac file's own logic runs on a real Mac in our checks, with a stand-in answering in place of Apple's boxes.
 
 First-run notes, so nothing surprises you:
 

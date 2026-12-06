@@ -188,7 +188,7 @@ class DoorTests(unittest.TestCase):
         script = launcher.read_bytes().replace(b"where powershell >nul 2>nul", b"cmd /c exit 0")
         launcher.write_bytes(script.replace(b"rem onboarding window removed", b"cmd /c exit 1"))
         out = self._run()
-        self.assertIn("The first window could not open", out)
+        self.assertIn("The first window did not finish", out)
         self.assertIn('LAUNCH claude "set up Founder OS"', out)
         self.assertFalse((self.folder / "state" / "onboarding.json").exists())
 
@@ -251,6 +251,54 @@ class DoorTests(unittest.TestCase):
         out = self._run()
         self.assertIn('LAUNCH claude "set up Founder OS"', out)
 
+    def test_gemini_on_a_resumed_and_a_finished_folder(self):
+        self._answers("gemini")
+        self._install("gemini")
+        progress = self.folder / "state" / "setup-progress.json"
+        progress.write_text('{"finished_phase": "1", "next_phase": "2"}', encoding="utf-8")
+        out = self._run()
+        self.assertIn("When it opens, type: continue Founder OS setup where it left off", out)
+        self.assertIn("LAUNCH gemini", out)
+        progress.unlink()
+        (self.folder / "state" / "setup-complete.json").write_text(
+            '{"version": "1.57.0", "completed": "2026-12-05"}', encoding="utf-8")
+        out = self._run()
+        self.assertNotIn("When it opens, type", out)
+        self.assertIn("LAUNCH gemini", out)
+
+    def test_claude_on_a_resumed_and_a_finished_folder(self):
+        self._answers("claude")
+        self._install("claude")
+        progress = self.folder / "state" / "setup-progress.json"
+        progress.write_text('{"finished_phase": "1", "next_phase": "2"}', encoding="utf-8")
+        out = self._run()
+        self.assertIn('LAUNCH claude "continue Founder OS setup where it left off"', out)
+        progress.unlink()
+        (self.folder / "state" / "setup-complete.json").write_text(
+            '{"version": "1.57.0", "completed": "2026-12-05"}', encoding="utf-8")
+        out = self._run()
+        launch = [ln.strip() for ln in out.splitlines() if "LAUNCH" in ln]
+        self.assertEqual(launch, ["LAUNCH claude"])
+
+    def test_claude_not_found_says_how_to_pick_again(self):
+        # Claude Code is preselected, so a Codex user who presses Enter lands
+        # here, and the first window never returns once the answers exist.
+        self._answers("claude")
+        out = self._run()
+        self.assertIn("Claude Code terminal tool was not found", out)
+        self.assertIn("Picked Claude Code by mistake", out)
+        self.assertIn("state\\onboarding.json", out)
+        self.assertNotIn("LAUNCH", out)
+
+    def test_a_codex_installed_by_its_own_installer_is_found(self):
+        self._answers("codex")
+        native = self.home / ".local" / "bin"
+        native.mkdir(parents=True)
+        (native / "codex.exe").write_bytes(b"")
+        out = self._run()
+        self.assertNotIn("Codex was not found", out)
+        self.assertIn("LAUNCH codex", out)
+
     def test_an_answers_file_in_another_shape_reads_as_claude(self):
         (self.folder / "state" / "onboarding.json").write_text(
             '{ "name": "Riya", "tool" : "codex" }', encoding="utf-8")
@@ -303,8 +351,15 @@ class FormScriptTests(unittest.TestCase):
 
     def test_an_unknown_tool_is_refused_and_nothing_is_written(self):
         r = self._run("-Tool", "chatgpt")
-        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.returncode, 2, r.stderr.decode("utf-8", "replace"))
         self.assertFalse(self.answers.exists())
+
+    def test_a_save_that_fails_says_so_and_exits_4(self):
+        # Something that is not a folder sits where state/ should go.
+        (self.root / "state").write_text("not a folder", encoding="utf-8")
+        r = self._run("-Tool", "codex", "-Name", "Riya")
+        self.assertEqual(r.returncode, 4, r.stderr.decode("utf-8", "replace"))
+        self.assertIn("Could not save your choices", r.stderr.decode("utf-8", "replace"))
 
     def test_no_form_switch_does_nothing(self):
         r = self._run(no_form=True)
@@ -320,7 +375,8 @@ class FormScriptTests(unittest.TestCase):
     def test_the_script_asks_for_no_secret(self):
         text = FORM.read_text(encoding="ascii").lower()
         for word in ("passwordchar", "securestring", "get-credential", "invoke-webrequest",
-                     "invoke-restmethod", "net.webclient", "start-process"):
+                     "invoke-restmethod", "net.webclient", "start-process", "iwr ", "irm ", "curl",
+                     "system.net.http", "downloadstring", "invoke-expression", "iex "):
             self.assertNotIn(word, text)
 
 
@@ -432,7 +488,8 @@ class MacDoorTests(unittest.TestCase):
         self.assertIn("LAUNCH codex set up Founder OS", out)
 
     def test_cancelling_the_first_box_saves_nothing_and_exits(self):
-        self._stub("osascript", "exit 1")
+        # Apple reports a pressed Cancel as error -128 on stderr.
+        self._stub("osascript", 'echo "execution error: User canceled. (-128)" >&2\nexit 1')
         out = self._run(tools=("claude",), boxes=True)
         self.assertFalse(self.answers.exists())
         self.assertNotIn("LAUNCH", out)
@@ -450,6 +507,49 @@ class MacDoorTests(unittest.TestCase):
         self.assertNotIn("LAUNCH", out)
         self.assertNotIn("Opening its page", out)
         self.assertIn("Closed without saving", out)
+
+    def test_a_box_that_cannot_open_carries_on_to_claude(self):
+        # No -128: the box itself failed, on a Mac that blocks scripted boxes
+        # for example. Nobody may be left at the door with no tool opened.
+        for body in ("exit 127", 'echo "execution error: not allowed (-1743)" >&2\nexit 1'):
+            with self.subTest(body=body):
+                self._stub("osascript", body)
+                out = self._run(tools=("claude",), boxes=True)
+                self.assertFalse(self.answers.exists())
+                self.assertIn("The first box did not finish", out)
+                self.assertIn("LAUNCH claude set up Founder OS", out)
+                self.assertNotIn("Closed without saving", out)
+
+    def test_a_list_that_cannot_open_carries_on_to_claude(self):
+        self._stub("osascript",
+                   'case "$2" in\n'
+                   '  *"display dialog"*) echo "Riya" ;;\n'
+                   '  *"choose from list"*) exit 1 ;;\n'
+                   'esac\nexit 0')
+        out = self._run(tools=("claude",), boxes=True)
+        self.assertFalse(self.answers.exists())
+        self.assertIn("The first box did not finish", out)
+        self.assertIn("LAUNCH claude set up Founder OS", out)
+
+    def test_a_control_character_in_the_name_still_gives_valid_json(self):
+        self._stub("osascript",
+                   'case "$2" in\n'
+                   "  *\"display dialog\"*) printf 'Ri\\007ya\\033[0m\\n' ;;\n"
+                   '  *"choose from list"*) echo "Claude Code - standard setup" ;;\n'
+                   'esac\nexit 0')
+        out = self._run(tools=("claude",), boxes=True)
+        record = json.loads(self.answers.read_text(encoding="utf-8"))
+        self.assertEqual(record["tool"], "claude")
+        self.assertEqual(record["name"], "Riya[0m")
+        self.assertIn("LAUNCH claude set up Founder OS", out)
+
+    def test_claude_not_found_says_how_to_pick_again(self):
+        self._answers("claude")
+        out = self._run(tools=())
+        self.assertIn("was not found on this Mac", out)
+        self.assertIn("Picked Claude Code by mistake", out)
+        self.assertIn("state/onboarding.json", out)
+        self.assertNotIn("LAUNCH", out)
 
 
 if __name__ == "__main__":

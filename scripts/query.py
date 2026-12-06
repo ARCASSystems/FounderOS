@@ -420,9 +420,15 @@ def file_date(path: Path, text: str | None = None) -> date | None:
 
 
 def decay_flag(text: str) -> str | None:
-    """Return a short decay marker if the file has a decay_after that is past or imminent."""
+    """Return a short decay marker if this text has a decay_after that is past or imminent.
+
+    Give it one entry, or a file's frontmatter, never a whole file of entries:
+    it reads the first usable decay line it finds. `hit_decay` does the scoping.
+    A line whose value is neither a date nor a number of days, such as the
+    format line in a template header, is skipped.
+    """
     today = date.today()
-    lines = text.splitlines()[:40]
+    lines = text.splitlines()
     for line in lines:
         match = DECAY_LINE_PATTERN.match(line)
         if not match:
@@ -430,6 +436,8 @@ def decay_flag(text: str) -> str | None:
         value = match.group(1)
         parsed = parse_date_str(value)
         duration = re.fullmatch(r"(\d+)d", value)
+        if not parsed and not duration:
+            continue
         if duration:
             for pattern in DECAY_ANCHORS:
                 for candidate in lines:
@@ -450,6 +458,73 @@ def decay_flag(text: str) -> str | None:
             return f"DECAY soon ({parsed.isoformat()})"
         return None
     return None
+
+
+def frontmatter(text: str) -> str:
+    """The YAML block at the very top of a file, or an empty string."""
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return ""
+    for index, line in enumerate(lines[1:], 1):
+        if line.strip() == "---":
+            return "\n".join(lines[1:index])
+    return ""
+
+
+def entry_block(text: str, context: str | None, entry_id: str | None) -> str | None:
+    """The lines of the one entry a search hit points at, or None when that cannot be told.
+
+    By id when the hit carries one. Otherwise from the nearest heading above
+    the matched line down to the next heading of the same or a higher level.
+    A block that holds more than one usable decay line is several entries, not
+    one, and is refused: a label from the wrong entry is worse than none.
+    """
+    block: str | None = None
+    if entry_id:
+        block = extract_full_block(text, entry_id)
+    if block is None:
+        needle = (context or "").strip().lstrip("#").strip()
+        if not needle:
+            return None
+        lines = text.splitlines()
+        hit = next((i for i, line in enumerate(lines) if needle in line), None)
+        if hit is None:
+            return None
+        start = hit
+        while start > 0 and heading_level(lines[start]) is None:
+            start -= 1
+        level = heading_level(lines[start])
+        if level is None:
+            return None
+        end = start + 1
+        while end < len(lines):
+            next_level = heading_level(lines[end])
+            if next_level is not None and next_level <= level:
+                break
+            end += 1
+        block = "\n".join(lines[start:end])
+    usable = 0
+    for line in block.splitlines():
+        match = DECAY_LINE_PATTERN.match(line)
+        if match and (parse_date_str(match.group(1)) or re.fullmatch(r"(\d+)d", match.group(1))):
+            usable += 1
+    return block if usable <= 1 else None
+
+
+def hit_decay(text: str, context: str | None, entry_id: str | None) -> str | None:
+    """The decay marker for the one entry a search hit points at.
+
+    A file such as brain/flags.md holds many entries, each with its own date.
+    Reading the top of the file gave every hit the first entry's date, so a
+    flag opened yesterday could be shown as past its review. This reads a
+    file-level decay_after in the frontmatter first, then only the entry the
+    hit sits in.
+    """
+    top = decay_flag(frontmatter(text))
+    if top:
+        return top
+    block = entry_block(text, context, entry_id)
+    return decay_flag(block) if block else None
 
 
 def parse_edges(relations_text: str) -> list[tuple[str, str]]:
@@ -740,7 +815,7 @@ def run_index_mode(question: str, root: Path) -> int:
     print("Top results:\n")
     for idx, (_, node, context, path, entry_id) in enumerate(top, 1):
         text = safe_read(root / node) if (root / node).exists() else ""
-        decay = decay_flag(text) if text else None
+        decay = hit_decay(text, context, entry_id) if text else None
         id_part = f" (id: {entry_id})" if entry_id else ""
         decay_part = f" [{decay}]" if decay else ""
         trimmed_context = context[:INDEX_CONTEXT_CHARS]

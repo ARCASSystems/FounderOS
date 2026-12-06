@@ -15,7 +15,10 @@
 #   -Preview <file.png>                        draw the window to a picture, show nothing
 #   set FOUNDER_OS_NO_FORM=1                   do nothing at all (scripted installs)
 #
-# Exit 3 tells the start file that the person cancelled or closed the form.
+# Exit codes: 0 saved or nothing to do, 2 unknown tool, 3 the person cancelled
+# or closed the window, 4 the answers could not be saved. Any other code is
+# the window failing to open. The start file closes on 3 and opens Claude
+# Code on every other failure.
 
 param(
     [string]$Name = '',
@@ -58,10 +61,13 @@ function Save-Answers([string]$name, [string]$tool) {
 if ($Tool -ne '') {
     $picked = $Tool.ToLowerInvariant()
     if ($tools -notcontains $picked) {
-        Write-Error "Unknown tool '$Tool'. Use claude, codex or gemini."
+        [Console]::Error.WriteLine("Unknown tool '$Tool'. Use claude, codex or gemini.")
         exit 2
     }
-    Save-Answers $Name $picked
+    try { Save-Answers $Name $picked } catch {
+        [Console]::Error.WriteLine("Could not save your choices to $answersFile")
+        exit 4
+    }
     exit 0
 }
 
@@ -82,7 +88,9 @@ $form.FormBorderStyle = 'FixedDialog'
 $form.MaximizeBox = $false
 $form.MinimizeBox = $false
 $form.ClientSize = New-Object System.Drawing.Size(520, 500)
+# Both colours are set, so a high-contrast theme cannot leave white text on white.
 $form.BackColor = [System.Drawing.Color]::White
+$form.ForeColor = [System.Drawing.Color]::Black
 $iconPath = Join-Path $root 'assets\arcas.ico'
 if (Test-Path -LiteralPath $iconPath) {
     try { $form.Icon = New-Object System.Drawing.Icon($iconPath) } catch { }
@@ -181,7 +189,11 @@ $result = $form.ShowDialog()
 if ($result -eq [System.Windows.Forms.DialogResult]::OK) {
     $picked = 'claude'
     foreach ($t in $tools) { if ($radios[$t].Checked) { $picked = $t } }
-    Save-Answers $nameBox.Text $picked
+    try { Save-Answers $nameBox.Text $picked } catch {
+        [Console]::Error.WriteLine("Could not save your choices to $answersFile")
+        $form.Dispose()
+        exit 4
+    }
 } else {
     $form.Dispose()
     exit 3

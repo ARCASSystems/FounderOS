@@ -19,7 +19,7 @@ The age question counts as question one. Ask the next four in order, one at a ti
 
 For a venture, open `skills/founder-next-move/SKILL.md` before you write the action and read three of its sections: "Before a test takes money", "The progress card" and "Rules". Do this in the same turn, after the fifth answer. Read the sections themselves. A search for their headings is not a read. A move written without them has repeated two faults that file already fixes: an authority, a fee or a licence named from memory, and a target that counts people who say they would pay. If the file will not open, say so, and make the action a way to learn about the problem with no named authority in it.
 
-Name an authority, a department, a fee or a kind of licence only if you read it in a file in this folder during this turn, and say which file and its date. Otherwise write "the authority that licenses this where you live" and make finding its name part of the move.
+Name an authority, a department, a fee or a kind of licence only if you read it during this session, in a file in this folder or at a source you opened, and say which one and its date. Otherwise write "the authority that licenses this where you live" and make finding its name part of the move.
 
 Then offer one action in chat. Tie it to their blocker and say what result to look for. Before proposing a test, read any existing progress card. If a test is open, use its original target and wait for the founder's decision. Until they know they may take orders, suggest a way to learn about the problem. For an operator, stay within the work they own. For a learner, name one thing to practise. If a missing fact prevents a useful suggestion, make finding that fact the action. Do not run a writer, refresh a snapshot or record a run for this preview.
 
@@ -27,13 +27,13 @@ After showing the action, offer to keep its target in `context/progress-card.md`
 
 A yes to that offer does not yet allow a write. Three questions come first. Each is its own message. Ask one, stop, and wait for its answer before the next. Never put two of them in one message.
 
-1. Run the existing-folder check in 0.6 and say what it found. Ask where the files should live, with the vault choice in 0.5 if it applies. Stop.
+1. Run the existing setup check in 0.6 and say what it found. Say that the card will be saved in this folder, the one this session is open in, because that is where the next visit looks for it. Ask if that is all right. Stop. If they want their OS somewhere else, such as a notes vault, do not write the card there. Tell them to close this session, move the whole Founder OS folder to that place, and open it again.
 2. Ask the privacy question in 0.8. Stop.
 3. Name the two writes and ask "Shall I write these two?". Stop. The two are the ones `founder-next-move` names and nothing more: `context/progress-card.md`, and one line under Must Do in `cadence/weekly-commitments.md`. This save writes no setup marker, because the preview does not finish a phase.
 
 Write only after a reply that says yes to question 3. An answer to question 1 or 2 is not that yes, even when it arrives late or sounds agreeable. If the reply does not answer the question you asked, ask it again. If the yes names only the card, write only the card. Never replace an open test. If the person closes the chat before saving, a fresh chat can only recover answers that were saved.
 
-Use the “Want to keep going?” check in 0.0 when offering to continue after the move. Count this as consent, separate from discovery. Give no time estimate for the rest of setup, because nobody has timed it. Finish phase 0 once the destination, privacy and consent are settled. During later phases, return to the original questions below **when the answer is first needed**. Keep their wording and skip rules. Do not repeat an answer or run the list as another interview.
+Use the "Want to keep going?" check in 0.0 when offering to continue after the move. Count this as consent, separate from discovery. Give no time estimate for the rest of setup, because nobody has timed it. Finish phase 0 once the destination, privacy and consent are settled. During later phases, return to the original questions below **when the answer is first needed**. Keep their wording and skip rules. Do not repeat an answer or run the list as another interview.
 
 | When | Questions to return to |
 |---|---|
@@ -72,7 +72,7 @@ Probe in this order and stop at the first one that answers with version 3.11 or 
 
 Three spellings because machines differ: bare `python3` is unreliable on Windows (it often triggers the Microsoft Store stub instead of a real interpreter), and `py` exists only on Windows. Remember WHICH spelling answered and use that same spelling for every script the wizard runs later.
 
-- **One of the three answers with 3.11+:** say nothing about it (a passing preflight is invisible) and start the fresh-folder preview above. On a reset, continue to Phase 0.0.
+- **One of the three answers with 3.11+:** say nothing about it (a passing preflight is invisible) and start the fresh-folder preview above. On a reset, continue to Phase 0.0. On a folder with a saved card where the person chose to continue setup, carry on from the table above and reuse what the card holds.
 - **One answers but below 3.11:** say plainly: "Your machine has Python [found version], and Founder OS needs 3.11 or newer. Install the current version from python.org/downloads. Then close Claude Code completely and open this folder again, because an app that is already open cannot see a program installed after it started. On Windows, if a Claude icon stays next to the clock, right-click it and choose Quit. Then say 'set up Founder OS' again. Everything else is ready. Stuck? The troubleshooting page that ships with Founder OS, docs/troubleshooting.md, covers the common snags." Then stop the wizard.
 - **All three miss:** say plainly: "One thing to install before we start: Python, the free engine the Founder OS scripts run on. Download it at python.org/downloads and pick 3.11 or newer. On Windows, tick 'Add python.exe to PATH' in the installer. Then close Claude Code completely and open this folder again, because an app that is already open cannot see a program installed after it started. On Windows, if a Claude icon stays next to the clock, right-click it and choose Quit. Then say 'set up Founder OS' again and we start from here. Stuck? The troubleshooting page that ships with Founder OS, docs/troubleshooting.md, covers the common snags." Then stop the wizard. Do NOT run the interview first - check the engine first.
 - **The founder says they installed Python but the probes still miss:** the open app is almost always still holding the old program list. Repeat the close-and-reopen step in one line before anything else, then point to `docs/troubleshooting.md` (the Microsoft Store line and the Mac developer-tools pop-up are both there).
@@ -355,7 +355,7 @@ What overwhelms you:
 When you write `core/identity.md` in Phase 1.1, populate `**Decision style:**` with the token. When you write `rules/operating-rules.md` in Phase 2.2, populate `**Communication style:**` with the token. Use the prose answer (or the `other` capture) for the descriptive paragraph that follows. Deep work time and overwhelm token go into `core/identity.md` under their respective sections.
 
 ### 0.8 Privacy Layers
-Ask: "Last setup question. Some information is private to you, some you'd share with a co-founder or team member. Any businesses where someone else might see the project files? And anything that should ONLY live in your private global config?"
+Ask: "One question about privacy. Some information is private to you, some you'd share with a co-founder or team member. Any businesses where someone else might see the project files? And anything that should ONLY live in your private global config?"
 
 ### 0.9 Observation Logging (opt-in)
 

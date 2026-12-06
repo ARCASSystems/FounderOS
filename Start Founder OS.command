@@ -36,24 +36,52 @@ answers="state/onboarding.json"
 if [ ! -e "$answers" ] && [ ! -s "state/setup-complete.json" ] && [ ! -s "state/setup-progress.json" ] \
    && [ ! -f "core/identity.md" ] && [ ! -s "context/progress-card.md" ] && [ "${FOUNDER_OS_NO_FORM:-}" != "1" ] \
    && [ "$(uname -s)" = "Darwin" ] && command -v osascript >/dev/null 2>&1; then
+  # Three ways a box can end: answered, cancelled, or failed to open at all.
+  # Apple reports a pressed Cancel as error -128, and a cancelled list as the
+  # word false. Anything else is the box itself failing, on a Mac that blocks
+  # scripted boxes for example. Cancel closes. A failure must not strand
+  # anyone at the door, so it says so and carries on to Claude Code.
+  os_state="ok"
+  os_name=""
   os_pick=""
-  if os_name="$(osascript -e 'text returned of (display dialog "What should we call you? You can leave this blank." default answer "" with title "Founder OS" buttons {"Cancel", "Next"} default button "Next")' 2>/dev/null)"; then
-    os_pick="$(osascript -e 'choose from list {"Claude Code - standard setup", "Codex - step by step, not yet run by us", "Gemini CLI - step by step, not yet run by us"} with title "Founder OS" with prompt "Choose a tool. OK saves your name, tool and the date in state/onboarding.json in this folder. Cancel closes without saving." default items {"Claude Code - standard setup"}' 2>/dev/null)" || os_pick=""
+  os_picked=""
+  os_err="$(mktemp 2>/dev/null || echo "/tmp/founder-os-door.$$")"
+  if ! os_name="$(osascript -e 'text returned of (display dialog "What should we call you? You can leave this blank." default answer "" with title "Founder OS" buttons {"Cancel", "Next"} default button "Next")' 2>"$os_err")"; then
+    if grep -q -e '-128' -e 'User canceled' "$os_err" 2>/dev/null; then os_state="cancel"; else os_state="failed"; fi
   fi
-  case "$os_pick" in
-    Claude*) os_picked="claude" ;;
-    Codex*) os_picked="codex" ;;
-    Gemini*) os_picked="gemini" ;;
-    *)
-      echo ""
-      echo "Closed without saving. Double-click Start Founder OS again when you are ready."
-      exit 0
-      ;;
-  esac
+  if [ "$os_state" = "ok" ]; then
+    if os_pick="$(osascript -e 'choose from list {"Claude Code - standard setup", "Codex - step by step, not yet run by us", "Gemini CLI - step by step, not yet run by us"} with title "Founder OS" with prompt "Choose a tool. OK saves your name, tool and the date in state/onboarding.json in this folder. Cancel closes without saving." default items {"Claude Code - standard setup"}' 2>"$os_err")"; then
+      if [ "$os_pick" = "false" ]; then os_state="cancel"; fi
+    else
+      if grep -q -e '-128' -e 'User canceled' "$os_err" 2>/dev/null; then os_state="cancel"; else os_state="failed"; fi
+    fi
+  fi
+  rm -f "$os_err"
+  if [ "$os_state" = "cancel" ]; then
+    echo ""
+    echo "Closed without saving. Double-click Start Founder OS again when you are ready."
+    exit 0
+  fi
+  if [ "$os_state" = "ok" ]; then
+    case "$os_pick" in
+      Claude*) os_picked="claude" ;;
+      Codex*) os_picked="codex" ;;
+      Gemini*) os_picked="gemini" ;;
+      *) os_state="failed" ;;
+    esac
+  fi
   if [ -n "$os_picked" ]; then
-    mkdir -p state
-    clean_name="$(printf '%s' "$os_name" | tr -d '"\\' | tr '\n\r\t' '   ' | cut -c1-80)"
-    printf '{"name":"%s","tool":"%s","answered":"%s"}' "$clean_name" "$os_picked" "$(date +%Y-%m-%d)" > "$answers"
+    # The name goes into a line of JSON, so quotes, backslashes and control
+    # characters are taken out of it first.
+    clean_name="$(printf '%s' "$os_name" | tr -d '"\\' | tr '\n\r\t' '   ' | tr -d '[:cntrl:]' | cut -c1-80)"
+    if ! { mkdir -p state && printf '{"name":"%s","tool":"%s","answered":"%s"}' "$clean_name" "$os_picked" "$(date +%Y-%m-%d)" > "$answers"; } 2>/dev/null; then
+      os_state="failed"
+    fi
+  fi
+  if [ "$os_state" = "failed" ]; then
+    echo ""
+    echo "The first box did not finish, so this is opening Claude Code, the standard route."
+    echo ""
   fi
 fi
 # The boxes write the tool as "tool":"codex" with no spaces. A file edited by
@@ -109,6 +137,9 @@ if [ -z "$os_tool" ] && ! command -v claude >/dev/null 2>&1; then
   echo "  https://code.claude.com/docs/en/quickstart"
   echo "then double-click this file again."
   echo ""
+  echo "Picked Claude Code by mistake in the first box? Delete the file"
+  echo "state/onboarding.json in this folder and double-click this file again."
+  echo ""
   echo "Stuck? See docs/troubleshooting.md in this folder."
   echo ""
   open "https://claude.com/download" 2>/dev/null || true
@@ -117,7 +148,7 @@ if [ -z "$os_tool" ] && ! command -v claude >/dev/null 2>&1; then
 fi
 
 # Early heads-up only: Python 3.11+ check. The setup wizard runs the real
-# preflight; this just saves you a surprise twenty minutes in.
+# preflight. This just saves you a surprise later.
 #
 # On a Mac without Apple's developer tools, /usr/bin/python3 is not Python. It
 # is a stand-in that opens Apple's "install the command line developer tools"

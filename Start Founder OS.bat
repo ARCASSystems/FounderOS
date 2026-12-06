@@ -52,13 +52,15 @@ if defined OS_CARD set "OS_FRESH="
 if defined OS_FRESH if exist "scripts\start-form.ps1" (
   where powershell >nul 2>nul
   if not errorlevel 1 (
+    echo Opening the first window. It asks your name and which AI tool you use.
     powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\start-form.ps1"
     if errorlevel 3 if not errorlevel 4 exit /b 0
-    rem -- Any other failure is the window itself not opening, on a machine that
-    rem -- restricts PowerShell for example. That must not strand anyone at the
-    rem -- door, so say it in one line and carry on to Claude Code.
+    rem -- Any other failure is the window not opening, on a machine that
+    rem -- restricts PowerShell for example, or your choices not being saved.
+    rem -- Neither may strand anyone at the door, so say it in one line and
+    rem -- carry on to Claude Code.
     if errorlevel 1 (
-      echo The first window could not open, so this is opening Claude Code, the standard route.
+      echo The first window did not finish, so this is opening Claude Code, the standard route.
       echo.
     )
   )
@@ -84,7 +86,7 @@ if errorlevel 1 goto no_claude
 :tool_checked
 
 rem -- Early heads-up only: Python 3.11+ check. The setup wizard runs the
-rem -- real preflight; this just saves you a surprise twenty minutes in.
+rem -- real preflight. This just saves you a surprise later.
 set "PY_OK="
 python -c "import sys;raise SystemExit(0 if sys.version_info>=(3,11) else 1)" >nul 2>nul
 if not errorlevel 1 set "PY_OK=1"
@@ -162,6 +164,9 @@ echo Prefer the terminal? Install Claude Code from
 echo   https://code.claude.com/docs/en/quickstart
 echo then double-click this file again.
 echo.
+echo Picked Claude Code by mistake in the first window? Delete the file
+echo state\onboarding.json in this folder and double-click this file again.
+echo.
 echo Stuck? See docs/troubleshooting.md in this folder.
 echo.
 start "" "https://claude.com/download"
@@ -171,6 +176,8 @@ goto :eof
 :open_codex
 rem -- Codex takes the first message as an argument (codex --help, 0.45.0,
 rem -- read 3 Dec 2026). It asks for its own sign-in the first time it runs.
+where codex >nul 2>nul
+if errorlevel 1 if exist "%USERPROFILE%\.local\bin\codex.exe" set "PATH=%USERPROFILE%\.local\bin;%PATH%"
 where codex >nul 2>nul
 if errorlevel 1 if exist "%APPDATA%\npm\codex.cmd" set "PATH=%APPDATA%\npm;%PATH%"
 where codex >nul 2>nul
@@ -202,6 +209,8 @@ goto :eof
 :open_gemini
 rem -- Gemini CLI is opened plain and you type the first line yourself: we
 rem -- have not run Founder OS in it, so this file passes it nothing unchecked.
+where gemini >nul 2>nul
+if errorlevel 1 if exist "%USERPROFILE%\.local\bin\gemini.exe" set "PATH=%USERPROFILE%\.local\bin;%PATH%"
 where gemini >nul 2>nul
 if errorlevel 1 if exist "%APPDATA%\npm\gemini.cmd" set "PATH=%APPDATA%\npm;%PATH%"
 where gemini >nul 2>nul

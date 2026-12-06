@@ -26,7 +26,7 @@ Two signals skip step 2: the founder said "reset" (or the word reset came in wit
 
 - Copy `core/`, `context/`, `cadence/`, `brain/`, `rules/` and `CLAUDE.md` into `state/setup-backup-<YYYYMMDD-HHMM>/`, using the local time. Use whichever Python spelling answers (`python`, `python3`, `py -3`), for example:
   `python -c "import shutil,time,pathlib as p; d=p.Path('state')/('setup-backup-'+time.strftime('%Y%m%d-%H%M')); d.mkdir(parents=True,exist_ok=True); [shutil.copytree(n,d/n) for n in ('core','context','cadence','brain','rules') if p.Path(n).is_dir()]; p.Path('CLAUDE.md').is_file() and shutil.copy2('CLAUDE.md',d/'CLAUDE.md'); print(d)"`
-- Check the backup landed: list the folder and confirm `core/identity.md` is inside it. If it is not there, stop and say the backup failed. Never start a reset without a backup you have seen.
+- Check the backup landed: list the folder and confirm `core/identity.md` is inside it. If it is not there, stop and say the backup failed. Never start a reset without a backup you have seen. A folder that holds only a saved progress card has no identity file yet, so there confirm `context/progress-card.md` is inside the backup instead.
 - Tell the founder in one plain sentence where it is: "I saved a copy of your current files in state/setup-backup-<stamp>/ before starting over." Then continue with the surface check.
 
 ## Surface check - before Phase 0.0
