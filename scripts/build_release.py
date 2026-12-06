@@ -440,7 +440,8 @@ def build_exe(version: str, out_dir: Path) -> Path | None:
 # The Mac package installs into the person's own home folder ("Install for me
 # only" is the only choice offered), so macOS asks for no administrator
 # password and the files belong to them. The check refuses a home that already
-# holds Founder OS, so a second install never overwrites what they wrote.
+# has a Founder OS folder, whatever is in it, so an install never overwrites
+# what they wrote: a second install, or a folder of their own by that name.
 PKG_DISTRIBUTION = """<?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
     <title>Founder OS</title>
@@ -451,9 +452,9 @@ PKG_DISTRIBUTION = """<?xml version="1.0" encoding="utf-8"?>
     <script><![CDATA[
 function noFounderOSYet() {
     var home = system.env.HOME;
-    if (home && system.files.fileExistsAtPath(home + '/Founder OS/CLAUDE.md')) {
-        my.result.title = 'Founder OS is already installed';
-        my.result.message = 'Your home folder already has a Founder OS folder. Installing again could overwrite your own files, so this installer will not. To get the newest version, open Founder OS and say: update Founder OS';
+    if (home && system.files.fileExistsAtPath(home + '/Founder OS')) {
+        my.result.title = 'Your home folder already has a Founder OS folder';
+        my.result.message = 'Installing into it could overwrite your own files, so this installer will not. If it is your Founder OS, open it and say: update Founder OS. If it is a folder of your own, rename it and run this installer again.';
         my.result.type = 'Fatal';
         return false;
     }
@@ -493,8 +494,9 @@ def build_pkg(version: str, out_dir: Path) -> Path | None:
         return None
 
     work = out_dir / "_pkg"
-    payload = work / "payload"
-    stage_tree(payload)
+    # A run that stopped part way leaves this behind, and mkdir below would fail on it.
+    shutil.rmtree(work, ignore_errors=True)
+    tree = stage_tree(work / "payload")
     resources = work / "resources"
     resources.mkdir(parents=True)
     (resources / "conclusion.html").write_text(PKG_CONCLUSION, encoding="utf-8")
@@ -503,11 +505,13 @@ def build_pkg(version: str, out_dir: Path) -> Path | None:
                         encoding="utf-8")
     component = work / "founder-os-component.pkg"
 
-    # install-location "/" is read against the home folder, because the only
-    # domain the distribution enables is the current user's home.
+    # The package's root is the Founder OS folder itself, never the home folder,
+    # so installing cannot touch the home folder's own owner or permissions.
+    # install-location is read against the home folder, because the only domain
+    # the distribution enables is the current user's home.
     r = subprocess.run(
-        ["pkgbuild", "--root", str(payload), "--identifier", PKG_ID,
-         "--version", version, "--install-location", "/", str(component)],
+        ["pkgbuild", "--root", str(tree), "--identifier", PKG_ID,
+         "--version", version, "--install-location", f"/{FOLDER_NAME}", str(component)],
         capture_output=True, text=True,
     )
     if r.returncode != 0:

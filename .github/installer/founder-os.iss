@@ -8,14 +8,16 @@
 ;
 ; What a person gets from one double-click:
 ;   - Installs for this Windows user only, so Windows asks for no administrator password.
-;   - The folder lands in Documents\Founder OS. When Documents is synced by OneDrive it
-;     lands in the user's own folder instead, because the OS keeps keys in .env and
-;     rules/security-baseline.md promises a synced folder only when the person puts it
-;     there. Browse still lets them choose any folder, OneDrive included.
+;   - The folder lands in the user's own folder, C:\Users\<name>\Founder OS, the same
+;     place the Mac package uses. Not Documents: Windows offers to back Documents up to
+;     OneDrive, and the OS keeps keys in .env, which rules/security-baseline.md promises
+;     reach a synced folder only when the person puts it there. Browse still lets them
+;     choose any folder on this computer, OneDrive included.
 ;   - A Desktop shortcut and a Start menu entry open Start Founder OS.bat.
 ;   - The Finish page opens the Start file, which shows the first window.
-;   - A folder that already holds Founder OS is refused, so a second install can never
-;     overwrite what the person wrote. Updates go through "update Founder OS".
+;   - It writes only into an empty or new folder. A folder that holds Founder OS, sits
+;     inside one, holds anything else, or is on a network drive is refused, so an install
+;     can never overwrite what the person wrote. Updates go through "update Founder OS".
 ;   - Uninstall removes the shortcuts and the Apps entry. It never deletes a file in the
 ;     folder: every file carries uninsneveruninstall, and the person is told where it is.
 ;
@@ -44,12 +46,13 @@ AppPublisher=ARCAS Systems
 AppPublisherURL=https://arcassystems.com/founder-os
 AppSupportURL=https://github.com/ARCASSystems/FounderOS/blob/main/docs/troubleshooting.md
 PrivilegesRequired=lowest
-DefaultDirName={code:DefaultInstallDir}
+DefaultDirName={%USERPROFILE}\Founder OS
 ; Always show the folder page. Left on auto, Inno skips it when Founder OS was
 ; installed before, and a second install then wrote over the first folder.
 DisableDirPage=no
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
+; The code below says why a folder cannot be used, in plain words, instead.
 DirExistsWarning=no
 UninstallFilesDir={localappdata}\Founder OS\Uninstall
 UninstallDisplayName=Founder OS
@@ -67,16 +70,23 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Messages]
 SelectDirBrowseLabel=Your own notes and plans are saved in this folder too, so pick a place you will find again. To continue, click Install. To pick a different folder, click Browse.
 FinishedHeadingLabel=Founder OS is installed
-FinishedLabel=A Founder OS shortcut is on your Desktop.%n%nLeave the box below ticked and click Finish. A small window asks your name and which AI tool you use.
+FinishedLabel=A Founder OS shortcut is on your Desktop. Your Founder OS folder is in C:\Users, inside the folder with your name, unless you picked another place.%n%nLeave the box below ticked and click Finish. A small window asks your name and which AI tool you use.
 ClickFinish=Click Finish to close this window.
+ConfirmUninstall=Remove the Founder OS shortcuts from this computer?%n%nYour Founder OS folder and everything you saved in it stay where they are.
+UninstalledAll=The Founder OS shortcuts are removed. Your Founder OS folder is still where it was.
 
 [Dirs]
 ; The read-only marker is what makes Windows draw the folder icon named in desktop.ini.
 Name: "{app}"; Attribs: readonly; Flags: uninsneveruninstall
 
 [Files]
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "\desktop.ini"; Flags: recursesubdirs createallsubdirs ignoreversion uninsneveruninstall
-Source: "{#SourceDir}\desktop.ini"; DestDir: "{app}"; Attribs: hidden system; Flags: ignoreversion uninsneveruninstall
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "\desktop.ini,\CLAUDE.md,\VERSION"; Flags: recursesubdirs createallsubdirs ignoreversion onlyifdoesntexist uninsneveruninstall
+Source: "{#SourceDir}\desktop.ini"; DestDir: "{app}"; Attribs: hidden system; Flags: ignoreversion onlyifdoesntexist uninsneveruninstall
+; Last, so a folder holds them only once every other file has landed. They are what
+; marks a folder as Founder OS, and an install that stopped part way must not look
+; finished. Files carrying uninsneveruninstall are not rolled back on Cancel.
+Source: "{#SourceDir}\VERSION"; DestDir: "{app}"; Flags: ignoreversion onlyifdoesntexist uninsneveruninstall
+Source: "{#SourceDir}\CLAUDE.md"; DestDir: "{app}"; Flags: ignoreversion onlyifdoesntexist uninsneveruninstall
 
 [Icons]
 Name: "{userdesktop}\Founder OS"; Filename: "{app}\Start Founder OS.bat"; WorkingDir: "{app}"; IconFilename: "{app}\assets\arcas.ico"; Comment: "Open Founder OS"
@@ -86,53 +96,85 @@ Name: "{userprograms}\Founder OS"; Filename: "{app}\Start Founder OS.bat"; Worki
 Filename: "{app}\Start Founder OS.bat"; WorkingDir: "{app}"; Description: "Open Founder OS now"; Flags: postinstall shellexec nowait skipifsilent
 
 [Code]
-function StartsWithFolder(Path, Root: String): Boolean;
-begin
-  Result := (Root <> '') and
-    (Pos(Uppercase(AddBackslash(Root)), Uppercase(AddBackslash(Path))) = 1);
-end;
-
-function UnderOneDrive(Path: String): Boolean;
-begin
-  Result := StartsWithFolder(Path, GetEnv('OneDrive')) or
-    StartsWithFolder(Path, GetEnv('OneDriveConsumer')) or
-    StartsWithFolder(Path, GetEnv('OneDriveCommercial'));
-end;
-
-function DefaultInstallDir(Param: String): String;
-var
-  Docs: String;
-begin
-  Docs := ExpandConstant('{userdocs}');
-  if (Docs = '') or UnderOneDrive(Docs) then
-    Result := AddBackslash(GetEnv('USERPROFILE')) + 'Founder OS'
-  else
-    Result := AddBackslash(Docs) + 'Founder OS';
-end;
-
 function HoldsFounderOS(Dir: String): Boolean;
 begin
   Result := FileExists(AddBackslash(Dir) + 'CLAUDE.md') or
     FileExists(AddBackslash(Dir) + 'VERSION');
 end;
 
-function AlreadyHereMessage(Dir: String): String;
+// A folder above this one is a Founder OS folder. Browse adds "Founder OS" to
+// the folder picked, so picking the person's own folder would put a second
+// copy inside it.
+function InsideFounderOS(Dir: String): Boolean;
+var
+  Parent: String;
 begin
-  Result :=
-    'Founder OS is already in this folder:' + #13#10 + Dir + #13#10#13#10 +
-    'Installing again here could overwrite your own files, so this installer will not.' + #13#10#13#10 +
-    'To get the newest version, open Founder OS and say: update Founder OS' + #13#10 +
-    'Or run this installer again and pick a different folder.';
+  Result := False;
+  Dir := RemoveBackslashUnlessRoot(Dir);
+  Parent := ExtractFileDir(Dir);
+  while (not Result) and (Parent <> '') and (Parent <> Dir) do
+  begin
+    Dir := Parent;
+    Result := FileExists(AddBackslash(Dir) + 'Start Founder OS.bat');
+    Parent := ExtractFileDir(Dir);
+  end;
 end;
 
-// On the folder page, so the person can pick another folder at once.
+function HasFiles(Dir: String): Boolean;
+var
+  FindRec: TFindRec;
+begin
+  Result := False;
+  if FindFirst(AddBackslash(Dir) + '*', FindRec) then
+  try
+    repeat
+      Result := (FindRec.Name <> '.') and (FindRec.Name <> '..');
+    until Result or not FindNext(FindRec);
+  finally
+    FindClose(FindRec);
+  end;
+end;
+
+// Why this folder cannot take Founder OS, or '' when it can.
+function WhyNotHere(Dir: String): String;
+begin
+  Result := '';
+  if Copy(Dir, 1, 2) = '\\' then
+    Result :=
+      'This folder is on a network drive:' + #13#10 + Dir + #13#10#13#10 +
+      'Founder OS has to be on this computer to open. Pick a folder on this computer.'
+  else if HoldsFounderOS(Dir) then
+    Result :=
+      'Founder OS is already in this folder:' + #13#10 + Dir + #13#10#13#10 +
+      'Installing again here could overwrite your own files, so this installer will not.' + #13#10#13#10 +
+      'To get the newest version, open Founder OS and say: update Founder OS'
+  else if InsideFounderOS(Dir) then
+    Result :=
+      'This folder is inside your Founder OS folder:' + #13#10 + Dir + #13#10#13#10 +
+      'A second copy inside the first would mix up your files, so this installer will not.' + #13#10#13#10 +
+      'To get the newest version, open Founder OS and say: update Founder OS'
+  else if DirExists(Dir) and HasFiles(Dir) then
+    Result :=
+      'This folder already has files in it:' + #13#10 + Dir + #13#10#13#10 +
+      'Founder OS needs a folder of its own, so this installer will not write here. Pick an empty folder or a new one.' + #13#10#13#10 +
+      'If an earlier install of Founder OS stopped part way, delete this folder and run the installer again.';
+end;
+
+// On the folder page, so the person can pick another folder at once. A silent
+// install has no page to stay on, so it is stopped below instead, with exit code 7.
 function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  Why: String;
 begin
   Result := True;
-  if (CurPageID = wpSelectDir) and HoldsFounderOS(WizardDirValue) then
+  if (CurPageID = wpSelectDir) and not WizardSilent then
   begin
-    SuppressibleMsgBox(AlreadyHereMessage(WizardDirValue), mbInformation, MB_OK, IDOK);
-    Result := False;
+    Why := WhyNotHere(WizardDirValue);
+    if Why <> '' then
+    begin
+      MsgBox(Why, mbInformation, MB_OK);
+      Result := False;
+    end;
   end;
 end;
 
@@ -140,16 +182,14 @@ end;
 // page is shown: a silent install, or a run with the folder given as /DIR.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  Result := '';
-  if HoldsFounderOS(ExpandConstant('{app}')) then
-    Result := AlreadyHereMessage(ExpandConstant('{app}'));
+  Result := WhyNotHere(ExpandConstant('{app}'));
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usPostUninstall then
     SuppressibleMsgBox(
-      'The shortcuts are gone. Your Founder OS folder and everything you saved in it are still here:' + #13#10 +
+      'Your Founder OS folder and everything you saved in it are still here:' + #13#10 +
       ExpandConstant('{app}') + #13#10#13#10 +
       'Delete that folder yourself if you want it gone.',
       mbInformation, MB_OK, IDOK);

@@ -4,6 +4,9 @@ name: Installers
 # on its Mac, installs each there with nobody at the keyboard, checks what
 # landed, and keeps both files as build outputs for the release. A release takes
 # its .exe and .pkg from here, because each can only be built on its own system.
+#
+# Actions are pinned to a commit, not a tag, because what this builds is a file
+# strangers run. The comment names the release each commit is.
 
 on:
   push:
@@ -21,9 +24,9 @@ jobs:
     runs-on: windows-latest
     if: github.repository == 'ARCASSystems/FounderOS'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
 
@@ -44,37 +47,78 @@ jobs:
           $exe = (Resolve-Path 'dist/FounderOS-Setup.exe').Path
           $tracked = @(git ls-files).Count
           $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{EB09646F-7163-4A47-A966-34B45AD5C565}_is1'
+          $desktopLnk = [Environment]::GetFolderPath('Desktop') + '\Founder OS.lnk'
+          $startLnk = [Environment]::GetFolderPath('Programs') + '\Founder OS.lnk'
+          # Exit code 7: the Preparing to Install stage refused. Anything else is a different failure.
+          function Invoke-Setup($argsLine) {
+            (Start-Process $exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART $argsLine" -Wait -PassThru).ExitCode
+          }
 
-          # No folder given: Documents here is not synced, so that is where it goes.
-          $p = Start-Process $exe -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "install exited $($p.ExitCode)" }
-          $dir = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Founder OS'
+          # A folder with someone's own files in it is refused and left as it was.
+          $other = Join-Path $env:RUNNER_TEMP 'not-founder-os'
+          New-Item -ItemType Directory -Force $other | Out-Null
+          Set-Content -LiteralPath (Join-Path $other 'mine.txt') -Value 'MINE'
+          $code = Invoke-Setup "/DIR=`"$other`""
+          if ($code -ne 7) { throw "a folder with other files in it was not refused (exit $code)" }
+          $there = @(Get-ChildItem -LiteralPath $other -Force).Name
+          if ($there.Count -ne 1 -or $there[0] -ne 'mine.txt') { throw "the refused install wrote into the folder: $($there -join ', ')" }
+          "a folder with other files in it was refused with exit 7 and left alone"
+
+          # No folder given: it goes to the user's own folder, never Documents.
+          $log = Join-Path $env:RUNNER_TEMP 'install.log'
+          $code = Invoke-Setup "/LOG=`"$log`""
+          if ($code -ne 0) { throw "install exited $code" }
+          $dir = Join-Path $env:USERPROFILE 'Founder OS'
           $n = @(Get-ChildItem -LiteralPath $dir -Recurse -File -Force).Count
-          if ($n -ne $tracked) { throw "installed $n files, git tracks $tracked" }
+          if ($n -ne $tracked) { throw "installed $n files into $dir, git tracks $tracked" }
           foreach ($f in 'CLAUDE.md', 'VERSION', 'Start Founder OS.bat') {
             if (-not (Test-Path -LiteralPath (Join-Path $dir $f))) { throw "missing $f" }
           }
-          if (-not (Test-Path ([Environment]::GetFolderPath('Desktop') + '\Founder OS.lnk'))) { throw 'no Desktop shortcut' }
+          if (-not (Test-Path -LiteralPath $desktopLnk)) { throw 'no Desktop shortcut' }
+          if (-not (Test-Path -LiteralPath $startLnk)) { throw 'no Start menu entry' }
           "installed $n files into $dir"
 
-          # A second install over the same folder must be refused and change nothing.
+          # The files that mark a folder as Founder OS land last, so an install that
+          # stopped part way never looks finished.
+          # Shortcuts log a "Dest filename" too, so keep only files under the folder.
+          $dest = @(Select-String -LiteralPath $log -Pattern 'Dest filename: (.+)$' |
+            ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() -replace '^\\\\\?\\', '' } |
+            Where-Object { $_.StartsWith("$dir\", [StringComparison]::OrdinalIgnoreCase) } |
+            ForEach-Object { Split-Path -Leaf $_ })
+          if ($dest.Count -ne $tracked) { throw "the log names $($dest.Count) files under $dir, expected $tracked" }
+          if (($dest[-2..-1] -join ',') -ne 'VERSION,CLAUDE.md') { throw "the last files written were $($dest[-2..-1] -join ', ')" }
+          "VERSION and CLAUDE.md were written last"
+
+          # A second install over the same folder is refused and changes nothing.
           Add-Content -LiteralPath (Join-Path $dir 'CLAUDE.md') -Value 'MINE'
           $h = (Get-FileHash -LiteralPath (Join-Path $dir 'CLAUDE.md')).Hash
-          $p = Start-Process $exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dir`"" -Wait -PassThru
-          if ($p.ExitCode -eq 0) { throw 'a second install over Founder OS was not refused' }
+          $code = Invoke-Setup "/DIR=`"$dir`""
+          if ($code -ne 7) { throw "a second install over Founder OS was not refused (exit $code)" }
           if ((Get-FileHash -LiteralPath (Join-Path $dir 'CLAUDE.md')).Hash -ne $h) { throw 'the second install changed CLAUDE.md' }
-          "second install refused with exit $($p.ExitCode)"
+          "second install refused with exit 7"
 
-          # Uninstall removes the entry and keeps every file.
+          # Browse adds "Founder OS" to the folder picked. Picking the person's own
+          # folder must not put a second copy inside it.
+          $inner = Join-Path $dir 'Founder OS'
+          $code = Invoke-Setup "/DIR=`"$inner`""
+          if ($code -ne 7) { throw "an install inside Founder OS was not refused (exit $code)" }
+          if (Test-Path -LiteralPath $inner) { throw 'the refused install made a folder inside Founder OS' }
+          "an install inside Founder OS was refused with exit 7"
+
+          # Uninstall removes the shortcuts and the Apps entry, and keeps every file,
+          # the person's own included.
+          Set-Content -LiteralPath (Join-Path $dir 'written-by-the-person.md') -Value 'MINE'
           $unins = (Get-ItemProperty $key).UninstallString.Trim('"')
           Start-Process $unins -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait | Out-Null
           for ($i = 0; $i -lt 60 -and (Test-Path $key); $i++) { Start-Sleep -Milliseconds 500 }
           if (Test-Path $key) { throw 'uninstall left the Apps entry' }
+          if (Test-Path -LiteralPath $desktopLnk) { throw 'uninstall left the Desktop shortcut' }
+          if (Test-Path -LiteralPath $startLnk) { throw 'uninstall left the Start menu entry' }
           $left = @(Get-ChildItem -LiteralPath $dir -Recurse -File -Force).Count
-          if ($left -ne $tracked) { throw "uninstall left $left of $tracked files" }
-          "uninstall kept all $left files"
+          if ($left -ne $tracked + 1) { throw "uninstall left $left files, expected $($tracked + 1)" }
+          "uninstall removed the shortcuts and kept all $left files"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-installer
           path: |
@@ -88,9 +132,9 @@ jobs:
     runs-on: macos-latest
     if: github.repository == 'ARCASSystems/FounderOS'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
 
@@ -101,16 +145,33 @@ jobs:
         run: |
           set -euo pipefail
           tracked=$(git ls-files | wc -l | tr -d ' ')
+          dir="$HOME/Founder OS"
+          home_before=$(stat -f '%Su %Sg %Sp' "$HOME")
+
+          # A Founder OS folder of the person's own, with no Founder OS in it, is refused.
+          mkdir -p "$dir"
+          echo MINE > "$dir/mine.txt"
+          if installer -pkg dist/FounderOS.pkg -target CurrentUserHomeDirectory; then
+            echo "an install over a folder of the person's own was not refused"; exit 1
+          fi
+          [ "$(ls -A "$dir")" = "mine.txt" ] || { echo "the refused install wrote into the folder"; exit 1; }
+          rm -rf "$dir"
+          echo "a folder of the person's own was refused and left alone"
+
           # The current user's home, no administrator password.
           installer -pkg dist/FounderOS.pkg -target CurrentUserHomeDirectory
-          dir="$HOME/Founder OS"
           n=$(find "$dir" -type f | wc -l | tr -d ' ')
           [ "$n" = "$tracked" ] || { echo "installed $n files, git tracks $tracked"; exit 1; }
           [ -x "$dir/Start Founder OS.command" ] || { echo "Start file is not runnable"; exit 1; }
-          owner=$(stat -f %Su "$dir/CLAUDE.md")
-          [ "$owner" = "$(id -un)" ] || { echo "files belong to $owner, not $(id -un)"; exit 1; }
+          for f in "$dir" "$dir/CLAUDE.md"; do
+            owner=$(stat -f %Su "$f")
+            [ "$owner" = "$(id -un)" ] || { echo "$f belongs to $owner, not $(id -un)"; exit 1; }
+          done
           touch "$dir/written-by-the-person.md" || { echo "the person cannot write in their own folder"; exit 1; }
-          echo "installed $n files into $dir, owned by $owner"
+          # The package's root is the Founder OS folder, so the home folder itself is untouched.
+          home_after=$(stat -f '%Su %Sg %Sp' "$HOME")
+          [ "$home_after" = "$home_before" ] || { echo "the install changed the home folder: $home_before -> $home_after"; exit 1; }
+          echo "installed $n files into $dir, owned by $owner, home folder unchanged ($home_after)"
 
           # A second install over the same home must be refused.
           echo MINE >> "$dir/CLAUDE.md"
@@ -121,7 +182,7 @@ jobs:
           [ "$(shasum -a 256 "$dir/CLAUDE.md")" = "$before" ] || { echo "the second install changed CLAUDE.md"; exit 1; }
           echo "second install refused"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: mac-installer
           path: |
