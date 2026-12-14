@@ -26,6 +26,16 @@ scripts/private-name-patterns.txt
 state/
 brain/.snapshot.md
 
+# Video. Recordings and finished clips are large, and history keeps every
+# version of a large file for good. The plan, the transcript and the check
+# results beside them are small text and stay tracked.
+content/video/**/*.mp4
+content/video/**/*.mov
+content/video/**/*.m4v
+content/video/**/*.mkv
+content/video/**/*.wav
+content/video/**/*.jpg
+
 # Connector and voice runtime. Machine-specific; the connect and add-voice
 # skills regenerate these. Secrets live in .env, not here.
 connectors/

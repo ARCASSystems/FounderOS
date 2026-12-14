@@ -1146,6 +1146,28 @@ Each pack is a function a solo founder covers alone, opened by one front-door we
 - **When to run.** Any open-ended "I have something to say, help me post it" ask.
 - **Follow-up.** Routes to `linkedin-post`, `content-repurposer`, `campaign-from-theme`, `review-responder`, `voice-interview`, `brand-voice-interview`. No dedicated slash command.
 
+### story-interview
+
+- **Say.** "set up my story", "story interview", "add a story", or "why I started".
+- **Outcome.** `core/story-bank.md` holds your why, the moment it started, the one person the work is for, and three to five true stories, each with its turn, its point and whether it can be told in public.
+- **Reads.** `core/story-bank.md`, `core/identity.md`, the newest files in `brain/rants/`, recent `brain/log.md`.
+- **Writes.** `core/story-bank.md`, after showing the whole file and getting a yes.
+- **Voice rules.** Your words are kept as said. It does not polish a story or add a lesson you did not draw.
+- **Prereqs.** `founder-os-setup` complete. Setup already saved the first two answers if you gave them.
+- **When to run.** Before your first piece of content, and again whenever a story worth keeping comes up.
+- **Follow-up.** `content-start`, `linkedin-post`, `content-repurposer`, `campaign-from-theme` and `video-edit` read the bank. No dedicated slash command.
+
+### video-edit
+
+- **Say.** "edit this video", "cut this recording into clips", "make shorts from this", "caption this video", or "what can my laptop do for video".
+- **Outcome.** One recording of you talking becomes one to three captioned clips, cut on your own words, levelled and measured, with the captions also saved as an `.srt` file.
+- **Reads.** The recording, `core/story-bank.md`, `core/identity.md`, `core/brand-profile.yml`, `context/names.md`, `state/content-kit.json`.
+- **Writes.** `content/video/<slug>/` (the transcript, the plan, the clips and each clip's check result) and `state/content-kit.json`. The recording itself is never changed.
+- **Voice rules.** Only words you said can be kept. Lines may be reordered. Words are never joined into a sentence you did not say.
+- **Prereqs.** Python. ffmpeg for any cut, and faster-whisper for words with times and captions. Both are free, and the machine check names the one command that installs each. Without them the skill still does the paper edit and says no clip was made.
+- **When to run.** When you have a recording and want something you can post from it.
+- **Follow-up.** `content-repurposer` for the caption and the post that go with a clip. Graphics, music and stock footage are not built here. No dedicated slash command.
+
 ### delivery-start
 
 - **Say.** "get me ready to deliver this", "I have client work due", or "ready this for the client".

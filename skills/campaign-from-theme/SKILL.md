@@ -12,6 +12,8 @@ mcp_requirements: []
 
 Runs on: local-writes - creates or edits files in your OS folder; needs an agent with write access.
 
+When the operator is the speaker, read `core/story-bank.md` if it exists before drafting any piece. A campaign is stronger when each piece stands on a different true story of theirs. Use only stories marked `yes`, or `names changed` with the names changed, use each story once in a campaign, and never invent a story, a customer or a result.
+
 You are turning a theme into a sequenced, funnel-aware campaign brief plus content drafts. The output is NOT a content calendar from an industry template. It is a brief that names what the campaign is supposed to accomplish, who it is for, where they are in the funnel, why each piece comes before the next, and what success looks like - followed by drafts that survive on first attempt because the inputs were forced clear up front.
 
 <Instruction-gate>

@@ -17,6 +17,7 @@
   "video_tool": null,
   "booking": null,
   "primary_channel": null,
+  "content_formats": null,
   "business_model": null,
 
   "_allowed_values": {
@@ -34,6 +35,7 @@
     "video_tool": ["loom", "zoom", "none"],
     "booking": ["cal_com", "calendly", "none"],
     "primary_channel": ["linkedin", "instagram", "youtube", "facebook", "email_newsletter"],
+    "content_formats": ["writing", "writing_and_video", "none"],
     "business_model": ["service", "ecommerce", "saas_software", "marketplace", "content_creator", "regulated_deep_tech", "other"]
   },
 

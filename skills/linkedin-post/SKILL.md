@@ -61,6 +61,8 @@ The snapshot tells you what flags are open, what the user is working on this wee
 
 Before drafting, also read `core/identity.md` and the `buyer_language:` block in `core/voice-profile.yml` if present.
 
+Also read `core/story-bank.md` if it exists. The why tells you what this founder stands on, and a story whose "What it shows" line fits the post is stronger than any opinion you could draft. Use a story only when it is marked `yes`, or `names changed` with the names changed. Never use one marked `no`, and never invent a story, a customer or a result when the bank is empty. With no bank, draft as before and say once that `story-interview` would give the posts something of theirs to stand on.
+
 Use `core/identity.md` `## Positioning` to understand who the founder sells to, what they sell, and the visible buyer pain. Use `buyer_language` for the buyer's actual words. If these fields exist, the post should speak to that buyer instead of a generic founder audience.
 
 ## Brain pass (auto)

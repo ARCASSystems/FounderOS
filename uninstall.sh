@@ -95,8 +95,8 @@ SHIPPED_SKILLS=(
   pre-send-check priority-triage profile-router proposal-writer prospect-init
   query queue readiness-check reconnect-prompt restore review-responder
   routines save self-diligence session-handoff ship-deliverable
-  since-last-session skill-creator sop-writer strategic-analysis
-  strategic-read today tune unit-economics verify voice-interview
+  since-last-session skill-creator sop-writer story-interview strategic-analysis
+  strategic-read today tune unit-economics verify video-edit voice-interview
   web-fetch-extract weekly-review what-to-change where wiki-build
   writing-score your-deliverable-template your-voice
 )
@@ -125,7 +125,7 @@ SHIPPED_SCRIPTS=(
   _common.py agent_runs.py agents_sync.py brain-pass-log.py brain-snapshot.py
   build_release.py caveman_git.py check-brand-voice-ready.py
   check-identity-ready.py check-log-has-history.py check-private-names.py
-  check-voice-ready.py check_download_links.py claims_check.py connect.py
+  check-voice-ready.py check_download_links.py claims_check.py connect.py content_kit.py
   deliverable_gate.py employee_verdict.py entity_check.py flat_yaml.py
   hooks/dispatch.py install-git-hooks.sh list-brands.py log-archive.py
   memory-diff.py menu.py observation-rollup.py open_folder.py pitch_deck.py

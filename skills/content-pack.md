@@ -21,6 +21,8 @@ You bring one idea: a lesson, a story, an opinion, a customer message. The pack 
 | One idea across every channel | [content-repurposer](content-repurposer/SKILL.md) | Ready |
 | A sequenced, funnel-gated campaign | [campaign-from-theme](campaign-from-theme/SKILL.md) | Ready |
 | A reply to an incoming review or message | [review-responder](review-responder/SKILL.md) | Ready |
+| Captioned clips from a recording of you talking | [video-edit](video-edit/SKILL.md) | Ready |
+| Capture your why and your true stories | [story-interview](story-interview/SKILL.md) | Ready |
 | Capture your personal writing voice | [voice-interview](voice-interview/SKILL.md) | Ready |
 | Capture a brand's voice | [brand-voice-interview](brand-voice-interview/SKILL.md) | Ready |
 
@@ -36,4 +38,6 @@ The OS drafts from your ideas in your voice. It does not auto-publish, schedule,
 
 - Every writing member reads a voice profile; `voice-interview` (personal) or `brand-voice-interview` (per brand) sets it. The front door sets it up first if it is missing rather than shipping the wrong voice.
 - `campaign-from-theme` gates on five funnel questions (speaker, objective, audience, channels, success metric) before it drafts; it will not produce until they are answered, by design.
+- Every member reads `core/story-bank.md` before it drafts; `story-interview` fills it, and setup saves the first two answers. A member never invents a story to fill an empty bank.
+- `video-edit` needs ffmpeg for any cut and faster-whisper for captions. It checks the machine first and says which level it is at before it plans any work.
 - `review-responder` asks whose voice to use (operator or brand) before drafting a reply.

@@ -2,7 +2,7 @@
 
 > **You need:** a paid Claude plan (Pro, Max, Team or Enterprise), Python 3.11 or newer, and to be 18 or over.
 >
-> **Start here:** download the installer for your computer, [Windows](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0-Setup.exe) or [Mac](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.pkg), and double-click it. It puts a **Founder OS** folder in your home folder. If setup does not start by itself, open that folder in Claude Code and say **"set up Founder OS"**. The installers are not signed yet, so your computer warns you first: [the install steps](#install) show what to click. On Linux, [download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.zip) instead.
+> **Start here:** download the installer for your computer, [Windows](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0-Setup.exe) or [Mac](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0.pkg), and double-click it. It puts a **Founder OS** folder in your home folder. If setup does not start by itself, open that folder in Claude Code and say **"set up Founder OS"**. The installers are not signed yet, so your computer warns you first: [the install steps](#install) show what to click. On Linux, [download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0.zip) instead.
 >
 > **Stuck?** [docs/troubleshooting.md](docs/troubleshooting.md) lists what you might see and what to do.
 
@@ -18,7 +18,7 @@ Owned by you. Runs locally in Claude Code. Talk to it.
 
 **New here? [Read the Founder OS page](https://arcassystems.com/founder-os)** on the ARCAS website. It explains what Founder OS is, its four parts, how setup goes, what the first week looks like, and the common questions.
 
-**Download Founder OS for [Windows](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0-Setup.exe) or [Mac](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.pkg)**, double-click the file and click through the installer. It puts a **Founder OS** folder in your home folder. On Windows the last screen opens it for you. On a Mac, open the folder and double-click **Start Founder OS**. The first time, a small window asks your name and which AI tool you use, then Claude Code opens and setup starts talking. The standard route is the Claude Code terminal tool. Without it, the Start file shows the desktop app's **Code** tab route instead, and we have not watched a fresh install there. On Linux, [download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.zip). Or install via plugin marketplace, one-line curl, or git clone. See [Install](#install) below.
+**Download Founder OS for [Windows](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0-Setup.exe) or [Mac](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0.pkg)**, double-click the file and click through the installer. It puts a **Founder OS** folder in your home folder. On Windows the last screen opens it for you. On a Mac, open the folder and double-click **Start Founder OS**. The first time, a small window asks your name and which AI tool you use, then Claude Code opens and setup starts talking. The standard route is the Claude Code terminal tool. Without it, the Start file shows the desktop app's **Code** tab route instead, and we have not watched a fresh install there. On Linux, [download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0.zip). Or install via plugin marketplace, one-line curl, or git clone. See [Install](#install) below.
 
 ---
 
@@ -204,7 +204,7 @@ Four install paths, plus Cowork as a companion once one of them is in place. The
 
 ### Download the installer (no Git or terminal)
 
-1. Download the file for your computer: **[Windows installer](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0-Setup.exe)** or **[Mac package](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.pkg)**. On Linux, take the **[ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.zip)** and follow [Path 0 in docs/install.md](docs/install.md#path-0---download-no-git-or-terminal-required).
+1. Download the file for your computer: **[Windows installer](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0-Setup.exe)** or **[Mac package](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0.pkg)**. On Linux, take the **[ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0.zip)** and follow [Path 0 in docs/install.md](docs/install.md#path-0---download-no-git-or-terminal-required).
 2. Double-click it. Both files are new and not signed yet, so your computer warns you first:
    - **Windows:** your browser may say the file is not commonly downloaded. Choose **Keep**. Then Windows shows "Windows protected your PC": click **More info**, then **Run anyway**. If Windows says Smart App Control blocked it, there is no Run anyway button: take the ZIP instead and open the folder from the Claude desktop app, as [docs/install.md](docs/install.md) shows.
    - **Mac:** macOS says it cannot check the package. Open System Settings, then **Privacy & Security**, scroll down, click **Open Anyway**, and confirm with **Open**.
@@ -278,7 +278,7 @@ For the short answer to "what can this actually do", [docs/what-this-can-do.md](
 
 ## What ships in this repo
 
-### Skills (97)
+### Skills (99)
 
 Grouped by when you reach for them, not by category. Each row in [`docs/skills.md`](docs/skills.md) names the outcome, reads, writes, voice rules, prereqs, and follow-ups.
 
@@ -338,7 +338,7 @@ The skill is opt-in - the rest of Founder OS works without it. You activate it b
 
 ## Tools and MCPs
 
-Founder OS does not assume your stack. Most of the 97 skills work end-to-end with zero MCPs. A few (`email-drafter`, `meeting-prep`, `knowledge-capture`) produce better output with the relevant integration connected. Without a calendar MCP, `/today` shows `no scheduled event next 24h`. Without an email MCP, you paste the thread by hand. Without a Notion MCP, captures stay in `brain/log.md` as markdown. Nothing hard-fails on a missing MCP. To connect one, say "connect my calendar" (or the tool you use). How to connect, what each connector can read, and how to turn one off are in [docs/tools-and-mcps.md](docs/tools-and-mcps.md).
+Founder OS does not assume your stack. Most of the 99 skills work end-to-end with zero MCPs. A few (`email-drafter`, `meeting-prep`, `knowledge-capture`) produce better output with the relevant integration connected. Without a calendar MCP, `/today` shows `no scheduled event next 24h`. Without an email MCP, you paste the thread by hand. Without a Notion MCP, captures stay in `brain/log.md` as markdown. Nothing hard-fails on a missing MCP. To connect one, say "connect my calendar" (or the tool you use). How to connect, what each connector can read, and how to turn one off are in [docs/tools-and-mcps.md](docs/tools-and-mcps.md).
 
 ---
 
@@ -412,7 +412,7 @@ Have an idea but no business yet? That counts. Say **"I have an idea"** and desc
 
 ## Status
 
-Version 1.58.0. Public release. 97 skills, 47 commands, 1483 tests. Every push to main runs four CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, the LinkedIn pack acceptance suite, which also runs the start-file tests on Linux, a Mac and Windows, and the installer check, which builds the Windows installer and the Mac package and installs each on GitHub's own Windows and Mac machines). The maintainer's private-name check runs in the local commit hook, and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here. It is not shipped in this repo, so the badge row above is the claim you can verify.
+Version 1.59.0. Public release. 99 skills, 47 commands, 1483 tests. Every push to main runs four CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, the LinkedIn pack acceptance suite, which also runs the start-file tests on Linux, a Mac and Windows, and the installer check, which builds the Windows installer and the Mac package and installs each on GitHub's own Windows and Mac machines). The maintainer's private-name check runs in the local commit hook, and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here. It is not shipped in this repo, so the badge row above is the claim you can verify.
 
 **The dependency floor, as of this release.** One Claude plan, no API key, nothing to pip install - with two named exceptions, both optional and both failing closed with the exact command when their package is absent: `scripts/scrape.py` (the fetch helper behind web research) asks for `httpx selectolax tenacity` and falls back to the built-in fetcher, and `scripts/pitch_deck.py` asks for `python-pptx` to render a deck to `.pptx`, where the markdown spec it renders from is the deliverable either way. The optional local voice tier asks for `faster-whisper` and Piper, and is off until you turn it on. Every other shipped script is standard library only.
 

@@ -14,6 +14,8 @@ Runs on: reasoning - reads your files and reasons; any capable agent can run thi
 
 Apply the voice and writing rules from `core/identity.md`, `rules/writing-style.md`, and `core/voice-profile.yml` (via the `your-voice` skill) to all output. Keep the founder's voice consistent across every channel.
 
+When the piece being repurposed tells or needs a story, read `core/story-bank.md` if it exists and keep the story as the founder told it there: same facts, same turn, same point, on every channel. Use only stories marked `yes`, or `names changed` with the names changed. Never add a story, a customer or a result the source and the bank do not hold.
+
 ## Voice routing (operator or brand?)
 
 Before any gate or draft, apply the routing rules in `skills/your-voice/SKILL.md` "Voice routing - operator or brand?" section.

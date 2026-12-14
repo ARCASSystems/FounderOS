@@ -25,6 +25,7 @@ The principle: do more for you than you asked, and never publish a word in a voi
 | **A week of it** | the same idea adapted across your channels | `content-repurposer` |
 | **A campaign** | a sequenced, funnel-aware run of posts toward one goal | `campaign-from-theme` |
 | **A reply** | answer an incoming review, DM, or message in the right voice | `review-responder` |
+| **A video** | clips cut from a recording of you talking, captioned | `video-edit` |
 
 Not sure which? Say "just make the post" and the OS runs `linkedin-post` first (the cheapest, most immediately useful), then names what repurposing and a full campaign would add, so you choose with a real draft in front of you.
 
@@ -44,6 +45,14 @@ Before drafting anything, check whether the OS holds your voice:
 
 Branch on what you actually find. Do not assume the voice is set.
 
+Then check what they have to say. Read `core/story-bank.md`:
+
+- **It holds a why and at least one story:** use them. Pick the story whose "What it shows" line fits this idea and offer it in one line: "You told me about S2. It makes this point. Use it?" Only stories marked `yes` or `names changed` may go into anything that leaves the machine, and `names changed` means the names are changed.
+- **It holds the why and no stories:** carry on, and say once that three stories would give every draft something of theirs to stand on (`story-interview`).
+- **It is missing or all `[NOT SET]`:** say so in one line and offer `story-interview`. If they want the draft now, write it and say it has no story of theirs in it.
+
+Never invent a story, a customer or a result to fill the gap.
+
 ### 2. One honest disclaimer
 
 Before routing, say one true thing and only one:
@@ -58,6 +67,7 @@ Never imply the OS posts on your behalf or already knows your voice when it does
 - **A week of it** -> `content-repurposer`, which takes one piece and adapts it across LinkedIn, Instagram, YouTube, email, and more, each in the right shape for the channel.
 - **A campaign** -> `campaign-from-theme`, which gates on five funnel questions (speaker, objective, audience, channels, success metric) before drafting a sequenced run. It will not draft until those are answered, by design.
 - **A reply** -> `review-responder`, which asks whose voice (yours or a brand's) and drafts the reply with the right channel and posture.
+- **A video** -> `video-edit`, which checks what this machine can do, reads every word of a recording with its time, shows the clips as a table for a yes, then cuts, captions and measures them. It needs a recording of them talking. If they have none yet, draft the script here first and tell them to come back with the recording.
 
 Follow the skill you route to for the actual run. This skill hands off; it does not write the content itself. Every writing skill calls `your-voice` internally to hold the line on tone, so you do not invoke it separately.
 
@@ -90,6 +100,8 @@ Be honest about the limits: the OS drafts, it does not schedule or auto-post, it
 - `skills/content-repurposer/SKILL.md` - one piece adapted across every channel.
 - `skills/campaign-from-theme/SKILL.md` - a sequenced, funnel-gated campaign.
 - `skills/review-responder/SKILL.md` - replies to incoming reviews, DMs, and messages.
+- `skills/video-edit/SKILL.md` - captioned clips cut from a recording of you talking, on your own laptop.
+- `skills/story-interview/SKILL.md` - capture your why and your true stories into `core/story-bank.md`.
 - `skills/voice-interview/SKILL.md` - capture your personal writing voice into `core/voice-profile.yml`.
 - `skills/brand-voice-interview/SKILL.md` - capture a brand's voice for brand content.
 - `skills/your-voice/SKILL.md` - the voice rules every writing skill applies internally.

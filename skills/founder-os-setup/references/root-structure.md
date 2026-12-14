@@ -34,7 +34,8 @@ Create the full folder structure. Read each template before generating the perso
 │   ├── working-preferences.md   # Copied from templates/working-preferences.md VERBATIM - the behaviour layer, read before output. It ships with EMPTY tables and must stay empty: it fills from the founder's own corrections, and a seeded row is a guess about a person you met twenty minutes ago.
 │   ├── avatar.md                # From templates/avatar.md (replace {{FOUNDER_NAME}}, leave prompts intact)
 │   ├── voice-profile.yml        # Copied from templates/voice-profile.yml.template (placeholders intact - filled later by voice-interview)
-│   └── brand-profile.yml        # Copied from templates/brand-profile.yml.template (placeholders intact - filled later by brand-interview)
+│   ├── brand-profile.yml        # Copied from templates/brand-profile.yml.template (placeholders intact - filled later by brand-interview)
+│   └── story-bank.md            # From templates/story-bank.md (the why and the moment from Phase 0.2.8 in the founder's own words; stories added later by story-interview; read by every content skill)
 ├── brain/
 │   ├── index.md                 # From templates/brain/index.md
 │   ├── log.md                   # From templates/brain/log.md
@@ -78,6 +79,7 @@ Create the full folder structure. Read each template before generating the perso
 │   ├── session_changes.py       # From templates/scripts/session_changes.py (session-changes tracker: snapshot-before-write, per-session manifest, /changes, one-command restore)
 │   ├── user-prompt-capture.py   # From templates/scripts/user-prompt-capture.py (capture suggestions; after setup, saves long first-person prompts to brain/rants/ unless FOUNDER_OS_RANT_CAPTURE=0)
 │   ├── check-private-names.py   # From templates/scripts/check-private-names.py (pre-commit guard: private names, dashes, AI attribution, secrets)
+│   ├── content_kit.py           # From templates/scripts/content_kit.py (the video kit behind video-edit: what this machine can do, words with times, the cut, captions, loudness and the measured check)
 │   ├── skill_health.py          # From templates/scripts/skill_health.py (skill-health detectors for housekeeping: desc bloat + dead pointers)
 │   ├── flat_yaml.py             # From templates/scripts/flat_yaml.py (the one stdlib reader for the OS's flat registry files; employee_verdict.py + skills_sync.py import it)
 │   ├── employee_verdict.py      # From templates/scripts/employee_verdict.py (verdict ledger, org-chart render, and charter audit for roles/employees.yaml; without it the org chart is a file nothing reads)
@@ -194,6 +196,7 @@ The dispatcher delegates the record, manifest, capture, and autosave work to Pyt
 - `templates/scripts/open_folder.py` → `scripts/open_folder.py` (the safe folder opener the `where` skill closes with: the path travels as one argument with no shell in between, and anything outside the OS folder is refused. Without it the skill falls back to printing the path for the founder to paste - it must never interpolate a scanned path into a shell command)
 - `templates/scripts/verify.py` → `scripts/verify.py` (the deterministic install verifier behind `/founder-os:verify`: derives the required-script list from `templates/scripts/` and proves every one is present and parses, the hook dispatcher exists, the hook events are wired, and VERSION is readable. CI runs the same derivation against the repo before every ship. Without it a deleted or damaged engine file is invisible to every health check - a model reading globs cannot notice what is absent from disk)
 - `templates/scripts/session_changes.py` → `scripts/session_changes.py` (the session-changes tracker behind the PreToolUse snapshot hook, the session-close manifest, and the `/changes` command; the pre-git undo floor on ZIP installs and a second net everywhere else)
+- `templates/scripts/content_kit.py` → `scripts/content_kit.py` (the video kit behind the `video-edit` skill and the machine check in Phase 0.5.3: it reports what this machine can do for video, reads words with their times, cuts on those words, burns in captions, sets the loudness and measures the result. Standard library only. ffmpeg and faster-whisper are found when present and never bundled, so without them it still runs and says what is missing)
 - `templates/scripts/skill_health.py` → `scripts/skill_health.py` (read-only skill-health detectors behind housekeeping: description bloat + dead skill pointers)
 - `templates/scripts/flat_yaml.py` → `scripts/flat_yaml.py` (the one standard-library reader for the OS's flat registry files; `employee_verdict.py` and `skills_sync.py` both import it by path and hard-error without it)
 - `templates/scripts/employee_verdict.py` → `scripts/employee_verdict.py` (the verdict ledger, org-chart render, and charter audit behind `roles/employees.yaml` and the `employee-review` skill; without it the five roles the post-setup tour introduces cannot be graded and `employee-review` fails on its first command)
@@ -252,6 +255,8 @@ Do NOT write `[NOT SET]` for these two, and do NOT hardcode the default into `cm
 - `{{FOUNDER_COMMUNICATION_STYLE}}` - the communication-style read from Phase 0.7, in one line (e.g. `Direct, no filler - tell it straight`).
 - `{{DEFAULT_FONT}}` - `not set yet (brand-interview captures your font)`.
 - `{{VOICE_CALIBRATION_NOTES}}` - `none yet - voice-interview fills this section`.
+
+**{{STORY_WHY}} and {{STORY_MOMENT}} substitution (core/story-bank.md).** `templates/story-bank.md` carries two tokens, fed by Phase 0.2.8. Write the founder's own words, as said. A skipped answer becomes `[NOT SET]`. Never write a why they did not give: an empty story bank is honest and a guessed one puts words in their mouth in every post that follows. Leave the rest of the file as shipped.
 
 **Universal placeholder pass (always run last).** After every template copy completes in Phase 2.2 (and any later phase that copies a template), grep the destination file for any remaining `{{...}}` placeholder. Replace every match with `[NOT SET]`. This is the same rule already applied to `cadence/weekly-commitments.md`. It must apply universally: `rules/operating-rules.md`, `rules/writing-style.md`, `roles/*.md`, `global-claude-md.md`, `context/priorities.md`, and any future template all go through this pass, with EXACTLY two exemptions: `core/voice-profile.yml` and `core/brand-profile.yml` keep their `{{...}}` placeholders intact - the voice and brand interviews fill those, and their readiness gates detect the literal markers. The named substitutions above MUST run before the universal pass so they don't get overwritten with `[NOT SET]`.
 

@@ -40,7 +40,8 @@ Use the "Want to keep going?" check in 0.0 when offering to continue after the m
 | Drafting identity and profile in phase 1 | 0.1 name and work, 0.2 roster if needed, 0.2.1 role, 0.2.2 profile check, 0.2.5 positioning and 0.2.6 founder or operator details. Use the four chat answers first. |
 | Choosing where the files go | 0.5 knowledge store and vault follow-up, 0.6 existing setup and 0.8 privacy. Repeat the folder check if the destination changes. |
 | Setting up the weekly plan or first project | 0.3 active work, 0.4 priorities and 0.5.5 time zone. |
-| Choosing a tool or filling its stack entry | 0.5 email, calendar, customer tracker and main channel. Ask 0.5.2 when choosing mobile capture and 0.2.7 when the business model first matters. |
+| Choosing a tool or filling its stack entry | 0.5 email, calendar, customer tracker and main channel. Ask 0.5.2 when choosing mobile capture and 0.2.7 when the business model first matters. Ask 0.5.3 last, so the content question and the machine check close the tool questions. |
+| Building the folders in phase 2 | 0.2.8 the why and the moment, so `core/story-bank.md` is written with their words in it. |
 | Setting work preferences | Offer 0.7 at a later preference session. Until then leave those fields open. |
 | Choosing tool-call logging | Offer 0.9 when the person wants a record of tool use. Leave logging off until they opt in. |
 
@@ -238,6 +239,19 @@ Map to the `business_model` token in `stack.json`: `service` / `ecommerce` / `sa
 
 That sentence is the contract. Never let a later skill quietly break it by producing confident domain guidance for a field the OS cannot validate.
 
+### 0.2.8 The why and the moment
+
+Two questions, one at a time. Both skip-able. These are the only story questions in setup. The `story-interview` skill asks the rest later, when the founder first wants content.
+
+1. "Why this work, and not something easier? Say it the way you would to a friend. You can say skip."
+2. "What was the moment it started? A day, a conversation, something you saw. You can say skip."
+
+Keep their words as said. Trim filler and nothing else. Do not tidy an answer into a slogan and do not add a reason they did not give. If earlier answers already carried either one (people often say why in 0.1, or in the five opening questions), read it back in one line and ask "Is that the why?" in place of the question.
+
+Record them as `story_why` and `story_moment`. A skip records `[NOT SET]`. They are written into `core/story-bank.md` in Phase 2.2, under `## Why`. Every content skill reads that file before it drafts, which is why two short answers here are worth more than a longer interview they never get to.
+
+Skip the step for the `operator` role when the work is not theirs to speak for in public. Ask instead, once: "Do you make content in your own name, or only for the company?" Their own name gets the two questions. Company only records `[NOT SET]` for both and logs "story bank: company voice, not personal" to the backlog.
+
 ### 0.3 Active Workstreams
 For EACH business: "What are you actively working on right now in [business name]? Examples: website, email campaigns, lead generation, content, product development, client delivery, hiring."
 
@@ -267,12 +281,13 @@ Map each answer to the exact lowercase token from `stack.json`'s `_allowed_value
 - CRM or pipeline -> `crm` (notion_db / hubspot / airtable / none). "spreadsheet" -> `null` with a backlog note. "nothing yet" -> `none`. "subscriber list" or any email marketing platform (Mailchimp, Klaviyo, ConvertKit) -> `crm: null` and log to backlog: "Subscriber platform: <tool_name>. B2C audience tool - not a sales CRM."
 - Accounting software named anywhere in the interview (QuickBooks, Xero, Wave, "the books are in a spreadsheet") -> `accounting` (quickbooks / xero / wave / spreadsheet / none). It is not asked as its own prompt, but when a founder volunteers it - and service founders whose top pain is invoices almost always do - it is the system of record for their money and belongs in a real field, not a backlog prose note.
 - Primary channel (Q5) -> `primary_channel` (linkedin / instagram / youtube / facebook / email_newsletter). "other" -> `null` and log the actual platform name in the backlog. "skip" -> `null`.
+- Content formats -> `content_formats` (writing / writing_and_video / none). It has its own prompt in 0.5.3.
 
 "skip" on any prompt records `null` for that field and continues. No "are you sure?" follow-up. No re-ask later in the wizard.
 
 **Adopt follow-up (only when Q1 was Obsidian or local files).** Almost nobody arrives with zero notes, and the person with years of markdown has the most to gain. Ask ONE question: "Do you want Founder OS set up inside that existing notes folder, so your notes and the OS live side by side - or in its own fresh folder? Either way your existing files are never touched." Record the answer as `adopt_vault` (yes -> also capture the folder path; no / unsure -> fresh folder, the default). If the user already said it in their opening ask ("set up inside my vault"), do not re-ask - record it and confirm in one line. The adopt mechanics live in Phase 2.1 and 2.2 (`references/root-structure.md`); nothing else in discovery changes.
 
-The other eight `stack.json` fields (`automation_platform`, `file_storage`, `meeting_notes`, `voice_input`, `server`, `prospecting_db`, `video_tool`, `booking`) stay `null` by default. If the founder dumps additional tool names in any earlier or later phase ("I use n8n and Granola"), parse them into the matching fields. They are not asked individually because they are not load-bearing for first-run output skills.
+The other eight unprompted `stack.json` fields (`automation_platform`, `file_storage`, `meeting_notes`, `voice_input`, `server`, `prospecting_db`, `video_tool`, `booking`) stay `null` by default. If the founder dumps additional tool names in any earlier or later phase ("I use n8n and Granola"), parse them into the matching fields. They are not asked individually because they are not load-bearing for first-run output skills.
 
 **Backward compatibility (parse-everything-at-once path).** If the founder replies to the first prompt with multiple tools in one shot ("Notion, Gmail, Google Calendar, no CRM"), parse all of it, populate every matching field, and skip the remaining prompts in this phase. Confirm what was captured in one line. Do not re-ask.
 
@@ -289,6 +304,31 @@ Handle the answer:
 - "I won't" or "skip" -> accept without pushback, and plant the seed in one line: "If that changes, the inbox is `capture/inbox/` and the word is 'catch up'."
 
 Do not demo the flow here. The point of the question is that the founder leaves setup knowing capture-away-from-the-desk exists and costs nothing to use. Full channel guide: `docs/capture-anywhere.md`.
+
+### 0.5.3 Content, and what this machine can do
+
+One question, after the tool stack: "Do you make content for this work? Writing only / writing and video / not now / skip."
+
+Map the answer to `content_formats` in `stack.json`: `writing` / `writing_and_video` / `none`. A skip records `null`. If the main channel from 0.5 was YouTube or Instagram and they answer "writing only", accept it. Do not argue for video.
+
+- **`writing`, `none` or a skip:** say nothing more and move on. The writing skills need no extra tool.
+- **`writing_and_video`:** check the machine now, so the founder leaves setup knowing what it can do. Run the Python spelling that answered in 0.P against the kit, from `scripts/content_kit.py` if that file exists, otherwise from `templates/scripts/content_kit.py`:
+
+  `python scripts/content_kit.py system --write`
+
+  It is read-only apart from one small file, `state/content-kit.json`, and it installs nothing. Read its output and say the level in plain words, once:
+
+  | Level it reports | Say |
+  |---|---|
+  | 2, cut and caption | "Your laptop can already turn a recording of you talking into captioned clips. When you have one, say 'edit this video'." |
+  | 1, cut | "Your laptop can cut and level video today. One free tool is missing for captions that follow your words." Then name the install line the script printed. |
+  | 0, words | "Your laptop cannot cut video yet. One free tool, ffmpeg, changes that. Until then I can still write your scripts, captions and shot lists." Then name the install line the script printed. |
+
+  Then ask one question when something is missing: "Shall I install it now, or leave it for later?" Run an install only on a yes, one tool at a time, and say what the command is before running it. After an ffmpeg install, tell them the app must be closed fully and opened again before it can see the new program, and that setup picks up where it stopped. On a no or a later, log the missing tool and its install line to the backlog and move on. Never make setup wait on it.
+
+  If the script prints a note (HDR, low disk space, captions that cannot be drawn), pass it on in one sentence. If the script itself fails to run, say so, log "video check did not run" to the backlog with the error's first line, and move on. Do not guess a level.
+
+Do not ask about cameras, microphones, editing apps or a graphics card. The check reads what matters and the founder should not need to know what any of it is called.
 
 ### 0.5.5 Time Zone
 

@@ -20,9 +20,9 @@ One file, a double-click, and a few clicks. The gentlest path there is.
 
 **What to download:**
 
-- **Windows:** [FounderOS-1.58.0-Setup.exe](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0-Setup.exe), the installer.
-- **Mac:** [FounderOS-1.58.0.pkg](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.pkg), the installer package.
-- **Linux, or when an installer will not run:** [FounderOS-1.58.0.zip](https://github.com/ARCASSystems/FounderOS/releases/download/v1.58.0/FounderOS-1.58.0.zip), the same folder as a ZIP.
+- **Windows:** [FounderOS-1.59.0-Setup.exe](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0-Setup.exe), the installer.
+- **Mac:** [FounderOS-1.59.0.pkg](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0.pkg), the installer package.
+- **Linux, or when an installer will not run:** [FounderOS-1.59.0.zip](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0.zip), the same folder as a ZIP.
 
 All three give you the same **Founder OS** folder. Where these docs say a ZIP install, they mean any of the three: the folder works the same way, with no git until you turn version history on.
 

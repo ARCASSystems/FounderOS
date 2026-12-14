@@ -2,6 +2,17 @@
 
 All notable releases. Format follows the user-value-first commit naming rule (`rules/commit-naming.md`).
 
+## v1.59.0 - unreleased
+
+Your story drives your content, and a recording becomes clips on your own laptop. The pack is `updates/1.59.0-the-content-kit.md`.
+
+- **A story bank.** `core/story-bank.md` holds your why and your true stories. Setup asks the first two questions. The new `story-interview` skill asks the rest and saves three to five stories, each with its turn, its point and whether it can be told in public.
+- **The content skills read it.** `content-start`, `linkedin-post`, `content-repurposer` and `campaign-from-theme` read the bank before they draft, use only stories you marked as public, and never invent one when it is empty.
+- **Video on your own machine.** The new `video-edit` skill and `scripts/content_kit.py` turn one recording of you talking into captioned clips: words with times, a cut on those words, burned-in captions, loudness set to one level, and a measured check. Standard library only. ffmpeg and faster-whisper are found when present and never bundled.
+- **Setup checks the machine.** Setup asks whether you make video. If you do, it runs the kit's machine check, says in plain words which of three levels the laptop is at, and offers the one free install that moves it up.
+- **`stack.json` gains `content_formats`** (`writing`, `writing_and_video`, `none`).
+- **Not built, and said in the skill:** graphics, music, stock footage, finding a face for the crop, and posting. Run by us on one Windows laptop only.
+
 ## v1.58.0 - 2026-12-06
 
 Windows and Mac each get one installer file in place of the ZIP. The pack is `updates/1.58.0-the-installer.md`.
