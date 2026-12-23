@@ -10,7 +10,7 @@ So an update is not a download. It is a conversation your own assistant has with
 
 ## How to use them
 
-Say "update Founder OS" (or run `/founder-os:update`). That pulls the new files and then walks the packs newer than your version, skipping anything for a module you do not run. You never need to open this folder.
+Open your Founder OS folder and say "update Founder OS". The command is `/update` in your own folder, or `/founder-os:update` with the plugin. That pulls the new files and then walks the packs newer than your version, skipping anything for a module you do not run. You never need to open this folder.
 
 Read one directly if you want to know what a release did before you take it.
 

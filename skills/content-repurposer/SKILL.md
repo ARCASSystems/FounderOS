@@ -32,11 +32,9 @@ If using operator voice, run: `python scripts/check-voice-ready.py`
 
 If using brand voice, run: `python scripts/check-brand-voice-ready.py --brand <slug>`
 
-If exit code is 1, read the output line and surface it to the user verbatim. Do not produce any draft. Stop.
+When it is ready, read the chosen voice profile, and read the samples in it twice.
 
-If the user explicitly chooses to proceed with defaults after seeing that message, repurpose the content using the universal anti-AI baseline from `your-voice` and clearly label that the voice profile was not applied. Do not pretend the outputs are voice-coupled.
-
-Then read the chosen voice profile so the rest of this skill can apply it.
+If exit code is 1, the voice is not filled in yet. Do not claim the pieces are in their voice. Stop only when they asked for the voice itself ("in my voice", "sound like me") and there is nothing to copy it from: offer `voice-interview` and wait. The source piece they gave you is often the best sample there is, so copy how it reads. Otherwise write the pieces in plain words from the source and say after them, in one line, that no voice profile was used and that "set up my voice profile" fixes that.
 
 After producing a draft and before returning it, run the anti-examples filter:
 
@@ -67,13 +65,16 @@ If operator voice is loaded (no brand), include all channels by default but lean
 ## Channel Specifications
 
 ### LinkedIn Post
-- 100-300 words, line breaks between thoughts, hook first, no hashtags, arrows for lists
+- Follow `skills/linkedin-post/references/post-craft.md`. 100-300 words, short paragraphs, opens on the event, no hashtags, arrows for lists
+
+### Reel, Short or TikTok Script
+- Follow `skills/content-start/references/script.md`. 30-60 seconds, one point, what they say beside what we see
 
 ### YouTube Script
-- 3-5 minutes, conversational, Hook/Story/Framework/Takeaway, [B-ROLL] markers
+- 3-5 minutes in spoken words. Follow `skills/content-start/references/script.md`: open inside the event, tell it in order, then what the viewer can do. Mark what we see where it changes
 
 ### Instagram Caption
-- 50-150 words, scroll-stopper first line, short lines, no hashtags
+- 50-150 words, first line carries the event or the question, no hashtags unless their samples use them
 
 ### Email Newsletter
 - 200-500 words, lead with the point, one insight, casual direct tone
@@ -91,8 +92,8 @@ If operator voice is loaded (no brand), include all channels by default but lean
 
 1. **Don't just shorten.** Each platform has a different angle.
 2. **Preserve the core insight.** It should survive every adaptation.
-3. **Match the energy.** LinkedIn = thought leadership. Instagram = personal. YouTube = teaching. Email = intimate.
-4. **Don't repeat yourself across channels.** Find a different angle for each.
+3. **Fit the reader on each channel.** LinkedIn is read at work by buyers and peers. Instagram is watched on a phone with the sound off. YouTube is chosen by someone who wants to learn the thing. An email is one person writing to another.
+4. **Don't repeat yourself across channels.** Take a different part of the same event for each: what went wrong, what somebody said, what changed after.
 5. **Apply the founder's voice to every output.** Run anti-AI self-check on public content.
 6. **No money ask before permission.** A close, CTA or website line that asks a buyer for money (a price, a deposit, a pre-order, an order, a payment link, an agreement to pay later, or holding a date, a slot, an appointment or a box for them, with or without a price) needs the founder to know they may take money for this activity where they sell. This holds even when the source piece already carried that ask. If their files and this conversation do not show it (a licence or permit that covers the activity, or a business already licensed to sell it), ask once before keeping that ask, and use an interest close meanwhile (a reply, a call to talk about the problem, their details to hear when it is ready). Earlier sales to friends are not that permission. This repeats the founder safety rule in `CLAUDE.md` for surfaces where that file is not loaded.
 

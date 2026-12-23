@@ -36,7 +36,7 @@ Run `python scripts/connect.py registry` to see the live registry. Connectors fa
    | Say | The line in `.env` | Where the key comes from | The check after "done" |
    |---|---|---|---|
    | connect telegram | `TELEGRAM_BOT_TOKEN` | @BotFather in Telegram: `/newbot`, copy the token, then message the new bot once so it has a chat to reply to | `python scripts/connect.py telegram-test`, then ask "did the test message arrive in Telegram?" |
-   | connect elevenlabs | `ELEVENLABS_API_KEY` | ElevenLabs profile settings, API keys | `python skills/add-mouth/setup.py --engine elevenlabs`, then speak the line "testing my new voice" with the quoted block in `skills/add-mouth/SKILL.md` step 3 (never inside quotes on the command line), then ask "did you hear it?" |
+   | connect elevenlabs | `ELEVENLABS_API_KEY` | ElevenLabs profile settings, API keys | `python skills/add-mouth/setup.py --engine elevenlabs`, then speak the line "testing my new voice" using the literal input procedure in `skills/add-mouth/SKILL.md` step 3 (never inside quotes on the command line), then ask "did you hear it?" |
    | connect gemini | `GEMINI_API_KEY` (a second free key, `GEMINI_API_KEY2`, is optional headroom) | https://aistudio.google.com/apikey, in their own Google account, free | if the realtime voice is installed, `python voice/live_server.py --models` (a free call that lists the models the key opens); otherwise the key is checked the first time they start it |
 
    **The founder types the key into the file themselves. It never goes through the chat or a command.** Claude Code's tool cannot read anything typed into a terminal prompt, so a "paste it on stdin" step ends with the key pasted into the chat instead. Do this:

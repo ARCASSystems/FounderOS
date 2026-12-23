@@ -14,6 +14,8 @@ Runs on: local-exec - runs a local script; on a cloud surface I read the results
 
 Undo the founder's OS to an earlier saved version, without ever losing work. Wraps git. Local only. Two phases with a confirmation in between, so nothing destructive happens without the founder seeing it first.
 
+For a portable data ZIP, follow docs/owner-recovery.md and scripts/owner_archive.py. Preview before approval and restore to a new folder only. Stop there. The Git undo path below remains for version history.
+
 ## The safety promise (read before running)
 
 This verb is fail-safe by construction:

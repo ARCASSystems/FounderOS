@@ -6,6 +6,8 @@ why: "A new OS that starts filing cards and drafting work on day one is guessing
 
 Started: {{TODAY}}
 
+For a first buyer test, see the optional work plan in `docs/first-month.md`. You can ask for a draft or a rehearsal today. These dates never grant permission to contact buyers or turn on optional routines.
+
 This is the ramp. It says how much your OS is allowed to do for you, and when that
 changes. It is here because the alternative is worse in both directions: an OS that
 starts proposing work on day one is proposing from four lines it read during setup,

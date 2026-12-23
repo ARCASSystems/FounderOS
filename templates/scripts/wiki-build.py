@@ -134,7 +134,8 @@ def main():
     else:
         new = existing.rstrip() + '\n\n' + new_block + '\n'
 
-    yaml_path.write_text(new, encoding='utf-8')
+    if new != existing:
+        yaml_path.write_text(new, encoding='utf-8')
     print(f'Wrote {total} wiki links from {len(by_source)} source files into brain/relations.yaml')
     return 0
 

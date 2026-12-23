@@ -109,6 +109,9 @@ DOS_DIRECTORY = 0x10
 # Paths that must never reach a release even if something starts tracking them.
 # git already excludes all of these; this is the second lock, not the first.
 NEVER_SHIP = (
+    "user/",
+    "core/",
+    "content/video/",
     ".git/",
     "__pycache__/",
     ".pytest_cache/",
@@ -240,7 +243,7 @@ def dirty_paths() -> list[str]:
 
 
 def refuse_excluded(paths: list[str]) -> None:
-    bad = [p for p in paths if any(p == n or p.startswith(n) for n in NEVER_SHIP)]
+    bad = [p for p in paths if p.replace("\\", "/").casefold().startswith(NEVER_SHIP)]
     if bad:
         raise SystemExit(
             "These paths are tracked but must never ship:\n  "
@@ -376,6 +379,7 @@ def stage_tree(work: Path) -> Path:
     tree = work / FOLDER_NAME
     tree.mkdir(parents=True)
     entries = tracked_files()
+    refuse_excluded([rel for rel, _ in entries])
     blobs = read_blobs([rel for rel, _ in entries])
     crlf = crlf_paths([rel for rel, _ in entries])
     for rel, mode in entries:

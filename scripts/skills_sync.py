@@ -54,6 +54,14 @@ REPO = Path(__file__).resolve().parents[1]
 MANIFEST = REPO / "skills" / "discoverable.yaml"
 DESC_LIMIT = 1024  # Claude Code rejects a longer description outright
 
+# Which folders in .claude/skills this script wrote. A release can promote a name
+# the founder already uses for a skill of their own, and an update must not replace
+# it. Copies made before the record existed can only be these names (1.54 to 1.57).
+COPY_RECORD = Path("state") / "skills-copies.json"
+COPIED_BEFORE_RECORD = frozenset((
+    "today", "catch-up", "brain-log", "queue", "founder-next-move", "hire",
+    "unit-economics", "email-drafter", "meeting-prep"))
+
 
 def _flat_yaml():
     src = Path(__file__).resolve().parent / "flat_yaml.py"
@@ -172,6 +180,15 @@ def reachability(repo: Path = REPO) -> dict:
 
 # ----- checking the copy -----
 
+def our_copies(repo: Path = REPO) -> set[str]:
+    """Names of the folders in .claude/skills that this script may replace or remove."""
+    try:
+        saved = json.loads((repo / COPY_RECORD).read_text(encoding="utf-8"))
+        return set(COPIED_BEFORE_RECORD) | {n for n in saved if isinstance(n, str)}
+    except (OSError, ValueError, TypeError):
+        return set(COPIED_BEFORE_RECORD)
+
+
 def check(repo: Path = REPO, manifest: dict | None = None,
           user_skills_dir: Path | None = None) -> tuple[list[str], list[str], list[str]]:
     """(errors, drift, warnings). Errors cannot load at all. Drift is the copy
@@ -181,6 +198,7 @@ def check(repo: Path = REPO, manifest: dict | None = None,
     dst_root = repo / ".claude" / "skills"
     never = set(man.get("never_touch") or [])
     wanted = list(man.get("discoverable") or [])
+    ours = our_copies(repo)
 
     errors: list[str] = []
     drift: list[str] = []
@@ -205,7 +223,11 @@ def check(repo: Path = REPO, manifest: dict | None = None,
         if not dst.exists():
             drift.append(f"{name}: not in .claude/skills - the model cannot see it natively")
         elif tree_digest(src) != tree_digest(dst):
-            drift.append(f"{name}: the copy in .claude/skills differs from skills/{name}")
+            if name in ours:
+                drift.append(f"{name}: the copy in .claude/skills differs from skills/{name}")
+            else:
+                warnings.append(f"{name}: .claude/skills/{name} is your own skill, so it was left alone. "
+                                f"The Founder OS skill with the same name is skills/{name}/SKILL.md")
 
     if dst_root.exists():
         for d in sorted(p for p in dst_root.iterdir() if p.is_dir()):
@@ -240,6 +262,8 @@ def apply(repo: Path = REPO, manifest: dict | None = None) -> list[str]:
     never = set(man.get("never_touch") or [])
     wanted = list(man.get("discoverable") or [])
     dst_root.mkdir(parents=True, exist_ok=True)
+    ours = our_copies(repo)
+    copies: set[str] = set()
     actions: list[str] = []
 
     for name in wanted:
@@ -250,19 +274,29 @@ def apply(repo: Path = REPO, manifest: dict | None = None) -> list[str]:
         dst = dst_root / name
         if dst.exists():
             if tree_digest(src) == tree_digest(dst):
+                copies.add(name)
+                continue
+            if name not in ours:
+                actions.append(f"kept your own {name} - Founder OS did not write it")
                 continue
             shutil.rmtree(dst)
             actions.append(f"updated {name}")
         else:
             actions.append(f"added {name}")
         shutil.copytree(src, dst)
+        copies.add(name)
 
     for d in sorted(p for p in dst_root.iterdir() if p.is_dir()):
-        # Only ever removes a copy this script could have made. A plugin skill or an
-        # unrelated directory stays where it is.
-        if d.name not in wanted and d.name not in never and (src_root / d.name).exists():
+        # Only ever removes a copy this script made. A plugin skill, or one the
+        # founder placed there, stays where it is.
+        if (d.name not in wanted and d.name not in never and d.name in ours
+                and (src_root / d.name).exists()):
             shutil.rmtree(d)
             actions.append(f"removed {d.name} - no longer in the manifest")
+
+    record = repo / COPY_RECORD
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text(json.dumps(sorted(copies)) + "\n", encoding="utf-8", newline="\n")
     return actions
 
 

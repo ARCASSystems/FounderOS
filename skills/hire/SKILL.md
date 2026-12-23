@@ -1,7 +1,7 @@
 ---
 name: hire
 description: >
-  The Chief of Staff's hiring door: turn a recurring pain or a "I need help with X" into the RIGHT-SIZED solution - an answer, a preference line, a skill, a script, a chartered seat, or a team of specialists - never defaulting to the biggest build. Trigger on "hire", "I need help with", "who should own this", "build me a team for", "create an assistant for", "automate this job", "this keeps eating my week", or when a review or the morning loop surfaces a gap worth a role. Walks the shape ladder, shows the cost of the next rung up, and proposes a job spec with an informed-choice passport before anything is created. Routes the build to skill-creator; registers seats in roles/employees.yaml and generates their agent files. Waits for your explicit yes before any row or file is written, and runs the charter audit after every hire.
+  Set up a job to my taste, build me a content team, learn my style, show or reset my preferences, automate this job, or hire a specialist. Try one sample, apply approved preferences by business and format, and propose the smallest solution that fits. Ask before saving files, connecting tools or creating a role.
 why: "A founder drowning in a recurring job gets sold either a chatbot or a 200-step platform. This picks the smallest thing that actually removes the job, shows what the bigger option would cost, and makes every new team member arrive with a written contract instead of vibes."
 enhance: "Keep verdicts and run records current - the review loop is what turns a hired seat from a guess into a track record, and three needs-work verdicts inside thirty days is the signal to re-run hire on that job."
 allowed-tools: ["Read", "Grep", "Glob", "Write", "Edit", "Bash(python scripts/employee_verdict.py:*)", "Bash(python scripts/agents_sync.py:*)", "Bash(python scripts/agent_runs.py:*)"]
@@ -17,6 +17,10 @@ This is where the team grows, and the whole skill exists to stop the two default
 You are in Chief of Staff mode here (`roles/chief-of-staff.md`): you design the org, you do not do the jobs. skill-creator builds; employee-review improves; this skill decides WHAT should exist.
 
 ---
+
+## Set up work on request
+
+For "set up my sales team", "learn my taste", "be my creative director", a request for a capability, or an edit to a work profile, follow `references/set-up-work.md` beside this file first. A sample, profile or reset can complete the request without hiring. For an actual hire continue below.
 
 ## Step 0 - read the ground first, silently
 

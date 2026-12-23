@@ -3,6 +3,7 @@ import argparse
 import datetime
 import html
 import json
+import os
 import sqlite3
 import subprocess
 import urllib.parse
@@ -14,19 +15,37 @@ import artifact_review as review
 import review_page
 
 
+DEFAULT_ROOT = Path(__file__).resolve().parent.parent / "user" / "review"
+
+
+class LocalServer(ThreadingHTTPServer):
+    # Windows lets a second server share a port in use, and the browser then shows the first one.
+    allow_reuse_address = os.name != "nt"
+
+
 class Workspace:
     def __init__(self, root):
         self.root = root.resolve()
         self.media = self.root / "media"
         self.media.mkdir(parents=True, exist_ok=True)
+        rule = self.root / ".gitignore"
+        if self.root == DEFAULT_ROOT and not rule.exists():
+            # Saves run on their own, and a .gitignore from before 1.59 does not list this folder.
+            rule.write_text("*\n", encoding="utf-8")
         self.path = self.root / "reviews.sqlite3"
         with closing(sqlite3.connect(self.path)) as db:
             db.execute("CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS drafts (request TEXT PRIMARY KEY, body TEXT NOT NULL)")
 
-    def add(self, title, artifact, entity, draft):
+    def add(self, title, artifact, entity, draft, destination=None, draft_file=None):
         review.locate(self.root, [self.media], artifact)
+        if draft_file:
+            if draft is not None:
+                raise ValueError("Choose a caption file or inline copy.")
+            review.caption(self.root, [self.media], draft_file)
         record = dict(title=title, entity=entity, artifact=artifact, status="triage", draft=draft)
+        if destination or draft_file:
+            record["payload"] = dict(destination=destination, draft_file=draft_file)
         with closing(sqlite3.connect(self.path)) as db, db:
             cursor = db.execute("INSERT INTO items(body) VALUES (?)", (json.dumps(record),))
             return str(cursor.lastrowid)
@@ -49,10 +68,18 @@ class Workspace:
         with closing(sqlite3.connect(self.path)) as db:
             return self._read(db)
 
-    @staticmethod
-    def _read(db):
-        return [dict(json.loads(body), id=str(key))
-                for key, body in db.execute("SELECT id,body FROM items ORDER BY id")]
+    def _read(self, db):
+        cards = []
+        for key, body in db.execute("SELECT id,body FROM items ORDER BY id"):
+            card = dict(json.loads(body), id=str(key))
+            name = (card.get("payload") or {}).get("draft_file")
+            if name:
+                try:
+                    card["draft"] = review.caption(self.root, [self.media], name)
+                except (ValueError, OSError):
+                    card["caption_missing"] = True
+            cards.append(card)
+        return cards
 
     def decide(self, data):
         with closing(sqlite3.connect(self.path)) as db, db:
@@ -60,6 +87,8 @@ class Workspace:
             cards = self._read(db)
             receipt = review.decide(cards, data, self.root, [self.media])
             card = review.find(cards, data["id"])
+            if (card.get("payload") or {}).get("draft_file"):
+                card["draft"] = None
             db.execute("UPDATE items SET body=? WHERE id=?", (json.dumps(card), card["id"]))
             return receipt
 
@@ -73,6 +102,8 @@ def queue_items(workspace):
         history = card.get("reviews", [])
         label = "Awaiting review"
         try:
+            if card.get("caption_missing"):
+                raise ValueError("Caption unavailable.")
             path = review.locate(workspace.root, [workspace.media], card["artifact"])
             if history:
                 last = history[-1]
@@ -170,24 +201,28 @@ def handler(workspace):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent / "user/review")
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--port", type=int, default=8766)
     commands = parser.add_subparsers(dest="command")
     add = commands.add_parser("add")
     add.add_argument("--title", required=True)
     add.add_argument("--artifact", required=True)
     add.add_argument("--entity", help="Shared project name for related items")
-    add.add_argument("--draft", help="Caption or accompanying text")
+    text = add.add_mutually_exclusive_group()
+    text.add_argument("--draft", help="Caption or accompanying text")
+    text.add_argument("--draft-file", help="Live caption under media/ (.txt or .md)")
+    add.add_argument("--destination", help="Where the founder intends to use the draft")
     capture = commands.add_parser("capture")
     capture.add_argument("--request", required=True)
     capture.add_argument("--text", required=True)
     commands.add_parser("list")
     commands.add_parser("brief")
     args = parser.parse_args()
-    workspace = Workspace(args.root)
     try:
+        workspace = Workspace(args.root)
         if args.command == "add":
-            print(workspace.add(args.title, args.artifact, args.entity, args.draft))
+            print(workspace.add(args.title, args.artifact, args.entity, args.draft,
+                                args.destination, args.draft_file))
         elif args.command == "capture":
             print(json.dumps(workspace.capture(args.request, args.text)))
         elif args.command == "list":
@@ -198,9 +233,11 @@ def main():
             print(json.dumps(dict(as_of=datetime.date.today().isoformat(),
                                   review=first["title"] if first else None)))
         else:
-            with ThreadingHTTPServer(("127.0.0.1", args.port), handler(workspace)) as server:
+            with LocalServer(("127.0.0.1", args.port), handler(workspace)) as server:
                 print(f"Review queue at http://127.0.0.1:{server.server_port}", flush=True)
                 server.serve_forever()
+    except KeyboardInterrupt:
+        print("Review queue closed.")
     except (ValueError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
 

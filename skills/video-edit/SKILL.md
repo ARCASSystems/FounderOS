@@ -33,13 +33,15 @@ Reading the words uses a speech model that faster-whisper downloads once, the fi
 
 | The founder wants | Goes to |
 |---|---|
-| A script or an outline to record from | `content-start`, then come back with the recording |
+| A script or an outline to record from | `skills/content-start/references/script.md`, then come back with the recording |
 | A caption or a post to go with the clip | `content-repurposer` after the clip is made |
 | Clips from a recording of them talking | this skill |
 | Graphics, animation, music, stock footage, several cameras, screen recordings stitched in | not built here. Say so plainly. The clip this skill makes is a clean base an editor or an editing app can finish. For a full outside video tool, read `rules/outside-capability.md`. |
 | Posting or scheduling | nobody. The founder posts. |
 
 ## 3. The reason, before any cut
+
+Read the active business's `user/preferences/<business>/general.json` and `video.json` when present. Use the video overrides for pacing, caption style, sound and exclusions. Show how the proposed cut follows them. Keep unsupported effects in the edit notes. For a trailer, product demonstration, event or testimonial, use `skills/content-start/references/production.md` for the shot and sound plan before choosing a tool. After export, offer the local review route there. A request for feedback never authorizes publishing.
 
 Ask one question if the answer is not already in the conversation: "What is this clip for, and who should it reach?" Then read `core/story-bank.md` (the why, and any story this recording tells) and `core/identity.md` positioning. A clip with no reason is a pile of sentences. If the story bank is empty, say so in one line, offer `story-interview` for later, and carry on.
 
@@ -55,7 +57,7 @@ python scripts/content_kit.py lines content/video/<slug>/words.json
 
 Read the lines as an editor would:
 
-- Find the restarts and the false starts ("let me say that again", a sentence begun twice). They are never kept.
+- Find the restarts and the false starts ("let me say that again", a sentence begun twice). They are never kept. The `lines` command ends with a list of words said twice close together. Each one is a place to check, because a person also repeats a line on purpose.
 - Find the strongest single line. It usually opens the clip, even when it was said late.
 - Check names, numbers and product words against `context/names.md` and the founder's files. A word the transcriber heard wrong is fixed in the plan's `fixes`, never by changing what was said.
 
@@ -70,6 +72,8 @@ Rules for choosing:
 - Keep whole sentences. A line cut in the middle of a thought reads as a mistake.
 - End on a line that lands. Cut the trailing "so yeah".
 - You may reorder lines. You may never join words from two places to make a sentence they did not say.
+- Keep every limit they put on a claim. If they said "up to", "about", "last year" or "in two of the shops", that word stays in the cut and in any text on screen. A cut that drops it makes a bigger claim than they made.
+- When they say the same line twice, listen to both. The later one is usually cleaner. The earlier one sometimes has the energy.
 - Aim for 20 to 60 seconds for a tall clip unless they ask otherwise.
 
 Wait for a yes on the table. This is the first of two approvals. A changed line means a changed table and a new yes.

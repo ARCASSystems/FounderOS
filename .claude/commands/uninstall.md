@@ -179,6 +179,7 @@ SHIPPED_SCRIPTS="_common.py agent_runs.py agents_sync.py brain-pass-log.py brain
 build_release.py caveman_git.py check-brand-voice-ready.py
 check-identity-ready.py check-log-has-history.py check-private-names.py
 check-voice-ready.py check_download_links.py claims_check.py connect.py content_kit.py
+artifact_review.py cockpit_review.py review_page.py work_profile.py buyer_journey.py founder_work.py owner_archive.py
 deliverable_gate.py employee_verdict.py entity_check.py flat_yaml.py
 hooks/dispatch.py install-git-hooks.sh list-brands.py log-archive.py
 memory-diff.py menu.py observation-rollup.py open_folder.py pitch_deck.py

@@ -39,6 +39,8 @@ To run any routine now, just say its name in plain English, or use the slash com
 
 ## Turning routines on
 
+For automatic wiki updates, a buyer reminder or turning either off, use `references/on-open.md` and verify the installed hook before making a promise.
+
 A fresh install does NOT have unattended routines running on its own - that would be a false claim. What it has:
 
 - The on-open daily brief, active out of the box (it fires every time you open the OS).

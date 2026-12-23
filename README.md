@@ -26,6 +26,28 @@ Owned by you. Runs locally in Claude Code. Talk to it.
 
 ---
 
+## Start with one useful result
+
+[Plan your first 30 minutes and first month](docs/first-month.md). This includes a copyable interview for a compatible chat assistant without folder access. Set aside time for one real action. Full setup can take longer.
+
+Say "Guide me with choices" or "Let me give you my background in one reply." Try "Help me find my first buyer" or "Set up my content system using my editor." Ask for one sample before choosing any recurring work. A chat without tools can give you a draft and a handoff to carry forward.
+
+When you return, ask "What did I learn from this buyer?" or "How many buyers actually paid this business?" The optional [buyer record](skills/pipeline-start/references/buyer-evidence.md) separates receipts, refunds and repeat orders. [On-open choices](skills/routines/references/on-open.md) explain what can run automatically and how to stop it.
+
+## Use it again tomorrow
+
+Ask "I have ten minutes for my shop. What fits?" [Work by venture](docs/founder-work.md) keeps the original target and buyer separate from your other businesses. Rehearse a conversation, save one correction or try a different editor. Only approved choices carry forward. For a local export with a verified recovery path see [owner recovery](docs/owner-recovery.md).
+
+## Set up one job your way
+
+After setup, try **“Set up my content team. Show me one sample before saving anything.”** Bring an example you like and say what to avoid. Keep a choice for one business, narrow it to a format or leave it out of future work. Ask “Show my video preferences” or “Reset my video choices for this brand” at any time.
+
+- **“Help me find my first customer.”** Start with a problem interview and see which conversation needs a follow-up. [First customer guide](skills/pipeline-start/references/first-customer.md)
+- **“Cut this talk into clips.”** Check whether you can plan, cut or caption locally. Review the proposed cut first. [Content kit](updates/1.59.0-the-content-kit.md)
+- **“Review this post with its image.”** Changing the caption or file requires a fresh decision. The optional review page runs on this computer only. [Review instructions](updates/1.59.0-cockpit-review.md)
+
+If a request misses, name the skill directly. Use `hire` for job setup, `pipeline-start` for customer work and `content-start` for creative work. [Preferences and upgrade steps](updates/1.59.0-personal-work.md)
+
 ## What you get on day one
 
 Install, answer the wizard's questions, and by the end of the first sitting:
@@ -58,7 +80,7 @@ You are sharp but your day is chopped into thirty-minute pieces. You have tried 
 
 Most of the claims above are checkable on your machine without trusting us:
 
-- **The brain answers with no model at all.** `python scripts/query.py`, with your words passed in a quoted block (the form `skills/query/SKILL.md` shows), searches your whole brain - index mode by default, `--mode timeline` and `--mode full` for depth - pure Python, no API, no vector database. This is what "your files outlive any model" means in practice.
+- **The brain answers with no model at all.** `python scripts/query.py`, with your words passed as literal input (the form `skills/query/SKILL.md` shows), searches your whole brain - index mode by default, `--mode timeline` and `--mode full` for depth - pure Python, no API, no vector database. This is what "your files outlive any model" means in practice.
 - **The provisional-facts rule is a ledger, not a promise.** `python scripts/unconfirmed_facts.py list` shows the provisional names and claims waiting on your confirm or cut - a ledger that refuses money figures and contact details outright.
 - **Undo works before git exists.** Say "what did you change" and every file the OS edited through its editing tools this session lists with a one-command restore. A file a shell command wrote is outside that net until version history is on - the one honest gap.
 - **The team's boundaries are audited, not asserted.** After setup, `python scripts/employee_verdict.py charters` reads every role's charter against the tool list its skill declares, both directions, and names any drift.
@@ -344,7 +366,7 @@ Founder OS does not assume your stack. Most of the 99 skills work end-to-end wit
 
 ## Who this is NOT for
 
-You want a no-code app with a UI. This is files plus skills, not an interface. You operate it through Claude Code.
+You want a dashboard for every task. Most work happens in Claude Code. The optional local review page covers drafts and media.
 
 You need shared state across a team. Founder OS is single-user. The Company OS layer (not in scope; community forks may extend) is what handles team coordination.
 
@@ -362,7 +384,7 @@ Your Notion. Your Claude. Your files on your disk if you want them there. If you
 
 ## Why local-first is the security story
 
-2026's defining AI-agent security incident (135,000+ exposed instances, plaintext key files, a poisoned skills marketplace) needed three doors: a server listening on a port, a stored API key, a third-party skill registry. Founder OS has none of the three in its default text mode - nothing listens (the optional voice add-on listens on your own machine only), your subscription sign-in replaces key files, and every skill ships in this repo as markdown you can read before it runs. Your brain stays on your disk. Deleting the OS is deleting a folder, plus the two small things setup wrote outside it (see [What it is not](#what-it-is-not)). The full record with sources, plus the honest limits: [docs/why-local-first.md](docs/why-local-first.md). And the whole picture on one page - every surface that can send anything off your machine, where secrets live, the guard chain already running, and the five questions to ask before any yes - is [rules/security-baseline.md](rules/security-baseline.md).
+2026's defining AI-agent security incident (135,000+ exposed instances, plaintext key files, a poisoned skills marketplace) needed three doors: a server listening on a port, a stored API key, a third-party skill registry. Founder OS has none of the three in its default text mode - nothing listens (the optional voice add-on and review queue listen on your own machine only), your subscription sign-in replaces key files, and every skill ships in this repo as markdown you can read before it runs. Your brain stays on your disk. Deleting the OS is deleting a folder, plus the two small things setup wrote outside it (see [What it is not](#what-it-is-not)). The full record with sources, plus the honest limits: [docs/why-local-first.md](docs/why-local-first.md). And the whole picture on one page - every surface that can send anything off your machine, where secrets live, the guard chain already running, and the five questions to ask before any yes - is [rules/security-baseline.md](rules/security-baseline.md).
 
 If you need crons, webhooks, offline triggers, or anything that fires while you sleep, that is a different tool (n8n, Make, whatever you use). Founder OS holds the thinking layer. You stay in charge of the rest.
 
@@ -412,7 +434,7 @@ Have an idea but no business yet? That counts. Say **"I have an idea"** and desc
 
 ## Status
 
-Version 1.59.0. Public release. 99 skills, 47 commands, 1501 tests. Every push to main runs four CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, the LinkedIn pack acceptance suite, which also runs the start-file tests on Linux, a Mac and Windows, and the installer check, which builds the Windows installer and the Mac package and installs each on GitHub's own Windows and Mac machines). The maintainer's private-name check runs in the local commit hook, and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here. It is not shipped in this repo, so the badge row above is the claim you can verify.
+Version 1.59.0. Public release. 99 skills, 47 commands, 1539 tests in the maintainer suite. A clean copy includes 136 tests under `.github/tests/`. Every push to main runs four CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, the LinkedIn pack acceptance suite, which also runs the start-file tests on Linux, a Mac and Windows, and the installer check, which builds the Windows installer and the Mac package and installs each on GitHub's own Windows and Mac machines). The maintainer's private-name check runs in the local commit hook, and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here. It is not shipped in this repo, so the badge row above is the claim you can verify.
 
 **The dependency floor, as of this release.** One Claude plan, no API key, nothing to pip install - with two named exceptions, both optional and both failing closed with the exact command when their package is absent: `scripts/scrape.py` (the fetch helper behind web research) asks for `httpx selectolax tenacity` and falls back to the built-in fetcher, and `scripts/pitch_deck.py` asks for `python-pptx` to render a deck to `.pptx`, where the markdown spec it renders from is the deliverable either way. The optional local voice tier asks for `faster-whisper` and Piper, and is off until you turn it on. Every other shipped script is standard library only.
 

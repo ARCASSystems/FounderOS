@@ -740,7 +740,22 @@ def print_no_match(question: str, glossary_groups: list[set[str]] | None = None)
     print(f'- Run /founder-os:brain-pass "{question}" for a synthesis across the whole brain layer.')
 
 
-def run_index_mode(question: str, root: Path) -> int:
+def scoped_files(root: Path, names: list[str]) -> list[Path]:
+    """Explicit Markdown sources only. No wider fallback on missing files."""
+    result = []
+    for name in names:
+        relative = Path(name)
+        path = root / relative
+        if (not name or ":" in name or relative.anchor or ".." in relative.parts
+                or path.suffix.lower() != ".md" or path.resolve() != path
+                or not path.is_file()):
+            raise ValueError("Choose an existing relative Markdown file inside this folder without links.")
+        if path not in result:
+            result.append(path)
+    return result
+
+
+def run_index_mode(question: str, root: Path, only: list[Path] | None = None) -> int:
     # Preflight ordering: common-case checks run before edge-case checks.
     # Validating the question string is the most-frequent failure path
     # (empty question, punctuation-only, all stop words). Walking the
@@ -758,15 +773,20 @@ def run_index_mode(question: str, root: Path) -> int:
 
     # Names glossary read at ASK time: a question asking by the canonical
     # spelling must find facts filed under a mishearing, and the reverse.
-    glossary_groups = load_glossary(root)
+    glossary_groups = [] if only is not None else load_glossary(root)
     q_tokens = expand_tokens_with_glossary(question, q_tokens, glossary_groups)
 
-    files = candidate_files(root, include_rants=True, include_archive=True)
+    files = only if only is not None else candidate_files(root, include_rants=True, include_archive=True)
     if not files:
         print(f"QUERY: {question}\n---\nTop results:\n\nNo markdown files found under {root}.")
         return 1
 
     file_scores = score_files(files, root, q_tokens)
+    if only is not None:
+        file_scores = {name: hit for name, hit in file_scores.items() if hit[0] > 0}
+        if not file_scores:
+            print("No match in the selected files. Scope unchanged.")
+            return 0
 
     # Raw captures stay findable but rank below distilled entries - unless
     # the question is explicitly about rants, which restores full weight.
@@ -785,8 +805,11 @@ def run_index_mode(question: str, root: Path) -> int:
         return 0
 
     relations_path = root / "brain" / "relations.yaml"
-    relation_edges = parse_edges(safe_read(relations_path)) if relations_path.exists() else []
-    all_edges = relation_edges + wikilink_edges(files, root)
+    all_edges = []
+    if only is None:
+        if relations_path.exists():
+            all_edges.extend(parse_edges(safe_read(relations_path)))
+        all_edges.extend(wikilink_edges(files, root))
     graph = build_graph(all_edges)
 
     ranked = sorted(
@@ -807,7 +830,7 @@ def run_index_mode(question: str, root: Path) -> int:
             continue
         combined.append((score + edge_bonus, node, context, path or node, entry_id))
 
-    combined.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    combined.sort(key=lambda item: (file_scores[item[1]][0] > 0, item[0], item[1]), reverse=True)
     top = combined[:INDEX_HIT_CAP]
 
     print(f"QUERY: {question}")
@@ -1140,6 +1163,8 @@ def main() -> int:
     _force_utf8_streams()
     parser = argparse.ArgumentParser(description="Query Founder OS markdown graph")
     parser.add_argument("question", nargs="*", help="Question to query (index mode)")
+    parser.add_argument("--only", action="append", help="Search only this approved Markdown file. Repeat for more files.")
+    parser.add_argument("--question-file", type=Path, help="Question from a UTF-8 text file")
     parser.add_argument("--root", default=".", help="Founder OS root")
     parser.add_argument(
         "--mode",
@@ -1157,6 +1182,22 @@ def main() -> int:
 
     root = Path(args.root).resolve()
 
+    selected = None
+    if args.only:
+        if args.mode != "index":
+            parser.error("Selected files require index mode.")
+        try:
+            selected = scoped_files(root, args.only)
+        except (ValueError, OSError, RuntimeError) as exc:
+            parser.error(str(exc))
+
+    if args.question_file is not None:
+        if args.mode != "index" or args.question:
+            parser.error("Use a question file alone in index mode.")
+        try:
+            args.question = [args.question_file.read_text(encoding="utf-8-sig")]
+        except (OSError, UnicodeError) as exc:
+            parser.error(str(exc))
     if args.mode == "timeline":
         return run_timeline_mode(args.anchor, root, args.from_date, args.to_date)
     if args.mode == "full":
@@ -1167,7 +1208,7 @@ def main() -> int:
     if not question:
         print("Usage: python scripts/query.py <question>")
         return 2
-    return run_index_mode(question, root)
+    return run_index_mode(question, root, selected)
 
 
 if __name__ == "__main__":

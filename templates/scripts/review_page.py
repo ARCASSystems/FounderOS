@@ -78,7 +78,6 @@ const item = query.get("id");
 const scope = query.get("scope") || "";
 const api = "/api/review?" + new URLSearchParams({id:item,scope});
 let record, file, medium, busy = false;
-if (scope) $("back").href = scope === "amity" ? "/#/amity" : "/#/approve";
 
 function error(message) {
   $("error").textContent = message;
@@ -153,8 +152,10 @@ async function load() {
   $("name").textContent = record.name;
   $("title").textContent = record.title;
   $("version").textContent = "Version " + record.revision.slice(0,8);
-  $("context").textContent = record.context || "";
-  $("copy").textContent = record.draft || "";
+  $("context").textContent = typeof record.context === "string" ? record.context : "";
+  const destination = record.context?.destination;
+  $("copy").textContent = [destination && "For " + destination + " · Review only", record.draft]
+    .filter(Boolean).join("\n\n");
   $("status").textContent = query.has("continued") ? "Previous decision saved" : "";
   const last = record.last;
   if (last) {

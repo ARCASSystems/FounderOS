@@ -57,6 +57,10 @@ Walk through the full conversation history and extract:
 
 ## Step 3: Build the Handoff Document
 
+For a founder returning to personal work, separate what they said from observed actions, interpretations, corrections, rejected assumptions and open questions. Include only approved sources in the active scope. Record the date and reason a decision changed. Use the current buyer view in pipeline-start when applicable. Preserve the original test target, result, undecided status and any contact restriction. Do not turn a brainstorm into a commitment. Do not copy private reasoning or client records to another person. For a short chat-only handoff use docs/first-month.md.
+
+On resume ask which business if ambiguous. Reread the current scoped source before relying on the summary. Later corrections control. If a task changed after approval, show it as pending again. State exactly what was saved and what still needs to be carried forward by hand.
+
 ### Document Structure
 
 ```markdown

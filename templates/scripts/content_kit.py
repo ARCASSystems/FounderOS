@@ -418,8 +418,34 @@ def cmd_transcribe(args: argparse.Namespace) -> int:
     return 0
 
 
+def repeats(words: list[dict], size: int = 3, within: float = 20.0) -> list[tuple[float, float, str]]:
+    """Where the same few words come twice close together: (first time, second time, the words)."""
+    plain = [re.sub(r"[^\w']", "", w["w"].lower()) for w in words]
+    seen: dict[tuple[str, ...], int] = {}
+    found: list[tuple[float, float, str]] = []
+    quiet_until = 0
+    for i in range(len(plain) - size + 1):
+        run_of = tuple(plain[i:i + size])
+        if not all(run_of):
+            continue
+        before = seen.get(run_of)
+        if (before is not None and i >= quiet_until and i - before >= size
+                and words[i]["s"] - words[before]["s"] <= within):
+            found.append((words[before]["s"], words[i]["s"], " ".join(w["w"] for w in words[i:i + size])))
+            quiet_until = i + size
+        seen[run_of] = i
+    return found
+
+
 def cmd_lines(args: argparse.Namespace) -> int:
-    print_lines(json.loads(Path(args.words).read_text(encoding="utf-8")))
+    data = json.loads(Path(args.words).read_text(encoding="utf-8"))
+    print_lines(data)
+    twice = repeats(data.get("words", []))
+    if twice:
+        say("")
+        say("Said twice close together. Often a restart, sometimes on purpose. Listen to both before choosing.")
+        for first, second, text in twice:
+            say(f"     {first:7.2f} and {second:7.2f}  {text}")
     return 0
 
 

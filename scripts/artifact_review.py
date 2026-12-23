@@ -24,7 +24,19 @@ def locate(root, roots, name):
     return path
 
 
+def caption(root, roots, name):
+    path = locate(root, roots, name)
+    if TYPES[path.suffix.lower()] != "text/plain" or path.stat().st_size > 65536:
+        raise ValueError("Choose a UTF-8 .txt or .md caption up to 64 KB.")
+    text = path.read_text(encoding="utf-8-sig")
+    if not text.strip():
+        raise ValueError("The caption is empty.")
+    return text
+
+
 def revision(card, stream):
+    if card.get("caption_missing"):
+        raise ValueError("Restore the linked caption before reviewing this item.")
     fields = {key: card.get(key) for key in ("artifact", "title", "draft", "payload", "entity")}
     digest = hashlib.sha256(json.dumps(fields, sort_keys=True).encode())
     for block in iter(lambda: stream.read(1024 * 1024), b""):
@@ -91,6 +103,7 @@ def decide(cards, data, root, roots):
         related.append(other)
         break
     receipt = dict(action=action, revision=current, page=page, note=note.strip(),
+                   destination=card["payload"].get("destination") if isinstance(card.get("payload"), dict) else None,
                    at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                    artifact=card["artifact"], next=related[0]["id"] if related else None)
     history.append(receipt)

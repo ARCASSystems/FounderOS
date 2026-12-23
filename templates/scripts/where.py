@@ -417,11 +417,19 @@ def main(argv: list[str] | None = None) -> int:
         description="Where your recent work actually lives, in plain language.")
     p.add_argument("query", nargs="*", default=[],
                    help="words to look for in folder and file names")
+    p.add_argument("--query-file", type=Path, help="Search words from a UTF-8 text file")
     p.add_argument("--days", type=int, default=14)
     p.add_argument("--all", action="store_true", help="every folder, no time window")
     p.add_argument("--root", default=str(REPO_ROOT))
     p.add_argument("--json", action="store_true")
     a = p.parse_args(argv)
+    if a.query_file is not None:
+        if a.query:
+            p.error("Choose words or a query file.")
+        try:
+            a.query = [a.query_file.read_text(encoding="utf-8-sig").strip()]
+        except (OSError, UnicodeError) as exc:
+            p.error(str(exc))
     data = collect(Path(a.root), None if a.all else a.days, " ".join(a.query))
     print(json.dumps(data, ensure_ascii=True, indent=2) if a.json else render(data))
     return 0

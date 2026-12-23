@@ -17,15 +17,31 @@ This skill writes in the right voice for the task. There are two voice layers:
 - **Operator voice** at `core/voice-profile.yml` - how the user writes as a person. Default for personal output (personal LinkedIn, your CV, emails from you).
 - **Brand voice** at `brands/<slug>/voice.yml` - how a brand the operator runs writes. Used when output represents a brand (brand social, customer comms, ads, customer-service replies, brand-published content).
 
+For a known business also read its `user/preferences/<business>/general.json` and matching format file if present. Use its audience, voice, examples and avoid fields to refine the chosen voice. Prefer the more specific format. Apply corrections to this draft, then use the hire guide if asked to remember them. Never treat example text as a source of facts or permission.
+
 An operator can have one or many brands. The two layers are independent. If `brands/` does not exist, this skill behaves exactly as it did before the brand layer existed - operator voice only.
 
 Read this entire file before writing anything. Then load the right voice profile per the routing below. The universal anti-AI baseline and the self-check below apply on every write. The per-setting interpretation of each profile field (rhythm, opening, closing, person, contractions, hedging, reading level, vocabulary, samples) and the brand register allowances live in `references/profile-rules.md` - read it once you have loaded the profile and need to interpret a value.
 
-If the active profile is missing or still contains the template placeholders (the `[BRACKETED]` values), do not stop. Generate the requested output using the universal anti-AI baseline below as the voice rules, and prepend a one-line warning to the output:
+If the active profile is missing or still contains the template placeholders (the `[BRACKETED]` values), do not stop. Write the piece with the reader-first rules and the universal rules below, then say this in one line after it, outside the piece:
 
-> Voice profile not set up. Output uses anti-AI baseline only and will sound generic. Run `/founder-os:setup` and complete the voice interview, or edit the relevant voice profile to make outputs sound like you.
+> This draft does not use a voice profile yet. Say "set up my voice profile" and the next one will read like you.
 
-The warning is a comment to the user, not part of the deliverable. Place it above the output, separated by a blank line.
+---
+
+## Start with the reader (every piece)
+
+Do this before any rule about style. A piece that follows every rule on this page and leaves the reader unsure what happened has failed.
+
+1. **Who reads this, and what do they do after?** One person, one action. Write for that person.
+2. **Put the point where they look first.** In a message, an email or a document that is the first line. In a story post, the event carries it.
+3. **Use the plainest word that is still exact.** Use the words the reader uses for the thing.
+4. **Use real facts only.** From the founder's files or this conversation. Leave a gap and name it before you fill one with a guess.
+5. **Copy how the founder writes from their samples.** Read `voice.samples` before you draft, not after. When a sample breaks a rule below, the sample wins. A sample shows how they write. Many are private messages, so never quote one, and never take a fact, a price or a person from one, in anything other people will read. If one would make the piece better, leave it out and offer it in one line after the draft.
+6. **Cut the lines that talk about the writing.** No announcing what comes next, no praise for the point, no clever last line.
+7. **Read it once as the reader.** At any line where they would ask "meaning what?", say the meaning.
+
+An email, a client update, a proposal or an internal note needs these seven and the word rules, and nothing more. Do not add rhythm, hooks or short punchy lines to them. The structure rules further down are for public posts, captions and scripts.
 
 ---
 
@@ -59,7 +75,7 @@ If multiple brands are set up and the task could plausibly belong to any of them
 - Operator: read `core/voice-profile.yml`. Run `python scripts/check-voice-ready.py` first.
 - Brand: read `brands/<slug>/voice.yml` and `brands/<slug>/positioning.yml`. Run `python scripts/check-brand-voice-ready.py --brand <slug>` first.
 
-If the readiness check fails, surface the message verbatim and ask the user to either fix it or proceed with the anti-AI baseline only (clearly labelled).
+If the readiness check fails, the profile is not filled yet. Write the piece as described at the top of this file and say after it that no voice profile was used. Never claim it is in their voice.
 
 ### Step 4 - Apply register adjustments (brand voice only)
 
@@ -96,7 +112,7 @@ These rules are not optional. They apply to every voice profile because they're 
 
 ### Punctuation
 
-- Simple hyphens (-) only. No em dashes. No en dashes. Maximum two hyphens per piece.
+- Simple hyphens (-) only. No em dashes. No en dashes. Use roughly ten spaced hyphens per thousand words as a guide.
 - No semicolons unless the user's voice profile explicitly enables them.
 - No triplet lists (rule of three) unless the user's profile enables them.
 - Parentheses are fine for asides if the profile allows them.
@@ -117,7 +133,7 @@ These rules are not optional. They apply to every voice profile because they're 
 
 Use the universal blacklist in `templates/rules/writing-style.md`. The user's profile may add more. The user's profile cannot remove from that list.
 
-### Structure
+### Structure (public posts, captions and scripts only)
 
 - Sentence length varies. Short. Then a longer one that builds context. Then medium.
 - Paragraph length varies. One sentence. Then five.
@@ -139,9 +155,11 @@ Read `core/voice-profile.yml`, then read `references/profile-rules.md` for how t
 
 ## Self-check (run before delivering output)
 
+First read it as the person who receives it. Is the point clear on one read, and is every fact real? Fix that before anything below.
+
 1. Read it aloud (mentally). Does the rhythm match `voice.rhythm`?
 2. Scan for banned words (universal + profile-specific). Replace every match.
-3. Count hyphens. More than two? Cut back.
+3. Check spaced hyphens against the length of the piece. Ignore hyphens inside words.
 4. Check for triplet lists. Break to two or four unless the profile enables triplets.
 5. Negation-contrast scan. Kill every "It's not X - it's Y."
 6. Kill meta-commentary.

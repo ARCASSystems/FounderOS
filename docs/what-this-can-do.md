@@ -57,7 +57,7 @@ python scripts/skills_sync.py --capabilities
 
 - **prospect-init** - Create a new prospect record for a company you sell to or watch
 - **meeting-prep** - Prep for a meeting or debrief one after
-- **pipeline-start** - The front door to the Pipeline pack: turn a name into a tracked, worked deal
+- **pipeline-start** - Help me find my first customer, plan buyer interviews, shape an offer, draft a WhatsApp introduction, track this prospect, work this lead, follow up with someone, correct a buyer record, review payments or review my pip…
 - **reconnect-prompt** - Turn an expired-token or 401 failure into one copy-paste reconnect prompt and log the failed call
 - **linkedin-network-scan** - Turn your own LinkedIn export into a ranked, ready-to-work outreach list, for free
 - **linkedin-power-audit** - Deep, deterministic read of your own LinkedIn data export - far more than the connection scan
@@ -119,7 +119,7 @@ Installed and working. They have not been sorted into a group above, which says 
 - **business-context-loader** - Load and progressively fill the business-context file for a company you run (operator companies only)
 - **campaign-from-theme** - Turn one theme into a structured marketing campaign
 - **capture-sweep** - Notice what was recorded and propose where it should go, without being asked
-- **content-start** - The front door to the Content pack: turn one idea into a week of content
+- **content-start** - Set up my content system, change my content editor, help me with content, turn an idea into a week of posts, plan a film, edit a recording, design a carousel, review a draft, or open my review queue
 - **context-persistence** - Pull what we already know about a topic before re-explaining
 - **decisions-start** - The front door to the Decisions pack: get unstuck when you cannot decide, cannot prioritise, or have lost the thread
 - **delivery-start** - The front door to the Delivery pack: get ready to deliver client work and gate it before it ships
@@ -127,7 +127,7 @@ Installed and working. They have not been sorted into a group above, which says 
 - **founder-os-setup** - Set up Founder OS from scratch, or adopt it into an existing notes folder
 - **github-ops** - Fast GitHub operations via the gh CLI
 - **handoff-protocol** - Build a handoff doc when work moves to someone else
-- **hire** - The Chief of Staff's hiring door: turn a recurring pain or a into the RIGHT-SIZED solution - an answer, a preference line, a skill, a script, a chartered seat, or a team of specialists - never defaulting to the biggest …
+- **hire** - Set up a job to my taste, build me a content team, learn my style, show or reset my preferences, automate this job, or hire a specialist
 - **legal-compliance** - Jurisdiction-aware legal, regulatory, and compliance skill for founders
 - **linkedin-start** - The front door to everything Founder OS can do with your LinkedIn data
 - **list-pruner** - Clean a contact list before outreach - remove duplicate emails, flag missing fields, and score each row High / Medium / Low

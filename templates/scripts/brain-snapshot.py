@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 VOICE_FIELDS = ["rhythm", "opening_style", "closing_style", "contractions", "reading_level"]
 DAILY_HEADER = re.compile(r"^##\s+Today:\s*(\d{4}-\d{2}-\d{2})\s*$")
-WEEKLY_HEADER = re.compile(r"^##\s+Week\s+of\s+(\d{4}-\d{2}-\d{2})\s*$")
+WEEKLY_HEADER = re.compile(r"^##\s+Week\s+of\s+(\d{4}-\d{2}-\d{2})\b")
 MUST_DO_HEADER = re.compile(r"^##\s+Must\s+Do\b", re.IGNORECASE)
 NEXT_H2 = re.compile(r"^##\s+")
 LIST_LINE = re.compile(r"^\s*(?:[-*]|\d+\.)\s+(.+?)\s*$")
@@ -634,7 +634,7 @@ def first_match_date(text: str, pattern: re.Pattern[str]) -> date | None:
     return None
 
 
-def staleness_section(root: Path, today: date) -> list[str]:
+def cadence_freshness(root: Path, today: date) -> tuple[list[str], bool]:
     daily_path = root / "cadence" / "daily-anchors.md"
     weekly_path = root / "cadence" / "weekly-commitments.md"
 
@@ -657,7 +657,10 @@ def staleness_section(root: Path, today: date) -> list[str]:
             weekly_must_do_state = "[unavailable - weekly file unparsed]"
         else:
             delta = (today - week_date).days
-            if delta > 6:
+            if delta < -6:  # the coming week, planned a few days early, is current
+                weekly_state = "future"
+                weekly_must_do_state = "[unavailable - weekly file future]"
+            elif delta > 6:
                 weekly_state = f"stale ({delta} days past)"
                 weekly_must_do_state = "[unavailable - weekly file stale]"
             else:
@@ -669,7 +672,11 @@ def staleness_section(root: Path, today: date) -> list[str]:
         f"  daily_anchor: {daily_state}",
         f"  weekly: {weekly_state}",
         f"  weekly-must-do: {weekly_must_do_state}",
-    ]
+    ], weekly_state == "fresh"
+
+
+def staleness_section(root: Path, today: date) -> list[str]:
+    return cadence_freshness(root, today)[0]
 
 
 def build_snapshot(root: Path, today: date) -> str:
@@ -677,7 +684,8 @@ def build_snapshot(root: Path, today: date) -> str:
     out.append("# Brain snapshot")
     out.append("")
     out.append(f"date: {today.isoformat()}")
-    out.extend(staleness_section(root, today))
+    freshness, current_week = cadence_freshness(root, today)
+    out.extend(freshness)
     out.append("")
 
     prefs = working_preferences(root)
@@ -715,7 +723,7 @@ def build_snapshot(root: Path, today: date) -> str:
         out.extend(patterns)
         out.append("")
 
-    must = must_do(root)
+    must = must_do(root) if current_week else []
     out.append("## This week (must do)")
     if not must:
         out.append("[unavailable]")
@@ -736,7 +744,7 @@ def build_snapshot(root: Path, today: date) -> str:
             out.append("")
 
     decisions = recent_decisions(root)
-    out.append("## Recent decisions (last 3)")
+    out.append("## Pending decisions (up to 3)")
     if not decisions:
         out.append("[unavailable]")
     else:

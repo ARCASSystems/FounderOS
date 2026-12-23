@@ -2,7 +2,26 @@
 
 All notable releases. Format follows the user-value-first commit naming rule (`rules/commit-naming.md`).
 
-## v1.59.0 - unreleased
+## v1.59.0 - 2026-12-23
+
+[Plan one feasible action per venture](docs/founder-work.md). Carry a specific rehearsal correction into field work, review stated objections and keep content direction separate by format. Check a saved lesson against its source. [Preview a private export](docs/owner-recovery.md) and verify recovery in a new folder.
+
+[Start with a buyer test](docs/first-month.md), choose an editor and try a first sample. Review buyer evidence by business, correct a claim and distinguish repeat orders from instalments. Optional on-open routines can refresh wiki links or remind you to check results. Scoped search can stay inside named files. The weekly snapshot hides stale tasks and the realtime voice note path filters marked private text.
+
+Before release we ran the update on real 1.57 and 1.55.2 installs and fixed what we found. The private export runs with the paths its guide gives and includes your brands. It names every folder it leaves out. New private folders keep themselves out of version history, even when your `.gitignore` is older. A week planned a few days early keeps its must-dos in the snapshot.
+
+This release includes the installer work below. [Set up work](updates/1.59.0-personal-work.md) from a sample and remember choices by business and format. Ask for a first-customer interview, an offer draft or a due follow-up. The [optional review queue](updates/1.59.0-cockpit-review.md) ties decisions to a specific file and caption. Search and folder lookup accept UTF-8 files across shells.
+
+A post, a caption or a script now starts from your own files. The pack is `updates/1.59.0-writing-from-your-own-files.md`.
+
+- **A content ask opens your voice profile, story bank and identity file first.** On a set-up install, seven of nine asks used to open none of them. The note comes from `scripts/user-prompt-capture.py`, so an existing install gets it with the update.
+- **The post templates are gone.** Drafts written to a fixed structure read worse in our tests than drafts written from the founder's files.
+- **No made-up details, and voice samples stay private.** A draft never holds a feeling, habit, number or promise you did not give, and never quotes a sample.
+- **A camera script page** for reels and shorts, and a draft even when the voice profile is empty.
+- **`content_kit.py lines` lists phrases said twice close together.**
+- **An update never replaces a skill you wrote.** The refresh in `scripts/skills_sync.py` now records which copies it made. Before, a release that added a skill with the same name as yours would have replaced yours.
+- **The docs say which update command is yours.** `/update` in your own folder, `/founder-os:update` with the plugin, and a plugin install also updates the plugin itself.
+- **Measured, with limits.** Blind against plain Claude on made-up founders, picked 13 of 30 times with nothing made up and nothing leaked. Before the change it was 3 of 9, with 14 made-up details. That is close to plain Claude and not better than it.
 
 Your story drives your content, and a recording becomes clips on your own laptop. The pack is `updates/1.59.0-the-content-kit.md`.
 
@@ -13,7 +32,7 @@ Your story drives your content, and a recording becomes clips on your own laptop
 - **`stack.json` gains `content_formats`** (`writing`, `writing_and_video`, `none`).
 - **Not built, and said in the skill:** graphics, music, stock footage, finding a face for the crop, and posting. Run by us on one Windows laptop only.
 
-## v1.58.0 - 2026-12-06
+## v1.58.0 - installer work included in 1.59.0
 
 Windows and Mac each get one installer file in place of the ZIP. The pack is `updates/1.58.0-the-installer.md`.
 

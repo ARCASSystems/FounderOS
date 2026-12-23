@@ -10,6 +10,8 @@ mcp_requirements: []
 
 # Weekly Review - Sprint Roll and Retro
 
+For a founder pursuing a buyer test, read the current card first. Compare with the original target and wait for the founder’s decision. Use `skills/pipeline-start/references/buyer-evidence.md` for scoped conversations, offers and retained payments. Ask what they completed without help and how much time the work took, including corrections. Leave unknowns blank.
+
 Runs on: local-writes - creates or edits files in your OS folder; needs an agent with write access.
 
 Two modes: retro (look back) and planning (look forward). Usually both in one session.
@@ -91,7 +93,7 @@ Convention and thresholds: `rules/entity-folders.md`. Nothing due means say noth
 The weekly retro is where the digital-employee record gets read, or it never gets read at all. Run `python scripts/employee_verdict.py render` and read `brain/employees.md`:
 
 - Any row showing REVIEW DUE: tell the operator plainly and point at `/founder-os:employee-review <id>`. Do not run the review inside the retro.
-- Any seat that ran this week with no verdict recorded: ask for the one-line verdict now ("ok, needs work, or failed - and why"), and say it goes into the verdict record (`brain/employee-verdicts.jsonl`), so the answer is the yes for that file. Record it the way the morning loop does, with their line in a quoted block (`skills/morning-loop/SKILL.md` Step 3). One line per seat, never a form.
+- Any seat that ran this week with no verdict recorded: ask for the one-line verdict now ("ok, needs work, or failed - and why"), and say it goes into the verdict record (`brain/employee-verdicts.jsonl`), so the answer is the yes for that file. Record it the way the morning loop does, with their line using the literal input procedure (`skills/morning-loop/SKILL.md` Step 3). One line per seat, never a form.
 - Nothing ran and nothing is due: say nothing. A quiet chart is not a finding.
 
 ## Step 4: Plan Next Week

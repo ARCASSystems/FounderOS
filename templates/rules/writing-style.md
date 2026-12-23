@@ -5,6 +5,19 @@
 
 ---
 
+## Start With The Reader
+
+This comes before every rule below it.
+
+- Know who reads the piece and what they do after it. Write for that person.
+- Use the plainest word that is still exact, and use the reader's own words for the thing.
+- In a message, an email or a document, the point goes first. In a story post, start with what happened.
+- Use real facts only. Leave a gap and name it before filling one with a guess.
+- Clear beats clever. A line that sounds good and says little gets cut.
+- An email or a client document needs no hook, no rhythm and no closing line. Those belong to public posts.
+
+---
+
 ## Formatting Rules
 
 - No em dashes (--). No en dashes. Simple hyphens only ( - ), with spaces around them.

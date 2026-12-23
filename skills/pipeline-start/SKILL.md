@@ -1,7 +1,7 @@
 ---
 name: pipeline-start
 description: >
-  The front door to the Pipeline pack: turn a name into a tracked, worked deal. Trigger on "turn this name into a deal", "track this prospect", "help me with my pipeline", "I met someone, help me pursue them", "work this lead", "new business with <name>", "follow up with <name>", or any open-ended business-development request where the user has a person or company but no clear next step. You name who you want to pursue; the OS captures them as a tracked record, reads what it already knows, and routes you to the next move: research, a first message, a meeting brief, or a proposal. One honest disclaimer, no full onboarding, and it never sends anything for you. Routes to prospect-init, business-context-loader, meeting-prep, email-drafter, proposal-writer, list-pruner, or reconnect-prompt depending on where the deal is.
+  Help me find my first customer, plan buyer interviews, shape an offer, draft a WhatsApp introduction, track this prospect, work this lead, follow up with someone, correct a buyer record, review payments or review my pipeline. Check the open test and permission to sell before any commercial draft. Never send.
 why: "A founder running BD alone does not think in skills, they think 'I met someone, now what'. This is the one entry that turns a name into a tracked deal and points at the right next move, so nobody has to learn which of seven pipeline skills they need first."
 enhance: "Have the person's name and company to hand, and a one-line memory of where you met or why they matter. With that the OS can open a real prospect record in the same session instead of a blank one."
 summary: "Name who you want to pursue; the OS tracks them and routes you to the next move."
@@ -16,6 +16,12 @@ Runs on: reasoning - this skill reads what the OS already knows and routes you t
 This is the front door to your pipeline. You have a name, a company, or a lead. Underneath that one person sit several moves: capture them so they are tracked, learn what you can, prep the call, write the first message, scope the work. This skill reads what the OS holds, then points the same name at the move you actually need next, without making you learn which skill does what.
 
 The principle: do more for you than you asked, in priority order, and never invent a fact you do not have. If the OS does not know whether they have budget, who else decides, or whether they replied, it says so rather than guessing.
+
+## First customer or follow-up
+
+For buyer evidence, rejection, corrections, payment, repeat business or resuming a conversation, use `references/buyer-evidence.md` alongside the first-customer guide. Route here even if the buyer is already a client. The optional local helper requires execution.
+
+For discovery, an offer, a direct message, a follow-up list or what to do after a yes, use `references/first-customer.md` beside this file. No named lead is needed for discovery. Apply the test and permission checks there before any route below, including proposals. A draft or introduction is never counted as an order.
 
 ## The moves behind one name
 

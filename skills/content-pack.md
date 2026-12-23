@@ -18,6 +18,7 @@ You bring one idea: a lesson, a story, an opinion, a customer message. The pack 
 | --- | --- | --- |
 | Front door (idea to format) | [content-start](content-start/SKILL.md) | Ready |
 | A single post in your voice | [linkedin-post](linkedin-post/SKILL.md) | Ready |
+| A script to say on camera | [content-start, script guide](content-start/references/script.md) | Ready |
 | One idea across every channel | [content-repurposer](content-repurposer/SKILL.md) | Ready |
 | A sequenced, funnel-gated campaign | [campaign-from-theme](campaign-from-theme/SKILL.md) | Ready |
 | A reply to an incoming review or message | [review-responder](review-responder/SKILL.md) | Ready |
@@ -36,7 +37,7 @@ The OS drafts from your ideas in your voice. It does not auto-publish, schedule,
 
 ## Dependencies between members
 
-- Every writing member reads a voice profile; `voice-interview` (personal) or `brand-voice-interview` (per brand) sets it. The front door sets it up first if it is missing rather than shipping the wrong voice.
+- Every writing member reads a voice profile; `voice-interview` (personal) or `brand-voice-interview` (per brand) sets it. If it is missing, the member drafts in plain words, says so, and offers the interview.
 - `campaign-from-theme` gates on five funnel questions (speaker, objective, audience, channels, success metric) before it drafts; it will not produce until they are answered, by design.
 - Every member reads `core/story-bank.md` before it drafts; `story-interview` fills it, and setup saves the first two answers. A member never invents a story to fill an empty bank.
 - `video-edit` needs ffmpeg for any cut and faster-whisper for captions. It checks the machine first and says which level it is at before it plans any work.

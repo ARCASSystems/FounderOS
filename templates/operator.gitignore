@@ -26,6 +26,14 @@ scripts/private-name-patterns.txt
 state/
 brain/.snapshot.md
 
+# Review drafts, media, local approvals and per-business work preferences.
+/user/review/
+/user/preferences/
+/user/journeys/
+/user/routines.json
+/user/routines.disabled.json
+/user/work/
+
 # Video. Recordings and finished clips are large, and history keeps every
 # version of a large file for good. The plan, the transcript and the check
 # results beside them are small text and stay tracked.

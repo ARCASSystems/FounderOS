@@ -1,7 +1,7 @@
 ---
 description: Set up Founder OS from scratch. Fires on any natural-language onboarding ask, including "set up Founder OS", "install Founder OS", "set up my second brain", "help me set up my second brain", "help me onboard", "onboard me", "what do I do", "where do I start", "how does this work", "I'm new", "get me started", "run the setup wizard" (or run /founder-os:setup). Guided interview generates your identity, priorities, decisions, cadence, and brain files.
 argument-hint: "[--reset]"
-allowed-tools: ["Read", "Write", "Edit", "Bash", "Glob", "Grep"]
+allowed-tools: ["Read", "Write", "Edit", "Bash", "Glob", "Grep", "AskUserQuestion"]
 ---
 
 # Founder OS setup

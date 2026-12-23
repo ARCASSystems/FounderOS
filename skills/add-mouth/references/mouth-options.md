@@ -59,20 +59,7 @@ any skill, without holding a conversation.
 
 ## How a skill speaks its output
 
-Any skill's text output can be piped to the mouth. Pipe it in as a quoted block, never
-inside quotes on the command line: an email or a page read aloud can hold backticks or
-`$(...)`, and inside double quotes those run as commands. Every line starts at the left edge:
-
-```bash
-PYTHONUTF8=1 python voice/say.py <<'FOUNDER_OS_SAY_END'
-a line you want read aloud, or many lines
-FOUNDER_OS_SAY_END
-```
-
-To render a file, put `--out today.wav` after `say.py` on the first line (a file name of
-letters, digits, dots, dashes and underscores). Text another command prints can be piped
-straight in: `<that command> | PYTHONUTF8=1 python voice/say.py`. If the text has a line that
-reads exactly `FOUNDER_OS_SAY_END`, do not run it.
+Pass the text as literal UTF-8 standard input to `python -X utf8 voice/say.py` as shown in the add-mouth skill. Never interpolate a page or message into the command. For a file add `--out today.wav`, choosing the extension the configured engine produces. Check the selected engine's privacy settings before speaking client material.
 
 The mouth speaks what it is given. It does not generate content, and it does not send the
 audio anywhere - sending or posting is an action, and actions live behind the `add-hands`

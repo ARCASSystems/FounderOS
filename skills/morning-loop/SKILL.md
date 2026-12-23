@@ -14,6 +14,8 @@ You wake up, answer a few sharp questions, and the OS compounds. That is the who
 
 **Once a day at most.** If today's run already happened (a `#morning-loop` entry dated today in `brain/log.md`), say so and stop. A second run the same day means asking questions you already answered, which is the exact failure this loop exists to remove.
 
+For one business use docs/founder-work.md before a general brief. Ask for current capacity when the old limit expires. If the day is full, defer instead of adding another commitment. Never roll an open experiment into a new target.
+
 ## Step 0 - which stage is this install in
 
 Read `cadence/first-30-days.md` before anything else. It carries three dated stages and it decides how much this run is allowed to do. Compare today's date against the dates written in the file. Do not compute a stage from an install date, from the age of a folder, or from how full the files look. The dates are written down so this is a comparison, not a judgment.
@@ -83,31 +85,15 @@ Each question: two or three narrow options **plus your recommendation first**. P
 An answer that does not land in a file is a conversation, not a loop. Each question you asked in Step 2 named the file its answer changes, so the answer is the yes for that file and no other (the rule "a yes covers only what you named"). If a question did not name its file, name it now and ask before writing. For each answer:
 
 - **A queue decision** - update the item in `cadence/queue.md`: move it, or close it with your one-line why on the DONE line.
-- **A verdict on a recurring job** - `python scripts/employee_verdict.py verdict --employee <id> --verdict <v>`, with your line passed as `--why` through the quoted block below.
-- **A provisional fact** - `python scripts/unconfirmed_facts.py confirm --id <id>`, with the value and the note (who or what confirmed it) passed as `--value` and `--note` through the quoted blocks below, or `cut --id <id>` with the same `--note` block for why. On a confirm, also write the value into the file the row names. That write is the point of the whole ledger.
+- **A verdict on a recurring job** - `python scripts/employee_verdict.py verdict --employee <id> --verdict <v>`, with your line passed as `--why` as literal arguments.
+- **A provisional fact** - `python scripts/unconfirmed_facts.py confirm --id <id>`, with the value and the note (who or what confirmed it) passed as `--value` and `--note` as literal arguments, or `cut --id <id>` with the same `--note` block for why. On a confirm, also write the value into the file the row names. That write is the point of the whole ledger.
 - **An answered ask** - mark it answered in place in the file that raised it (`brain/needs-attention.md` or `brain/needs-input.md`) with the date and your one line. Never delete it: the answered row is the record of what you decided. An ask closed in the wrong file is still open in the right one, and it comes back tomorrow. If the ask named a file a yes would write (a new row in `context/clients.md`, a preference in `core/working-preferences.md`), the question named it too, so a yes writes that file as well.
 - **A commitment call** - update `cadence/weekly-commitments.md`. A kill gets its reason on the same line.
 - **A flag call** - update `brain/flags.md`: extend the decay date with a reason, or close it with one.
 - **A knowledge-routing call** - edit the note's frontmatter in `brain/knowledge/<file>.md`. A yes writes `seats: <id>` and then `python scripts/agents_sync.py apply`, so the seat's read-list actually changes today instead of at some later sync. A no writes `seats: none`. Never leave it pending: the field's state IS the record that the question is closed, and it is the only thing that stops the same note being raised tomorrow.
 - **A preference call** - edit `core/working-preferences.md`: move the row from Proposed to Active with today's date, or delete the row. Never leave it sitting in Proposed with a note; the row's presence IS the open question.
 
-**Your words never go inside quotes on the command line.** A why line, a value or a note is your own words, and inside double quotes `$` and backticks still run, so "lost $5k" would be saved as "lost k". Pass each one through its own quoted block, every line at the left edge with no spaces in front. An `<id>` or `<v>` is letters, digits, dots, dashes and underscores only:
-
-```bash
-python scripts/employee_verdict.py verdict --employee <id> --verdict <v> --why "$(cat <<'FOUNDER_OS_WHY_END'
-<your line, exactly as you said it>
-FOUNDER_OS_WHY_END
-)"
-python scripts/unconfirmed_facts.py confirm --id <id> --value "$(cat <<'FOUNDER_OS_VALUE_END'
-<the confirmed value>
-FOUNDER_OS_VALUE_END
-)" --note "$(cat <<'FOUNDER_OS_NOTE_END'
-<who or what confirmed it>
-FOUNDER_OS_NOTE_END
-)"
-```
-
-If any of your words has a line that reads exactly `FOUNDER_OS_WHY_END`, `FOUNDER_OS_VALUE_END` or `FOUNDER_OS_NOTE_END`, ask for it said another way before running anything.
+Use literal process argument arrays, never shell strings. For `scripts/employee_verdict.py verdict` pass `--employee` and `--verdict` with their checked values, then one literal `--why=…` argument. For `scripts/unconfirmed_facts.py confirm` pass `--id` with the checked ID and separate literal `--value=…` and `--note=…` arguments. For cut omit the value. IDs must match `^[A-Za-z0-9_.-]+$`. With only a shell string available, keep the answer as a draft and state that it was not recorded.
 
 **Then close the thing that asked.** This is the half that gets skipped and it is the half that matters. An answer that closes a flag has to close it in `brain/flags.md`, not only in the conversation. If a cached or rendered view still shows the item, refresh it or say plainly that it is stale. An answered question that leaves its source open comes back tomorrow wearing the same clothes, and by the third morning you have learned to ignore the loop.
 

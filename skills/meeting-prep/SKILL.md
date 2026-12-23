@@ -53,7 +53,7 @@ Read the structured Answer / Evidence / Confidence / Gaps block the pass returns
 - A first-interaction answer routes to the New Prospect Detection block below.
 - Cite the entry IDs from Evidence in the brief so the founder can open the source if needed.
 
-If `skills/brain-pass/SKILL.md` is missing (older install), fall back to `python scripts/query.py --mode timeline --anchor <subject-slug>` and then, if no anchor matches, `python scripts/query.py` with the subject passed through the quoted block in `skills/query/SKILL.md`, never inside quotes on the command line (a name with an apostrophe breaks single quotes, and `$(...)` runs inside double quotes). Do not block.
+If `skills/brain-pass/SKILL.md` is missing (older install), fall back to `python scripts/query.py --mode timeline --anchor <subject-slug>` and then, if no anchor matches, `python scripts/query.py` with the subject passed using the literal input procedure in `skills/query/SKILL.md`, never inside quotes on the command line (a name with an apostrophe breaks single quotes, and `$(...)` runs inside double quotes). Do not block.
 
 ## New Prospect Detection
 

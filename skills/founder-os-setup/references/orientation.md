@@ -6,6 +6,10 @@ Load this last. It commits the build, detects the command prefix, opens with the
 
 ## PHASE 6: VALIDATE + ORIENT
 
+### Short tour by default
+
+Run the setup checks in order. In the conversation, use the short version unless the founder requests the full tour. For 6.2.0 and 6.2, summarize the detailed scripts below in one screen. Reflect the approved profile, show the actual file holding the first useful result, note which options are still off and give one next action tied to their blocker. Offer the longer menu only on request. Postpone voice, brand and story interviews unless chosen. Never announce successful setup before 6.2.9 passes. Keep all approvals separate. An interrupted session resumes at the unfinished step.
+
 ### 6.1 Final Commit
 Commit all company and project folders: "Add company folders and first project setup."
 
@@ -55,6 +59,8 @@ If the snapshot is too thin for a real move (no customer set on the founder path
 >
 > You never have to edit these by hand. Just talk to the OS and it keeps them current. But they are there, in the open, whenever you want to look."
 
+If they have named a recurring job, offer one relevant example after the first move, such as "Set up my content team around a sample I like." Follow the hire skill only if requested. Do not add another required interview.
+
 **2.5 Own your history (only when version history is off).** If the machine has no git (Phase 2.3 skipped init), make the graduation offer exactly once, here, in the tour - warm, consent-gated, zero pressure:
 
 > "One optional thing, whenever you are ready: full version history. Right now every change the OS makes is snapshotted per session, so undo works. If you also want a permanent timeline - 'undo to before this morning', a full history of every save - just say 'own my history'. I will install the version tool quietly and set it all up myself. One yes, nothing for you to type, and the whole history lives in this folder on your disk - version history sends nothing anywhere. No rush; the OS is complete either way."
@@ -96,7 +102,7 @@ If they say skip it now, write `Ended [today's date] - going straight to stage 3
 - **If `roles/employees.yaml` is missing**, say so in one line rather than describing roles that are not on their disk: "The role chart did not copy. Say 'set up my team' any time and I will put it in." Log it to the backlog. Do not narrate five roles the founder does not have.
 - **For `student` / `career-mover` variants (no snapshot block),** introduce the next-move seat with its honest limit in the same breath: without a snapshot, "what should I do next" runs the generic ranking rather than the propose engine, and that is still a real answer. Do not promise those users a proposal engine their identity file cannot feed.
 
-**3. The three things to say next.** Give the founder exactly three next moves, in natural language, so they leave with something to do instead of a blank screen:
+**3. The three things to say next (full tour only).** Give the founder exactly three next moves, in natural language, so they leave with something to do instead of a blank screen:
 
 > "Three things to try right now:
 > 1. Ask 'what should I focus on next?' (or run `/next`) - that is the one who names your next move, and you get a single recommended step: toward your next paying customer, or toward the work you own if you run a role inside a company.
@@ -106,6 +112,8 @@ If they say skip it now, write `Ended [today's date] - going straight to stage 3
 Keep the three to three. More than three next steps is the overwhelm this OS exists to remove. The voice step is also covered in 6.2 Step 1 with the path-correct command, so here it stays natural-language only and does not need the prefix.
 
 ### 6.2 Orient the User
+
+Use the following long orientation only for a requested full tour after verification. For everyone else, use the short tour and proceed to 6.2.7.
 Show the user what they have AND the next two profile steps. The wizard creates the operating layer, but the writing skills are gated on the voice and brand profiles - tell them this directly.
 
 **Detect the command prefix first.** Path A (plugin install) uses the `/founder-os:` namespace. Path B (manual git clone) uses bare command names because the plugin namespace is not active. The orientation must show the right form for the path the user actually used:
@@ -176,9 +184,15 @@ You never need to use the OS terms. Say what feels natural.
 - Open `[company]/[project]/` for execution work
 - Claude loads the right context based on where you are."
 
+### 6.2.7 Choose what should happen next time
+
+If they want to configure a recurring choice, use docs/founder-work.md for a trial of one bundled job in the chosen venture. Verify its prerequisites, ask separately before enabling it and read back the result. No selection is needed to finish.
+
+Offer the optional choices in `skills/routines/references/on-open.md`. Give the why, show the precise effect and let the founder skip. This is separate from existing hooks. No approved tool means no automatic claim. Do not run a scheduler during the tour.
+
 ### 6.2.8 Install the native skill copies and generate the capability page
 
-Three commands, run here, in this order. The first is load-bearing: without it, the skills the manifest marks discoverable (today, catch-up, founder-next-move and the rest) never reach `.claude/skills/`, so the model cannot see them natively - the exact gap a fresh extract ships with.
+Check for existing custom copies in `.claude/skills/` before syncing. If an existing directory with a matching skill name differs from its source, preserve it and report the conflict instead of applying or retrying. Otherwise run these commands in order to install the discoverable skills.
 
 ```
 python scripts/skills_sync.py --apply
@@ -213,6 +227,8 @@ Echo the backlog back in the session, split so the founder knows what actually b
 > - **Whenever you like:** [observation logging, the private-name guard, other optional items]"
 
 If nothing was skipped, say so in one line and move on. Do not invent backlog items to fill the list.
+
+Refer to `docs/first-month.md` briefly. Show the first action, original target if agreed, any saved work and one phrase to resume. For a founder, offer the day 7 evidence review and the day 30 outcome check without scheduling either. Keep the current role for non-founders. On a host without hooks or verify, explain the manual route and leave completion unclaimed.
 
 **Then close with an explicit finish line.** A non-technical founder needs to be told they are done, or they wait for a next step that never comes:
 

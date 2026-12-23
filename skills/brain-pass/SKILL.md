@@ -24,7 +24,7 @@ The user asks a question. You pick the relevant files, scan them, and return a s
 ## When NOT to use
 
 - A specific entry ID is already known. Use `python scripts/query.py --mode full --ids <id>` instead.
-- A simple keyword match is enough. Use `scripts/query.py` with the keyword in the quoted block below instead.
+- A simple keyword match is enough. Use `scripts/query.py` with the keyword as literal input instead.
 - The question is purely about the current state ("what is on today"). Use `/today` or `brain/.snapshot.md` instead.
 
 ## Instructions
@@ -35,14 +35,9 @@ You are doing a brain pass.
 
    If exit code is 1, read the output line and surface it to the user verbatim. Do not preflight or scan. Stop. (Fresh install - there are no dated entries yet to reason across.)
 
-1. **Preflight through query.** Before picking files manually, run the query with the question in a quoted block, never inside quotes on the command line, so an apostrophe, backticks or `$(...)` in it stay plain text. Every line starts at the left edge with no spaces in front. If the question has a line that reads exactly `FOUNDER_OS_Q_END`, ask for it without that line:
+1. **Preflight through query.** Use the literal argument or UTF-8 file procedure in `skills/query/SKILL.md`. Example for an already approved question file:
 
-```bash
-python scripts/query.py "$(cat <<'FOUNDER_OS_Q_END'
-<the question you were asked>
-FOUNDER_OS_Q_END
-)"
-```
+    python scripts/query.py --question-file state/question.txt
 
    The query script returns a ranked candidate list with stable IDs. Use that list to drive Step 2. Two cases:
 
@@ -102,17 +97,7 @@ Summarise. Do not paste raw entry bodies that contain personal or client-sensiti
 
 When the environment variable `FOUNDER_OS_OBSERVATIONS=1` is set, after producing your structured block, run the telemetry appender so the user can spot shallow synthesis or repeated questions over time:
 
-```bash
-python scripts/brain-pass-log.py \
-  --question "$(cat <<'FOUNDER_OS_Q_END'
-<the question you were asked>
-FOUNDER_OS_Q_END
-)" \
-  --confidence "<high|medium|low>" \
-  --ids-cited "<comma-separated stable IDs from your Evidence section, or empty>" \
-  --files-read <integer count of files you opened during the pass> \
-  --has-gaps "<yes|no - did your Gaps section flag missing context?>"
-```
+Use a direct process argument array with no shell. Supply `python`, `scripts/brain-pass-log.py`, one literal `--question=…` argument, then `--confidence`, `--ids-cited`, `--files-read`, `--has-gaps` with their individual values. If the tool only takes a shell string, skip optional telemetry. Never interpolate a question.
 
 Pass the values you used when synthesising. If `FOUNDER_OS_OBSERVATIONS` is not set, the script exits silently and writes nothing - safe to call unconditionally. If `scripts/brain-pass-log.py` is missing (older install), skip this step. Do not block.
 

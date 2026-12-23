@@ -38,6 +38,16 @@ class LinesAndKeepTests(unittest.TestCase):
         with self.assertRaises(kit.KitError):
             kit.keep_ranges(["first line"], SAMPLE)
 
+    def test_words_said_twice_close_together_are_named_once(self):
+        def spoken(text, start=0.0):
+            return [(w, start + i * 0.4, start + i * 0.4 + 0.3) for i, w in enumerate(text.split())]
+        restart = talk(*spoken("The door seal costs. The door seal costs forty dirhams."))
+        self.assertEqual(kit.repeats(restart["words"]), [(0.0, 1.6, "The door seal")])
+        far_apart = talk(*spoken("The door seal costs forty."), *spoken("The door seal is cheap.", 60.0))
+        self.assertEqual(kit.repeats(far_apart["words"]), [])
+        self.assertEqual(kit.repeats(SAMPLE["words"]), [])
+        self.assertEqual(kit.repeats([]), [])
+
 
 class PieceTests(unittest.TestCase):
     def test_a_piece_never_reaches_into_a_word_that_was_not_kept(self):

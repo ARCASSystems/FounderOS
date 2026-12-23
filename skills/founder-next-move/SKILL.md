@@ -33,6 +33,10 @@ The message that triggers this skill is often the pitch itself: a first-time fou
 
 ---
 
+## Venture selection before general context
+
+For a named venture or an install using user/work/, confirm the alias first. Follow docs/founder-work.md and run the scoped plan before broad reads. Return the result for that venture only. Do not consult a mixed snapshot, automatically create a second shared card or add a shared deadline. For an unassigned earlier card resolve scope first. If a test has a result, compare it with the original target and wait for the founder's decision. Use the scoped record for scoped updates. The shared path below remains for single-venture installs using the original card.
+
 ## Brain context (read first)
 
 Before proposing, read `brain/.snapshot.md` if it exists. If it is missing, or its `date:` line is more than 3 days old, run:
@@ -55,6 +59,8 @@ Then read, in this order, skipping what is missing:
 6. `context/progress-card.md` - the open test, if there is one. Read it before you pick a move: an open test past its deadline with no result makes recording that result the move (see The progress card). Read it every run, even when the snapshot shows no open test. The newest line under `## Closed tests` is where the founder stopped: start from its decision, and never propose a test it already ran with the same buyer unless they ask to repeat it.
 
 ---
+
+For pipeline work also check `companies/prospects/*.md` and `context/leads.md` when present. Resolve the same buyer across those records and `context/clients.md` once. Prefer a dated buyer action to a drafted message and flag conflicting stages. An open test still takes priority. For interview questions, offers or the next follow-up use `skills/pipeline-start/references/first-customer.md` after the test decision.
 
 ## Step 1 - is the brain functional?
 

@@ -41,6 +41,8 @@ If the answer is unclear, ask one clarifying question: "Do you have a logo file 
 
 ## Phase 0.5 - Existing visual proof
 
+For an explicit taste request use `skills/hire/references/set-up-work.md`. Ask which part of a reference to keep and which to avoid. Compare one sample at the size the audience will see it. Keep a format choice separate from the business identity. A reference is never a licence to reuse the underlying asset.
+
 Ask once before running the selected path:
 
 > Do you have any existing visual proof I should look at later - a deck, website, logo folder, proposal, or style guide? If yes, where is it? If no, say no.

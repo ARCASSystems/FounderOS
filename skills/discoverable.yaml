@@ -26,6 +26,14 @@
 # model's attention at once, which is a different way to be undiscoverable.
 
 discoverable:
+  - skill: content-start
+    why: a founder asks for content, a script, a recording edit or review by outcome
+  - skill: pipeline-start
+    why: first customer and follow-up requests need the evidence and permission checks
+  - skill: video-edit
+    why: editing a recording requires checking the machine before promising a clip
+  - skill: story-interview
+    why: collect real stories and permission separately from writing style
   - skill: today
     why: asked for by name every morning, and the answer is worthless if it arrives late
   - skill: catch-up

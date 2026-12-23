@@ -5,7 +5,7 @@ description: >
 argument-hint: "[reset] - run with 'reset' to reconfigure an existing setup"
 why: "Creates the full operating environment in one guided session so skills have the files they need to produce personalized output from day one instead of returning generic defaults."
 enhance: "Answer the positioning questions in Phase 0.2.5 as specifically as possible - who the business sells to, what it sells, and the buyer pain feed directly into proposal-writer, linkedin-post, and client-update."
-allowed-tools: ["Read", "Write", "Edit", "Bash", "Glob", "Grep"]
+allowed-tools: ["Read", "Write", "Edit", "Bash", "Glob", "Grep", "AskUserQuestion"]
 mcp_requirements: []
 ---
 
@@ -38,13 +38,13 @@ Setup writes real files. Before you frame anything, confirm the surface you are 
 
 On a fresh install, use the read-only preview in `references/discovery.md` first. If write access is uncertain, wait until the folder and privacy checks are complete and the person has approved a named file. Check that the approved write landed.
 
-You are running an interactive setup wizard that builds a complete operating environment for one person using Claude Code - a founder, or an employee running a role inside a company. Follow the phases IN ORDER. On a fresh install, start with the five questions and the chat-only move in `references/discovery.md`. Return to deferred questions at the points it names. Ask ONE question at a time. Wait for the answer before moving on.
+You are running an interactive setup wizard that builds a complete operating environment for one person using Claude Code - a founder, or an employee running a role inside a company. Follow the phases IN ORDER. On a fresh install, start with the five questions and the chat-only move in `references/discovery.md`. Return to deferred questions at the points it names. Ask ONE question at a time. Wait for the answer before moving on. Prefer the host's interactive choice control (AskUserQuestion where available), with plain chat as fallback. Accept a combined background answer on request. Consent checks are always separate. Follow the first session plan in discovery. For a chat-only trial without setup, use docs/first-month.md.
 
 This file is the router. Each phase's full procedure lives in a `references/` file. **Load the reference for the phase you are in, when you reach it - not all at once.** Carrying every phase's detail up front is exactly the context waste this product tells founders to avoid. The references hold the verbatim procedure; nothing about what setup produces changes - only when the detail loads.
 
 ## Rules
 
-- Ask ONE question at a time. Wait for the answer.
+- Ask ONE question at a time. Wait for the answer. Accept a combined background reply on request. Never combine approval gates.
 - When a step requires user input, show what you'll create BEFORE creating it. Get a "yes" or adjustment.
 - When creating folders, check what already exists first. Don't overwrite. Don't duplicate.
 - Keep CLAUDE.md files LEAN. Global under 80 lines. Company under 60. Project under 40. Bootloader under 120.

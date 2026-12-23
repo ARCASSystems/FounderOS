@@ -14,6 +14,8 @@ Runs on: local-writes - creates or edits files in your OS folder; needs an agent
 
 ## Storage Convention
 
+For a founder asking to apply a lesson to future work, use docs/founder-work.md. Ask which business and job it applies to, what it changes and when to recheck. Only reference an approved business-specific source. A saved lesson never grants a tool permission.
+
 Every captured knowledge piece writes to `brain/knowledge/<topic-slug>.md`. If the file exists, append a dated section. If it does not exist, create it with frontmatter. Every new knowledge file gets a stable ID per `rules/entry-conventions.md` (channel: `know`).
 
 ```yaml

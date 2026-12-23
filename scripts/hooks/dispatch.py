@@ -247,6 +247,35 @@ def short_sid(session_id: str) -> str:
 # --------------------------------------------------------------------------- #
 # SessionStart : brief + liveness                                               #
 # --------------------------------------------------------------------------- #
+def optional_routines() -> None:
+    """Fixed actions only. No settings means no additional work."""
+    path = ROOT / "user" / "routines.json"
+    if not path.is_file() or not (ROOT / "core" / "identity.md").is_file():
+        return
+    try:
+        if path.resolve() != path or path.stat().st_size > 4096:
+            raise ValueError
+        settings = json.loads(path.read_text(encoding="utf-8-sig"))
+        allowed = {"wiki_on_open", "buyer_review_on_open"}
+        if (not isinstance(settings, dict) or settings.keys() - allowed
+                or any(type(value) is not bool for value in settings.values())):
+            raise ValueError
+    except (OSError, ValueError, RuntimeError):
+        print("Optional routines skipped. Check user/routines.json.")
+        return
+    if settings.get("buyer_review_on_open"):
+        print("Buyer review reminder: compare the original target with actual replies and receipts.")
+    if settings.get("wiki_on_open"):
+        script = ROOT / "scripts" / "wiki-build.py"
+        target = ROOT / "brain" / "relations.yaml"
+        if (not script.is_file() or script.resolve() != script
+                or not target.is_file() or target.resolve() != target):
+            print("Wiki refresh skipped. Check the local wiki script and brain/relations.yaml.")
+            return
+        run_helper("scripts/wiki-build.py", ["--root", str(ROOT)], b"",
+                   announce="Wiki refresh failed. Your session can continue.")
+
+
 def h_session_start(stdin_bytes: bytes) -> None:
     today = date.today().isoformat()
     # --full renders the whole brief; without it the helper falls back to the
@@ -259,6 +288,7 @@ def h_session_start(stdin_bytes: bytes) -> None:
         ),
     )
     liveness()
+    _wrap("SessionStart:optional-routines", lambda _: optional_routines(), stdin_bytes)
 
 
 def liveness() -> None:

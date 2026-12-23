@@ -23,6 +23,8 @@ Do not attempt to read `cadence/daily-anchors.md`, `context/decisions.md`, `brai
 
 ## Procedure
 
+When a founder asks about one business, use the scoped daily plan in docs/founder-work.md first and stop after one feasible action. Check actual minutes left and avoid unrelated personal or client files. If files cannot be executed, follow the same reasoning manually.
+
 The user is asking for the today brief. Run the `/today` command. On a surface where the `/today` command does not fire (claude.ai chat, or Cowork until it is tested there), print the equivalent output by reading `cadence/daily-anchors.md`, `context/decisions.md`, `brain/flags.md`, and `brain/log.md` using the same structure as `.claude/commands/today.md`.
 
 Keep it read-only. No commentary outside the brief.

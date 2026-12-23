@@ -16,6 +16,8 @@ Operational diagnosis of a founder: where their time goes, what roles they carry
 
 ## The Coaching Method
 
+For a requested skill rehearsal, use the practice route in docs/founder-work.md. Compare one specific attempt with the next real attempt. Use the founder’s own blocker and preserve uncertainty. Give no invented ability score. The human-support rules always take precedence.
+
 1. Read the founder's state first (physical, mental, spiritual, professional, personal)
 2. Determine their operating zone (peacetime, pre-war, wartime, recovery)
 3. Map every role they play across all domains of life

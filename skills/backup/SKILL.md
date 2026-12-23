@@ -16,6 +16,8 @@ Keep an offsite copy of the founder's OS, to a destination they choose. On comma
 
 ## Pre-flight
 
+For a portable owner export, use docs/owner-recovery.md and scripts/owner_archive.py instead of the Git workflow. This is a local copy only. Preview all included paths and wait for explicit approval. Return after verification. For offsite Git backup continue below.
+
 - If `core/identity.md` does not exist, stop with: `Founder OS not set up here. Run /founder-os:setup first.`
 - Version history must cover the founder's own files before any backup, on every destination. Check both: a `.git/` folder exists at the OS root, and `git ls-files core/identity.md` prints that path. If either fails (a ZIP install that never ran "own my history", or a git folder that still uses the shipped developer `.gitignore`, which leaves out every file of theirs), do NOT run `gh repo create`, do NOT `git init` here, and do NOT copy the folder yet. Say in one plain sentence why: `Before I back this up, your version history has to cover your own files - right now it does not, so a backup would hold only the Founder OS engine and none of your work.` Then run the `own-your-history` skill (read `skills/own-your-history/SKILL.md`), which asks its own yes, turns version history on for their files and switches on the push guard. When it finishes, come back here and start again at the top of this Pre-flight. If they decline, stop: nothing is backed up, and say so.
 - Make clear up front: nothing here is required. Their files and full version history live on their machine already. This adds an offsite copy.

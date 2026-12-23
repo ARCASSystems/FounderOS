@@ -24,6 +24,8 @@ This skill must:
 
 ## Pre-flight
 
+For a buyer exchange, confirm which business and contact this belongs to before reading records. For opt-outs, corrections, negotiations or milestones, use `skills/pipeline-start/references/buyer-evidence.md`. Propose only a minimal reference to the authorized source. Skip general logging when the founder limits the exchange to a private buyer record. Never infer a payment from the thread.
+
 1. If `core/identity.md` does not exist, stop with: `Founder OS not set up here. Run /founder-os:setup first.`
 2. If `brain/log.md` does not exist, stop with: `brain/log.md missing. Re-install or run /founder-os:setup first.`
 3. If `rules/approval-gates.md` does not exist, fall back to `templates/rules/approval-gates.md`. The Confirm-before gate for edits to operating files (`context/clients.md`, `context/leads.md`) still applies even if neither file is installed.
@@ -95,11 +97,11 @@ Before persisting anything, scan the source text for `<private>...</private>` bl
 
 For each name extracted in Step 4:
 
-1. Grep `context/clients.md` and `context/leads.md` for the name.
+1. Search `context/clients.md`, `context/leads.md` and `companies/prospects/*.md` for the name. For a matching prospect, propose a dated note there with its source and next action. Ask before writing. Do not create a duplicate lead.
 2. If found, note it as a known entity. The log entry will use a `#xref` wikilink to the file where the name lives.
 3. If not found, flag it as a propose-add candidate for Step 8.
 
-If `context/leads.md` does not exist on the install, treat its hits as empty and only check `context/clients.md`. The propose-add for unknown names still targets `context/leads.md` so that fresh installs get the right file created on first confirmation.
+If `context/leads.md` does not exist on the install, treat its hits as empty and check clients and prospect files. The propose-add for unknown names still targets `context/leads.md` so that fresh installs get the right file created on first confirmation.
 
 ## Step 7 - Write the brain/log.md entry
 

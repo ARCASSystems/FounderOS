@@ -10,7 +10,11 @@ Use this route only on a fresh install. Keep the reset and resume routes in the 
 
 **The answers from the door.** The start file can ask two things in a small window before this chat opens, and saves them to `state/onboarding.json`: `name`, and `tool` (`claude`, `codex` or `gemini`). Read that file before your first question if it exists. Use the name and never ask for it again. An empty name, or no file at all, means you do not have the name yet. Do not ask for it before the first move: the five questions below are the only ones before it. Ask the name at 0.1, when identity is drafted. The launcher also saves the date. The age question is still asked here, in chat. It is not a setup marker, so a folder that holds only this file is still a fresh install.
 
-The age question counts as question one. Ask the next four in order, one at a time. Use answers already given. A person can skip any of these four. Keep the answers in this chat.
+**First session plan.** After 0.A and preflight, add one short framing line before question two. "Set aside 30 minutes if you can. We'll find one useful action, personalize your workspace and choose what should happen next. You can pause or give your background in one reply." This is a suggested time budget. Show the short path to day 7 (review real conversations) and day 30 (check commercial outcomes) when the person asks about the plan. Never promise completion by a deadline. Use docs/first-month.md as a guide, not extra questions.
+
+Use the host's question picker for a real choice. Give a short reason, meaningful answers and a custom or skip path where allowed. Let them type an open answer. Do not force a category or invent an answer. Ask in chat when the picker is unavailable. On request show questions 2 to 5 together and accept a single reply. Keep each permission, age check, installation and file approval separate regardless of mode. Never treat selecting an interest as consent to run it.
+
+The age question counts as question one. By default ask the next four in order, one at a time. Use answers already given. A person can skip any of these four. Keep the answers in this chat.
 
 2. What are you working on, in your role?
 3. Who is this work for?
@@ -33,7 +37,7 @@ A yes to that offer does not yet allow a write. Three questions come first. Each
 
 Write only after a reply that says yes to question 3. An answer to question 1 or 2 is not that yes, even when it arrives late or sounds agreeable. If the reply does not answer the question you asked, ask it again. If the yes names only the card, write only the card. Never replace an open test. If the person closes the chat before saving, a fresh chat can only recover answers that were saved.
 
-Use the "Want to keep going?" check in 0.0 when offering to continue after the move. Count this as consent, separate from discovery. Give no time estimate for the rest of setup, because nobody has timed it. Finish phase 0 once the destination, privacy and consent are settled. During later phases, return to the original questions below **when the answer is first needed**. Keep their wording and skip rules. Do not repeat an answer or run the list as another interview.
+Use the "Want to keep going?" check in 0.0 when offering to continue after the move. Count this as consent, separate from discovery. A first work session is a time budget. Give no estimate of total setup duration. Finish phase 0 once the destination, privacy and consent are settled. During later phases, return to the original questions below **when the answer is first needed**. Keep their wording and skip rules. Do not repeat an answer or run the list as another interview.
 
 | When | Questions to return to |
 |---|---|
@@ -82,7 +86,7 @@ Three spellings because machines differ: bare `python3` is unreliable on Windows
 
 ## Phase 0.0: Frame what you're getting (always run, right after 0.A and 0.P)
 
-Open with this in one short turn before any discovery questions. Without it, users who arrived via "help me set up my second brain" leave the wizard with a mental model the product does not deliver.
+On a fresh install give the short framing before question two and ask the continuation question after the preview as described above. On other setup routes open with this in one short turn before any discovery questions. Without it, users who arrived via "help me set up my second brain" leave the wizard with a mental model the product does not deliver.
 
 Say (verbatim, or close paraphrase matching the user's tone):
 
@@ -311,12 +315,13 @@ One question, after the tool stack: "Do you make content for this work? Writing 
 
 Map the answer to `content_formats` in `stack.json`: `writing` / `writing_and_video` / `none`. A skip records `null`. If the main channel from 0.5 was YouTube or Instagram and they answer "writing only", accept it. Do not argue for video.
 
-- **`writing`, `none` or a skip:** say nothing more and move on. The writing skills need no extra tool.
-- **`writing_and_video`:** check the machine now, so the founder leaves setup knowing what it can do. Run the Python spelling that answered in 0.P against the kit, from `scripts/content_kit.py` if that file exists, otherwise from `templates/scripts/content_kit.py`:
+- **`none` or a skip:** move on.
+- **`writing` or `writing_and_video`:** offer a first sample now or later using `skills/content-start/references/first-sample.md`. Reuse the buyer question and tool choices already given. If they prefer their own editor or just want a handoff, skip the local kit check. A writing sample needs no extra tool.
+- **`writing_and_video` with a local kit check requested:** check the machine now, so the founder leaves setup knowing what it can do. Run the Python spelling that answered in 0.P against the kit, from `scripts/content_kit.py` if that file exists, otherwise from `templates/scripts/content_kit.py`:
 
-  `python scripts/content_kit.py system --write`
+  `python scripts/content_kit.py system`
 
-  It is read-only apart from one small file, `state/content-kit.json`, and it installs nothing. Read its output and say the level in plain words, once:
+  The check installs nothing. Only with separate approval to save `state/content-kit.json` add `--write`. Read its output and say the level in plain words, once:
 
   | Level it reports | Say |
   |---|---|
@@ -328,7 +333,7 @@ Map the answer to `content_formats` in `stack.json`: `writing` / `writing_and_vi
 
   If the script prints a note (HDR, low disk space, captions that cannot be drawn), pass it on in one sentence. If the script itself fails to run, say so, log "video check did not run" to the backlog with the error's first line, and move on. Do not guess a level.
 
-Do not ask about cameras, microphones, editing apps or a graphics card. The check reads what matters and the founder should not need to know what any of it is called.
+Do not ask about cameras, microphones or a graphics card. Accept any editor preference. The check reads what matters and the founder should not need to know what any of it is called.
 
 ### 0.5.5 Time Zone
 

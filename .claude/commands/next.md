@@ -8,6 +8,8 @@ Recommend ONE next action across everything the founder is currently doing. This
 
 ## Procedure (in order)
 
+For a named venture or saved venture plan, apply the venture selection in founder-next-move and docs/founder-work.md before broad context reads. Return only that scoped action.
+
 ### Step 0. Route by operator type
 
 Before ranking, check who this is for. Read the `**Role:**` line under `## Basics` in `core/identity.md`, and whichever snapshot block the file carries (`## Founder Snapshot` or `## Role Snapshot`), if any. The role is the gate, not the profile variant - the variant field never holds `team_of_one`.

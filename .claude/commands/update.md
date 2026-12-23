@@ -73,6 +73,8 @@ Shipped, but deliberately NOT on this list:
 Overwriting these silently destroys founder-authored changes - that is the blocker this list exists to fix. Incoming versions still arrive with every update: the bootloader as `templates/bootloader-claude-md.md`, the rules as `templates/rules/`, and `settings.json` in the update staging area. Step 8.5 diffs each live file against its incoming version and proposes a migration the founder approves per file. No yes, no change.
 
 **User Layer (NEVER update):**
+- `user/` (local preferences, drafts, media and review decisions)
+- `content/video/` (source recordings, transcripts and exports)
 - `core/` (all files)
 - `context/` (all files)
 - `cadence/` (all files)
@@ -200,6 +202,7 @@ Then I walk you through what this release changed, skipping the parts for
 modules you do not run. Nothing lands without your yes.
 
 Your User Layer files will NOT be touched:
+- user/, content/video/
 - core/, context/, cadence/, brain/, capture/, brands/
 - network/, clients/, companies/, roles/, system/
 - MEMORY.md (and memory/), stack.json, os-config.yaml
@@ -318,7 +321,7 @@ Copy every staged file over its live path, preserving relative paths - EXCEPT th
 
 If ANY copy fails mid-activation, do not continue and do not hand the founder a mixed install: run the rollback procedure from Step 3 immediately (this update's own backup and manifests make it exact), then reply `Update failed while activating <path>. Rolled back - your install is back to v<LOCAL_VERSION>.` Stop.
 
-**8d. Refresh the native skill copies.** Run `python scripts/skills_sync.py --apply`. Claude Code finds skills on its own through the generated copies in `.claude/skills/`, and those are not part of the release files, so without this step a skill the release changed keeps running its old text. If the script fails, say so in one line and carry on: the update itself is complete, and the founder can run it later.
+**8d. Refresh the native skill copies.** Run `python scripts/skills_sync.py --apply`. Claude Code finds skills on its own through the copies in `.claude/skills/`, and those are not part of the release files, so without this step a skill the release changed keeps running its old text. The script replaces only the copies Founder OS wrote. When it prints `kept your own <name>`, tell the founder in one line: their skill stays in charge of that name, and the Founder OS one is at `skills/<name>/SKILL.md`. If the script fails, say that Claude may still use older copies, and carry on: the update itself is complete.
 
 **8e. Re-wire the git hooks when version history is on.** Only when `.git/` exists AND `git config core.hooksPath` prints `.githooks`: run `bash scripts/install-git-hooks.sh`. It sets the run permission on every file in `.githooks/` (a copy can drop it, and Mac and Linux then skip the hook without a word) and prints `Push guard active` when the push guard is in place. Report that line, or the error it prints, in one line. On a ZIP install with no history, skip this step and say nothing. On Mac and Linux, also run `chmod +x "Start Founder OS.command" install.sh uninstall.sh` so the start file still opens on a double-click.
 

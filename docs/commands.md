@@ -496,7 +496,8 @@ If a command is not behaving as documented, say "audit the OS" (or run `/founder
 
 ### `/founder-os:update`
 
-- **Or say.** "update Founder OS" / "pull the latest"
+- **Or say.** "update Founder OS" / "pull the latest". On an installer, ZIP or clone install the command is `/update`.
+- **On a plugin install, do two things.** Update the plugin from `/plugin` (Installed tab, Update now), then open your Founder OS folder and run this. The first refreshes the skills. The second refreshes the scripts and hooks in your folder.
 - **Outcome.** Two halves. First the System Layer files (skills, templates, commands, hooks) are staged, verified, and applied. Then the release packs in `updates/` are walked with you: what changed, filtered to the modules your `os-config.yaml` says you actually run, and every change to a file you may have edited proposed as a diff you accept per file. Subcommand `check` previews the version only. Subcommand `rollback` restores changed files and removes ones the update introduced.
 - **Args.** Optional `check` or `rollback`.
 - **Writes.** The System Layer: `skills/`, `scripts/`, `templates/`, `.claude/` (commands, hooks and agents, never `settings.json`), `.claude-plugin/`, `.githooks/`, `notion-package/`, `updates/`, `docs/`, `assets/`, the two Start files, `install.sh`, `uninstall.sh`, `.gitattributes`, and the root product files (`VERSION`, `README.md`, `CHANGELOG.md`, `AGENTS.md`, `GEMINI.md`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `llms.txt`). Its own backups and manifests go in `state/`. Your `CLAUDE.md`, `rules/`, and `.claude/settings.json` get a proposed diff, never an overwrite. Your `.gitignore` is never changed. Personal data (`core/`, `context/`, `cadence/`, `brain/`, `stack.json`, `os-config.yaml`) is never touched.

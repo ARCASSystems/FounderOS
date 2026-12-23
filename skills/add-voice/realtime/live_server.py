@@ -253,8 +253,17 @@ def _t_show_this_week(args: dict) -> str:
     return _read_head("cadence/weekly-commitments.md", 14, "weekly commitments")
 
 
+PRIVATE_MARK = re.compile(r"<\s*/?\s*private\b", re.I)
+PRIVATE_SPAN = re.compile(r"<private>.*?</private>", re.I | re.S)
+
+
 def _t_save_to_brain(args: dict) -> str:
     text = (args.get("text") or "").strip()
+    if PRIVATE_MARK.search(text):
+        cleaned = PRIVATE_SPAN.sub("", text).strip()
+        if not cleaned or PRIVATE_MARK.search(cleaned):
+            return "Private note skipped. Nothing was saved."
+        text = cleaned
     if not text:
         return "There was nothing to save."
     log_path = ROOT / "brain" / "log.md"
@@ -395,6 +404,9 @@ def _usage(um):
 
 def _log_turn(rec):
     """One machine line + one human line per turn. The local transcript record. Never breaks a turn."""
+    # A response can repeat a private detail without the original tags.
+    if any(PRIVATE_MARK.search(rec.get(field) or "") for field in ("heard", "said")):
+        return
     try:
         with LIVE_TELEMETRY.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -526,10 +538,10 @@ class Bridge:
                 # Off the event loop so a slow brain call never stalls the audio stream.
                 result = await asyncio.to_thread(handler, dict(fc.args or {}))
             except Exception as exc:  # noqa: BLE001 - a failed action must not kill the turn
-                print(f"[live] tool {fc.name} failed: {exc}", flush=True)
-                result = f"That action failed: {str(exc)[:120]}"
+                print(f"[live] tool failed ({type(exc).__name__})", flush=True)
+                result = "That action failed. Check the local setup."
         self.turn["tools"].append(fc.name)
-        print(f"[live] tool {fc.name}({dict(fc.args or {})}) -> {str(result)[:80]}", flush=True)
+        print(f"[live] tool {fc.name} returned", flush=True)
         return types.FunctionResponse(id=fc.id, name=fc.name, response={"result": result})
 
     async def _drain_context_queue(self):

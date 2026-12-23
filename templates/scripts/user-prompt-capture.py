@@ -36,6 +36,8 @@ table.
 Independently of the four capture shapes, the script also emits a one-line
 `[bias-check]` nudge when the prompt asks for a decision or opinion, pointing
 at the output bias self-check in rules/biases.md before the model answers.
+A `[content]` note does the same for a post, a caption or a script: it names
+the founder's voice profile and story bank so they are read before the draft.
 
 Free-tier accessible. No LLM call. Stdlib only.
 
@@ -480,6 +482,77 @@ NEXT_MOVE_NUDGE = (
     "answer: it proposes one move from the founder's files, offers to save a test as the "
     "progress card on a clear yes, and holds any money test until the founder may take money for it."
 )
+
+
+# A content ask opens the founder's own files, and then gets out of the way
+# (23 Dec 2026). On a set-up install, 7 of 9 asks for a post or a reel opened
+# nothing, and a founder with a real story saved got a general three-point list.
+# Naming a writing guide here as well was tried and dropped: read blind against
+# plain Claude, drafts made from the files alone did best, and each layer of
+# craft instruction made them flatter. Keep this note to files and protection.
+#
+# The bootloader is never overwritten by an update, so the note lives here, where
+# every install receives it. It matches phrasing. Code talk ("a POST request",
+# "a Python script") is left alone on purpose, because a wrong note is noise.
+_CONTENT_VERB = (
+    r"\b(?:write|draft|make|create|give me|turn|need|want|prepare|rewrite|repurpose"
+    r"|script|record|film|shoot|plan|do|help me with)\b[^.?!\n]{0,80}?"
+)
+_CONTENT_PIECE = (
+    r"(?:reels?|tiktoks?|shorts|video scripts?|scripts? for (?:a|an|my|the|our) (?:\w+ ){0,2}(?:video|reel|short|camera)"
+    r"|videos? (?:for|about|on|explaining|showing)"
+    r"|(?:linkedin|instagram|facebook|social(?: media)?|blog) (?:posts?|captions?|carousels?|content|story|stories)"
+    r"|posts?(?!\s*(?:-|request|endpoint|mortem|office|code|it note))|captions?|carousels?|tweets?|newsletters?)\b"
+)
+_CONTENT_IDEA = (
+    r"\bwhat (?:should|can|do) i post\b|\b(?:content|post|reel|video) ideas?\b|\bweek of (?:content|posts)\b"
+)
+CONTENT_IDEA_RX = re.compile(_CONTENT_IDEA, re.IGNORECASE)
+CONTENT_RX = re.compile(
+    _CONTENT_VERB + _CONTENT_PIECE + "|" + _CONTENT_IDEA
+    + r"|\bwhat (?:do|should|can) i say (?:on|to) (?:the )?camera\b|\bpost about\b"
+    r"|\bpost (?:this|it) on (?:linkedin|instagram|facebook)\b", re.IGNORECASE)
+CONTENT_CODE_RX = re.compile(
+    r"\b(?:python|javascript|typescript|bash|powershell|shell script|sql|api|endpoint|http|json|webhook|function|database)\b",
+    re.IGNORECASE)
+CONTENT_UNFILLED = ("{{", "[CHOOSE", "<your", "[YOUR ", "[example:")  # as check-voice-ready.py
+
+
+def content_nudge(repo: Path, prompt: str) -> str:
+    """The note for a content ask, naming only files this install has. Empty when it does not apply."""
+    if (CONTENT_CODE_RX.search(prompt) or not CONTENT_RX.search(prompt)
+            or not (repo / "core" / "identity.md").is_file()):
+        return ""
+    try:
+        voice = (repo / "core" / "voice-profile.yml").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        voice = ""
+    voice_ready = bool(voice.strip()) and not any(mark in voice for mark in CONTENT_UNFILLED)
+    files = (["core/voice-profile.yml"] if voice_ready else []) + [
+        name for name in ("core/story-bank.md", "core/identity.md") if (repo / name).is_file()]
+    ideas = CONTENT_IDEA_RX.search(prompt)
+    front_door = "skills/content-start/SKILL.md"
+    if ideas and (repo / front_door).is_file():
+        files.append(front_door)
+    text = (
+        f"[content] The founder will publish these words. Before the first line, read {', '.join(files)}, "
+        "all in one step. Then write the best piece you can as this person, from what really happened to them. "
+        "Their why, what they believe and the words their buyers use are there to be used. "
+        "Do not write a thought, a feeling, a habit or a promise they did not tell you. Leave it out, or ask for it "
+        "in one line after the draft. Use a story only if its In public line allows it. If nothing saved fits, use what they gave you in this "
+        "message and say so in one line after the draft."
+    )
+    if ideas and front_door not in files:  # a plugin install keeps the skills outside this folder
+        text += " Use the content-start skill to choose what to write."
+    if (repo / "brands").is_dir():
+        text += " For a brand they named, use brands/<slug>/voice.yml in place of their own voice profile."
+    if voice_ready:
+        text += (" The samples in the voice profile show how they write and are often private messages: "
+                 "never quote one or take a fact from one.")
+    else:
+        text += (" Their voice profile is not filled yet. Still write the draft, in plain words, and say after it "
+                 "that \"set up my voice profile\" will make the next one sound like them.")
+    return text
 
 
 def card_nudge(card: dict) -> str:
@@ -1012,6 +1085,10 @@ def main() -> int:
             card_named = True
     if not card_named and NEXT_MOVE_RX.search(prompt):
         print(NEXT_MOVE_NUDGE + native_copy_note(repo))
+
+    content = content_nudge(repo, prompt)
+    if content:
+        print(content)
 
     return 0
 

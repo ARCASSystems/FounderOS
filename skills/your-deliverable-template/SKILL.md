@@ -17,6 +17,8 @@ Every document that carries a name and visual identity follows the rules in this
 - **Operator brand** at `core/brand-profile.yml` - the user's personal visual identity. Default for personal output (CV, personal proposals, your one-pager).
 - **Brand visual** at `brands/<slug>/visual.yml` - a brand the operator runs. Used when output represents that brand (brand deck, brand proposal, brand collateral).
 
+For a known business read `user/preferences/<business>/general.json`, followed by the requested format (deck, document, cover, poster or carousel) in that same folder. Use the approved look and exclusions to choose layout and density. Show one representative page before a batch. Inspect the rendered page for clipping and legibility if available. Label unrendered layouts as proposals. If a preference conflicts with required brand rules, surface that choice first.
+
 An operator can have one or many brands. If `brands/` does not exist, this skill behaves exactly as it did before the brand layer existed - operator brand only.
 
 Read this file before writing any document-producing code. The full visual specs (page setup, brand-profile schema, color palette, font stack, logo placement, HTML inlining, headers, footers, cover templates, section/body/table styling, and per-document-type defaults) live in `references/styling-spec.md`. Load it once you have routed to the right profile and are ready to generate.

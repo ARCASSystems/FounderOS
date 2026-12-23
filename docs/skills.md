@@ -414,6 +414,8 @@ Under the hood these four verbs run git for you. The rule they live by: git may 
 
 ### hire
 
+Try one sample before hiring. [Set up work](../skills/hire/references/set-up-work.md) covers approved changes under `user/preferences/` for one business and format.
+
 - **Say.** "hire", "I need help with X", "who should own this", "build me a team for Y", "this keeps eating my week".
 - **Outcome.** The Chief of Staff's hiring door. A recurring pain walks a six-rung shape ladder - an answer, a preference line, a skill, a script, a chartered seat, a team - and comes back as the SMALLEST thing that removes the job, with one sentence on what the next rung up would have bought. A rung-5 or rung-6 pick becomes a full job spec (both faces, charter, and an informed-choice passport: what it may touch, what it never does, what it costs, what leaves the machine, how to fire it) proposed before anything is created. A team is specced as a workflow whose handoffs the run log can trace.
 - **Reads.** `core/working-preferences.md`, `roles/employees.yaml`, the workflow map, `brain/patterns.md`, `brain/flags.md`, and `python scripts/agent_runs.py summary` for what the current team actually does.
@@ -578,11 +580,11 @@ Under the hood these four verbs run git for you. The rule they live by: git may 
 ### linkedin-post
 
 - **Say.** "write a LinkedIn post", "turn this into a post", or "post about this".
-- **Outcome.** A LinkedIn post in your voice, anti-AI rules applied, hooks tested against the "see more" cutoff.
-- **Reads.** `core/voice-profile.yml`, `brain/.snapshot.md` if present. Auto-invokes `brain-pass` on recent themes versus recent decisions.
+- **Outcome.** A LinkedIn post built on something that happened to you, written the way your samples read, with the first two lines checked against the "see more" cutoff.
+- **Reads.** `core/voice-profile.yml`, `core/story-bank.md`, `core/identity.md`, `brain/.snapshot.md` if present. Invokes `brain-pass` when you have no idea what to post.
 - **Writes.** Read-only.
-- **Voice rules.** Yes. Required.
-- **Prereqs.** `voice-interview` complete (or it falls back to anti-AI baseline with a warning).
+- **Voice rules.** Yes, when a voice profile exists.
+- **Prereqs.** None. Without a voice profile it drafts in plain words and says so after the draft.
 - **When to run.** When you have a post-worthy idea. After a `/dream` session that surfaces one.
 - **Follow-up.** Paste, post, engage in the first 60 minutes. No dedicated slash command.
 
@@ -1126,6 +1128,10 @@ Each pack is a function a solo founder covers alone, opened by one front-door we
 
 ### pipeline-start
 
+The [buyer evidence guide](../skills/pipeline-start/references/buyer-evidence.md) covers corrections and retained payments for a specific business.
+
+For [first-customer work](../skills/pipeline-start/references/first-customer.md) check the progress card before routing. Use existing lead and client records alongside prospects.
+
 - **Say.** "turn this name into a deal", "track this prospect", or "help me with my pipeline".
 - **Outcome.** A name becomes a tracked deal: the OS captures the person as a record and routes you to the next move (capture, research, reach out, prep the call, or propose). The Pipeline pack front door.
 - **Reads.** `core/identity.md`, `companies/prospects/<slug>.md` if present, `brain/log.md`.
@@ -1137,13 +1143,15 @@ Each pack is a function a solo founder covers alone, opened by one front-door we
 
 ### content-start
 
+Try a [first sample in your own editor](../skills/content-start/references/first-sample.md). Ask for [production planning or local review](../skills/content-start/references/production.md). The optional review service uses Python and stores decisions under `user/review/`.
+
 - **Say.** "turn this idea into content", "one idea into a week of content", or "help me with content".
-- **Outcome.** One idea becomes the format you need: a single post, the same idea across channels, a sequenced campaign, or a reply. The OS checks your voice first. The Content pack front door.
-- **Reads.** `core/voice-profile.yml`, `brands/<slug>/voice.yml` if a brand, `brain/.snapshot.md`.
-- **Writes.** Read-only itself; the writer it routes to produces the draft. Drafts in your voice, never publishes.
+- **Outcome.** One idea becomes the format you need: a single post, a script to say on camera, the same idea across channels, a sequenced campaign, or a reply. The Content pack front door.
+- **Reads.** `core/voice-profile.yml`, `core/story-bank.md`, `brands/<slug>/voice.yml` if a brand, `brain/.snapshot.md`.
+- **Writes.** Read-only. It writes a script itself and hands everything else to the right writer. It never publishes.
 - **Voice rules.** Routes through the voice-coupled writers, which apply `your-voice` internally.
-- **Prereqs.** A voice profile makes output yours; without it, drafts fall back to anti-AI defaults and the skill says so.
-- **When to run.** Any open-ended "I have something to say, help me post it" ask.
+- **Prereqs.** None. A voice profile and a story bank make the output yours. Without them it still drafts, and says after the draft what was missing.
+- **When to run.** Any open-ended "I have something to say, help me post it" ask, or a script for a reel or a video.
 - **Follow-up.** Routes to `linkedin-post`, `content-repurposer`, `campaign-from-theme`, `review-responder`, `voice-interview`, `brand-voice-interview`. No dedicated slash command.
 
 ### story-interview
