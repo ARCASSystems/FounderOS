@@ -1172,7 +1172,7 @@ Try a [first sample in your own editor](../skills/content-start/references/first
 - **Reads.** The recording, `core/story-bank.md`, `core/identity.md`, `core/brand-profile.yml`, `context/names.md`, `state/content-kit.json`.
 - **Writes.** `content/video/<slug>/` (the transcript, the plan, the clips and each clip's check result) and `state/content-kit.json`. The recording itself is never changed.
 - **Voice rules.** Only words you said can be kept. Lines may be reordered. Words are never joined into a sentence you did not say.
-- **Prereqs.** Python. ffmpeg for any cut, and faster-whisper for words with times and captions. Both are free, and the machine check names the one command that installs each. Without them the skill still does the paper edit and says no clip was made.
+- **Prereqs.** Python. ffmpeg for any cut, and faster-whisper for words with times and captions. Both are free. The Windows installer and the start file offer them, and the machine check names the one command that brings each. Without them the skill still does the paper edit and says no clip was made.
 - **When to run.** When you have a recording and want something you can post from it.
 - **Follow-up.** `content-repurposer` for the caption and the post that go with a clip. Graphics, music and stock footage are not built here. No dedicated slash command.
 

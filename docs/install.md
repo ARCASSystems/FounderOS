@@ -16,7 +16,7 @@ One file, a double-click, and a few clicks. The gentlest path there is.
 
 **Best for:** Anyone who wants to own the system with nothing new installed beyond Python. Anyone who does not have git and does not want to think about it.
 
-**Requirements:** Claude Code with a paid Claude plan (Pro, Max, Team or Enterprise - it does not run on the free plan), and Python 3.11+. The installer does not install either of them. The setup wizard asks one question first (are you 18 or over), then checks Python before the interview starts, and tells you plainly if it is missing. After you install Python, close Claude Code completely and open the folder again: an app that was already open cannot see a program installed after it started.
+**Requirements:** Claude Code with a paid Claude plan (Pro, Max, Team or Enterprise - it does not run on the free plan), and Python 3.11+. The Windows installer offers Python when it is missing, with the box already ticked. On a Mac the start file offers it. Neither installs Claude Code. The setup wizard asks one question first (are you 18 or over), then checks Python before the interview starts, and offers to get it if it is missing. After Python goes in, close Claude Code completely and open the folder again: an app that was already open cannot see a program installed after it started.
 
 **What to download:**
 
@@ -33,7 +33,8 @@ Both installers are new and not signed yet, so your computer warns you before it
 1. Download the installer. Your browser may say the file is not commonly downloaded. Choose **Keep** (in Edge: the three dots next to the file, **Keep**, then **Keep anyway**).
 2. Double-click it. Windows shows "Windows protected your PC": click **More info**, then **Run anyway**. If Windows says Smart App Control blocked it, there is no Run anyway button. Use the ZIP and the desktop-app route below instead.
 3. Click through. The folder goes to `C:\Users`, inside your own user folder, and you can pick another place. The installer writes only into an empty or new folder, never into one that already has files in it, and never into a network folder whose path starts with `\\`. It needs no administrator password.
-4. Leave **Open Founder OS now** ticked and click **Finish**. The first window opens (the last step below). A **Founder OS** shortcut is on your Desktop and in the Start menu for next time.
+4. When a free tool is missing, one page of tick boxes offers it. See [The free tools](#the-free-tools-python-ffmpeg-and-faster-whisper) below. Leave ticked what you want and click **Install**.
+5. Leave **Open Founder OS now** ticked and click **Finish**. The first window opens (the last step below). A **Founder OS** shortcut is on your Desktop and in the Start menu for next time.
 
 **Steps on a Mac:**
 
@@ -55,6 +56,25 @@ Not yet run by us on a real Mac: the package's double-click, its warning, and th
      - **Picking again.** Delete `state/onboarding.json` and double-click the start file.
      - **A key instead of a subscription.** Each tool asks for it at its own sign-in. Keys for the things you connect later (a messaging bot, a voice service) go in the `.env` file in this folder, which you type into yourself. Never paste a key into the chat.
      - **Not yet run by us:** the Mac boxes on a real Mac, and setup inside Codex or Gemini CLI. On Windows the routes the start file takes are covered by tests, with the window itself replaced by a stand-in, and the window has been drawn and checked. Nobody has clicked through it on a fresh laptop yet. The Mac file's own logic runs on a real Mac in our checks, with a stand-in answering in place of Apple's boxes.
+
+### The free tools: Python, ffmpeg and faster-whisper
+
+Founder OS can get three free tools for you. It offers only the ones that are missing, and gets nothing you did not say yes to.
+
+| Tool | What it is for | Windows download | Where it comes from |
+|---|---|---|---|
+| Python | Runs the Founder OS scripts. You need this one. | About 33 MB | python.org |
+| ffmpeg | Cuts and joins video clips | About 119 MB | The builder ffmpeg.org links to, on GitHub |
+| faster-whisper | Writes down what you say, so clips follow your words and carry captions | About 87 MB, and about 486 MB more the first time you make captions | PyPI, then Hugging Face for the speech model |
+
+- **Where you are asked.** The Windows installer has a page of tick boxes. After that, and on a Mac, the start file opens one window when something is missing. Setup and "update Founder OS" ask too.
+- **What is checked.** Every address, version and checksum is in `scripts/tools.json`. A file that does not match its checksum is deleted and nothing in it runs.
+- **Where they go.** Python installs for your Windows user only, adds itself to your PATH and needs no administrator password. The two video tools go in one folder, `.founder-os/tools` inside your own user folder, and change nothing else. Delete that folder and they are gone.
+- **If a download fails,** Founder OS still installs and opens. It says what did not arrive and offers it again next time.
+- **If you said no and want to be asked again,** delete `state/tools-offer.json` in your Founder OS folder and double-click the start file. For the video tools you can also ask Founder OS for a clip.
+- **Captions on some Windows computers** need one more thing, Microsoft's free Visual C++ runtime. Many computers already have it. When yours does not, Founder OS says so and gives you Microsoft's address. That one asks for an administrator's yes.
+- **On a Mac** Python comes in Apple's own installer, about 75 MB, which asks for your Mac password. ffmpeg comes through [Homebrew](https://brew.sh) and only when Homebrew is already there. faster-whisper needs a Mac with an Apple chip. Not yet run by us on a real Mac by hand.
+- **On Linux** your own package tool brings Python and ffmpeg. faster-whisper comes with `python3 scripts/get_tools.py get words`.
 
 First-run notes, so nothing surprises you:
 

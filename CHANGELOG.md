@@ -2,6 +2,18 @@
 
 All notable releases. Format follows the user-value-first commit naming rule (`rules/commit-naming.md`).
 
+## Unreleased
+
+The installer gets the free tools for you. The pack is `updates/1.60.0-tools-in-the-installer.md`.
+
+- **Tick boxes in the Windows installer.** When Python, ffmpeg or faster-whisper is missing, one page offers it, already ticked, with what it is for and how big the download is. No administrator password. You can skip part way.
+- **The same offer when you only update.** The start file opens one small window when something is missing, and "update Founder OS" asks as well. A no is remembered.
+- **Checked before it is used.** Every address, version and checksum is in one file, `scripts/tools.json`. A file that does not match is deleted and nothing in it runs.
+- **A failed download never fails the install.** Founder OS goes in, says in plain words what did not arrive, and offers it again.
+- **Setup no longer sends you away to install things.** It offers to get Python, ffmpeg and faster-whisper, and the video kit sees them without closing the app.
+- **On a Mac** the start file offers Python through Apple's own installer, which asks for your Mac password. ffmpeg comes through Homebrew when it is there. Not yet run by us on a real Mac by hand.
+- **One known gap.** On a Windows computer without Microsoft's Visual C++ runtime, captions need that first. Founder OS says so and gives the address.
+
 ## v1.59.0 - 2026-12-23
 
 [Plan one feasible action per venture](docs/founder-work.md). Carry a specific rehearsal correction into field work, review stated objections and keep content direction separate by format. Check a saved lesson against its source. [Preview a private export](docs/owner-recovery.md) and verify recovery in a new folder.
