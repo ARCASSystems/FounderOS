@@ -393,6 +393,18 @@ Write `REMOTE_VERSION` (plus a trailing newline) to the local `VERSION` file.
 
 When `LOCAL_VERSION` was `unknown`, this is the step that repairs the marker. Say so in one line rather than letting it pass silently: `Your install now records its version again, so future updates can tell what you have.`
 
+### Step 9.5. Offer the free tools that are missing
+
+Someone who updates never sees the installer, and its tick boxes are where a new install is offered these. So offer them here, once.
+
+1. Run `python scripts/get_tools.py check --json` (with the Python spelling this install uses). It only looks. If the file is not there or it fails, skip this step and say nothing.
+2. Keep the tools whose `state` is `missing`, and drop any that `said_no` in `state/tools-offer.json` already names. Nothing left means skip silently.
+3. Ask one question, in plain words, with the size from the line `python scripts/get_tools.py check` prints: "To make video clips, Founder OS uses ffmpeg, which cuts them, and faster-whisper, which writes captions. [Name the ones missing] is not on this computer. Shall I get it?" When their `os-config.yaml` turns the content module off, skip the question.
+4. **On a yes:** `python scripts/get_tools.py get ffmpeg words`, with only the ones they said yes to. Run it in the background and wait. Pass on in one sentence anything it says did not arrive. It never stops the update.
+5. **On a no:** remember it, so the start file does not ask again. On Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/get-tools.ps1 -SaidNo ffmpeg,words`. On a Mac: `bash scripts/get-tools.sh said-no ffmpeg words`.
+
+Never run a `get` without a yes given in this session.
+
 ### Step 10. Clean up and report
 
 Delete `state/.update-staging/<ts>/` - Step 8.5 was the last reader. The backup and both manifests stay (they are what `rollback` runs on).

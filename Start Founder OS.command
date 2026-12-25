@@ -4,7 +4,8 @@
 # What it does: opens your AI tool in this folder (Claude Code, unless you
 # pick Codex or Gemini CLI in the first box). On a fresh install it starts
 # the setup wizard for you. After that it just opens your OS.
-# It installs nothing and sends nothing anywhere.
+# When a free tool Founder OS uses is missing, it offers to get it for you.
+# It installs nothing you did not say yes to and sends nothing anywhere.
 #
 # First run on a Mac: if macOS blocks this file because it cannot verify the
 # developer, open System Settings > Privacy & Security, click Open Anyway, and
@@ -93,6 +94,56 @@ if [ -s "$answers" ]; then
   esac
 fi
 
+# The free tools: Python runs the Founder OS scripts, and ffmpeg and
+# faster-whisper make video clips. One box offers what is missing. It comes up
+# again only while something is missing that you have not said no to:
+# state/tools-offer.json keeps your answer, and "settled" in it means there is
+# nothing left to ask. This sits before the search for your AI tool, so someone
+# who uses the desktop app is offered them too.
+#
+# On a Mac without Apple's developer tools, /usr/bin/python3 is not Python. It
+# is a stand-in that opens Apple's "install the command line developer tools"
+# window the moment anything runs it. So on a Mac the /usr/bin copies are tried
+# only when xcode-select reports the tools are installed.
+mac_no_dev_tools=""
+if [ "$(uname -s)" = "Darwin" ] && ! xcode-select -p >/dev/null 2>&1; then
+  mac_no_dev_tools="1"
+fi
+find_python() {
+  py_ok=""
+  hash -r 2>/dev/null || true
+  for py in python3 python; do
+    py_path="$(command -v "$py" 2>/dev/null)" || continue
+    case "$py_path" in
+      /usr/bin/*) [ -z "$mac_no_dev_tools" ] || continue ;;
+    esac
+    if "$py_path" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' >/dev/null 2>&1; then
+      py_ok="1"
+      return 0
+    fi
+  done
+}
+find_python
+if [ -f "scripts/get-tools.sh" ] && [ "${FOUNDER_OS_NO_FORM:-}" != "1" ] \
+   && { [ -z "$py_ok" ] || ! grep -q '"settled":true' "state/tools-offer.json" 2>/dev/null; }; then
+  echo "Looking for the free tools Founder OS uses."
+  bash "scripts/get-tools.sh" ask
+  find_python
+  echo ""
+fi
+if [ -z "$py_ok" ]; then
+  echo "One heads-up: Python 3.11 or newer was not found on this machine."
+  echo "Founder OS scripts need it. To be offered it again, delete the file"
+  echo "state/tools-offer.json in this folder and double-click this file again."
+  echo "Or get it yourself, free: https://www.python.org/downloads/"
+  if [ -n "$mac_no_dev_tools" ]; then
+    echo "If macOS offers to install developer tools instead, you can say no."
+    echo "Founder OS does not need them."
+  fi
+  echo "You can continue now - the setup wizard will remind you before it starts."
+  echo ""
+fi
+
 tool_name=""
 tool_page=""
 if [ "$os_tool" = "codex" ]; then
@@ -147,41 +198,6 @@ if [ -z "$os_tool" ] && ! command -v claude >/dev/null 2>&1; then
   open "https://claude.com/download" 2>/dev/null || true
   read -r -p "Press Enter to close this window..."
   exit 1
-fi
-
-# Early heads-up only: Python 3.11+ check. The setup wizard runs the real
-# preflight. This just saves you a surprise later.
-#
-# On a Mac without Apple's developer tools, /usr/bin/python3 is not Python. It
-# is a stand-in that opens Apple's "install the command line developer tools"
-# window the moment anything runs it. Probing it here would throw that window
-# at the founder for a check that is only a heads-up, so on a Mac the /usr/bin
-# copies are tried only when xcode-select reports the tools are installed.
-mac_no_dev_tools=""
-if [ "$(uname -s)" = "Darwin" ] && ! xcode-select -p >/dev/null 2>&1; then
-  mac_no_dev_tools="1"
-fi
-py_ok=""
-for py in python3 python; do
-  py_path="$(command -v "$py" 2>/dev/null)" || continue
-  case "$py_path" in
-    /usr/bin/*) [ -z "$mac_no_dev_tools" ] || continue ;;
-  esac
-  if "$py_path" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' >/dev/null 2>&1; then
-    py_ok="1"
-    break
-  fi
-done
-if [ -z "$py_ok" ]; then
-  echo "One heads-up: Python 3.11 or newer was not found on this machine."
-  echo "Founder OS scripts need it. Install it from python.org (free):"
-  echo "  https://www.python.org/downloads/"
-  if [ -n "$mac_no_dev_tools" ]; then
-    echo "Use the python.org installer. If macOS offers to install developer tools"
-    echo "instead, you can say no - Founder OS does not need them."
-  fi
-  echo "You can continue now - the setup wizard will remind you before it starts."
-  echo ""
 fi
 
 # A finished OS opens. An interrupted setup resumes where it stopped. A fresh
