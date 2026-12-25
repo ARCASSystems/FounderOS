@@ -128,6 +128,7 @@ SHIPPED_SCRIPTS=(
   check-voice-ready.py check_download_links.py claims_check.py connect.py content_kit.py
   artifact_review.py cockpit_review.py review_page.py work_profile.py buyer_journey.py founder_work.py owner_archive.py
   deliverable_gate.py employee_verdict.py entity_check.py flat_yaml.py
+  get-tools.ps1 get-tools.sh get_tools.py tools.json
   hooks/dispatch.py install-git-hooks.sh list-brands.py log-archive.py
   memory-diff.py menu.py observation-rollup.py open_folder.py pitch_deck.py
   private-name-patterns.txt.template query.py register_census.py
@@ -569,7 +570,7 @@ if [[ ${#KEPT[@]} -gt 0 ]]; then
 fi
 echo "To remove your data too, delete that folder yourself - this script never does."
 echo ""
-echo "Two things outside this folder were not touched. Remove them by hand if you"
+echo "These things outside this folder were not touched. Remove them by hand if you"
 echo "want them gone:"
 echo "  1. ~/.claude/CLAUDE.md - setup added a short Founder OS block there (who you"
 echo "     are, how you like answers). Open the file and delete everything from the"
@@ -581,6 +582,11 @@ echo "     The rest of the file is yours; leave it as it is."
 echo "  2. The memory Claude Code keeps for this folder: the folder under"
 echo "     ~/.claude/projects/ whose name ends in -$(basename "$TARGET" | sed 's/[^A-Za-z0-9]/-/g'),"
 echo "     with a memory/ folder inside. Delete that memory/ folder."
+if [ -d "$HOME/.founder-os/tools" ]; then
+  echo "  3. ~/.founder-os/tools - the video tools Founder OS fetched for you."
+  echo "     Delete that folder. If you also had it get Python, remove Python the"
+  echo "     way you remove any other program."
+fi
 echo ""
 echo "Plugin path: if you installed via the Claude Code plugin marketplace, also run"
 echo "  /plugin uninstall founder-os"
