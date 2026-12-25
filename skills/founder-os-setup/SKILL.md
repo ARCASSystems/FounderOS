@@ -13,6 +13,8 @@ mcp_requirements: []
 
 Runs on: local-writes - creates or edits files in your OS folder; needs an agent with write access.
 
+For a short first action without full installation, use docs/first-month.md and the first session in docs/founder-work.md. Confirm the adult check before starting. Offer one missing choice at a time with AskUserQuestion when available, or take a combined brief. Preserve saved progress. Never mark the full wizard complete for a trial.
+
 ## Already set up? Check this before anything else
 
 This skill also fires on everyday questions like "what do I do" and "how does this work". On an install that is already set up, those are questions, not a request to start over. Read the install's state first, in this order (the same order `/setup` uses):

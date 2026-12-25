@@ -242,7 +242,87 @@ def learn(business, active, job, today):
     return valid, stale
 
 
-def plan(args, path):
+# The assistant asks these in the host's choice control. No new setup state.
+CHOICES = {
+    "buyers": "Learn about a buyer's last problem",
+    "practice": "Rehearse a difficult conversation",
+    "content": "Prepare a post, carousel or video",
+    "delivery": "Check a promise to an existing buyer",
+}
+EVIDENCE = {
+    "buyers": "A dated buyer conversation and actual workaround. A draft alone earns no milestone.",
+    "practice": "Compare two attempts against one correction. Record field evidence separately.",
+    "content": "Review one draft. Count a qualified response separately if one arrives.",
+    "delivery": "Compare what the buyer received with the agreed acceptance criteria.",
+}
+
+
+def guide(result):
+    """One next choice, derived from existing approved records on every read."""
+    result.update(choices=CHOICES, saved=False)
+    step = result["step"]
+    if step == "ask-capacity":
+        result["prompt"] = dict(field="priority", ask="Who are you helping and what would help them today?")
+        result["remaining"] = [
+            dict(field="minutes", ask="How many minutes do you have today?", options=[10, 15, 30, 60]),
+            dict(field="committed", ask="How many are already promised elsewhere?"),
+            dict(field="budget", ask="What spending limit should we respect?", options=["No spend", "Set a limit"]),
+            dict(field="blocker", ask="What is in the way?", options=list(MOVES)),
+        ]
+    elif step == "decide":
+        result["prompt"] = dict(field="choice", ask=result["action"], options=["keep", "change", "stop"])
+    elif step == "choose-job":
+        result["prompt"] = dict(field="job", ask=result["action"], options=list(CHOICES))
+    elif step == "discovery":
+        result["starter"] = "Can you walk me through the last time this happened? What did you do next?"
+    elif step == "access":
+        result["starter"] = "Who already sees this problem and could introduce you to someone affected?"
+    elif step == "sample":
+        result["prompt"] = dict(field="lines", ask="Which real question or incident can we share publicly?")
+    if step == "review-buyer":
+        result["evidence"] = "Check the dated source for this step. " + result["action"]
+    elif step in MOVES or step == "sample":
+        result["evidence"] = EVIDENCE[result["job"]]
+    return result
+
+
+def sample(fmt, brief, preferences):
+    """Assemble approved copy in memory. Keep private direction outside public copy."""
+    if (not isinstance(brief, dict) or set(brief) != {"lines", "cleared"}
+            or brief["cleared"] is not True or not isinstance(brief["lines"], list)
+            or not 2 <= len(brief["lines"]) <= 12):
+        raise ValueError("Use 2 to 12 reviewed lines and confirm clearance for this draft.")
+    lines = brief["lines"]
+    if any(not isinstance(line, str) or not line.strip() or len(line) > 600
+           or re.search(r"<\s*/?\s*private\b", line, re.I) for line in lines):
+        raise ValueError("Use only short, public lines.")
+    result = dict(copy="\n\n".join(lines), published=False, format=fmt,
+                  review="Check claims, rights and the intended audience before any separate publication.")
+    if fmt == "post":
+        return result
+    if fmt not in {"video", "carousel"}:
+        raise ValueError("Choose post, carousel or video for a portable sample.")
+    frames = []
+    for number, line in enumerate(lines, 1):
+        if number == 1:
+            visual = "Open with the question or scene in the first line."
+        elif number == len(lines):
+            visual = "Return to the speaker or close with a text card."
+        else:
+            visual = "Demonstrate this step with a cleared example or use a plain text card."
+        if fmt == "carousel":
+            frames.append(dict(panel=number, copy=line, visual=visual))
+        else:
+            frames.append(dict(shot=number, spoken=line, caption=line, visual=visual, source_time=None))
+    result["panels" if fmt == "carousel" else "shots"] = frames
+    result["editor"] = preferences.get("tools", "Portable handoff")
+    if fmt == "video":
+        result["edit"] = "Record one take per shot. Check timing against the recording and review captions aloud."
+        result["rendered"] = False
+    return result
+
+
+def plan(args, path, trial=None):
     active, test, decision = state(buyers.read(path))
     business, today = args.business, date.today().isoformat()
     old = legacy(business)
@@ -270,7 +350,9 @@ def plan(args, path):
     if test and test.get("due") and test["due"] <= today:
         return answer("ask-result", "Ask what actually happened against the original target. Leave the decision open.")
 
-    capacity = latest("capacity")
+    if decision and decision["choice"] == "stop" and not test and not args.job and not args.buyer:
+        return answer("paused", "This venture was stopped. Ask before proposing another experiment.")
+    capacity = trial or latest("capacity")
     if capacity and capacity["until"] >= today:
         available = max(0, capacity["minutes"] - capacity["committed"])
         out.update(priority=capacity["priority"], limits=capacity["budget"], minutes=min(15, available))
@@ -280,13 +362,15 @@ def plan(args, path):
     job = args.job or ("buyers" if args.buyer else
                        "practice" if blocker in ("practice", "confidence") else
                        blocker if blocker in ("content", "delivery") else "buyers")
+    out["job"] = job
     if args.buyer and job != "buyers":
         raise ValueError("Use a single buyer only for the buyers job.")
     report = None
     if args.buyer:
         report, _ = buyers.preview(ROOT, business, args.buyer)
         current = report["current"]
-        reason = next((r for r in reversed(current) if r["kind"] in ("decline", "objection")), {})
+        reason = report["open_reason"] or {}
+        out["revisions_to_review"] = report["unclassified"]
         category = reason.get("reason", "unknown")
         out["lesson"] = dict(reason=category, source=reason.get("source"), experiment=LESSONS[category])
         if reason:
@@ -296,7 +380,7 @@ def plan(args, path):
             return answer("closed", "No follow-up. Review only the evidence already supplied.")
     if capacity and out["minutes"] < 5:
         return answer("defer", "No five-minute window remains. Protect existing commitments and revisit availability.")
-    if not capacity and not args.job and not test and not args.buyer:
+    if not capacity and (args.start or not args.job) and not test and not args.buyer:
         return answer("ask-capacity", "What time remains after commitments, what is the spending limit and what is blocked?")
     if test:
         return answer("continue-test", "Work only on the agreed test. Keep the original target and ask for the result.",
@@ -344,7 +428,8 @@ def plan(args, path):
             skills += ("unit-economics",)
         out["milestones"] = report["milestones"]
         return answer("review-buyer", report["next_check"], skills)
-    return answer(blocker or "discovery", MOVES.get(blocker, MOVES["discovery"]), skills)
+    move = blocker if blocker in {"access", "knowledge", "offer", "time", "discovery"} else "discovery"
+    return answer(move, MOVES[move], skills)
 
 
 def main():
@@ -352,6 +437,9 @@ def main():
     parser.add_argument("business")
     parser.add_argument("--job", choices=JOBS)
     parser.add_argument("--buyer")
+    parser.add_argument("--start", action="store_true", help="Read the next setup question or action")
+    parser.add_argument("--trial", action="store_true", help="Use session-only capacity JSON on stdin with --start")
+    parser.add_argument("--sample", action="store_true", help="Assemble reviewed content from JSON on stdin")
     parser.add_argument("--format", choices=work_profile.FORMATS, default="post")
     parser.add_argument("--skill", choices=DRILLS, default="discovery")
     parser.add_argument("--local-kit", action="store_true")
@@ -365,12 +453,31 @@ def main():
         if args.confirm is not None and not args.add:
             parser.error("Confirm requires --add.")
         if args.add:
-            if args.job or args.buyer or args.local_kit:
+            if args.job or args.buyer or args.local_kit or args.start or args.trial or args.sample:
                 parser.error("Use a separate command to read a plan.")
             event = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
             result = record(args.business, path, event, args.confirm)
         else:
-            result = plan(args, path)
+            if args.sample and (args.job != "content" or args.trial):
+                parser.error("Use --sample with --job content and without --trial.")
+            trial = None
+            if args.trial:
+                if not args.start:
+                    parser.error("A trial requires --start.")
+                limits = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
+                if not isinstance(limits, dict) or set(limits) != set(FIELDS["capacity"].split()):
+                    parser.error("Trial requires " + FIELDS["capacity"])
+                trial = dict(kind="capacity", id="trial", date=date.today().isoformat(), **limits)
+                check(trial)
+            result = plan(args, path, trial)
+            if args.start:
+                guide(result)
+            if args.sample and result["step"] == "sample":
+                brief = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
+                result["sample"] = sample(args.format, brief, result["preferences"])
+                result.pop("prompt", None)
+                result["action"] = "Review the draft and flag one change to keep or discard."
+                result["saved"] = False
         print(json.dumps(result, indent=2))
     except (OSError, ValueError, RuntimeError, ImportError) as exc:
         parser.error(str(exc))

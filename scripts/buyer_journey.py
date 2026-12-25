@@ -12,7 +12,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 KINDS = {"start", "lead", "conversation", "decline", "opt_out", "permission",
          "offer", "accepted", "payment", "refund", "delivered", "reported",
-         "objection", "decision", "observation", "hypothesis", "rejected", "correction"}
+         "classify", "objection", "decision", "observation", "hypothesis", "rejected", "correction"}
 ORDER = {"offer", "accepted", "payment", "refund", "delivered"}
 CASH = {"payment", "refund"}
 
@@ -43,7 +43,10 @@ def validate(event):
         required.add("reason")
         if event["reason"] not in ("price", "timing", "authority", "fit", "trust", "unknown"):
             raise ValueError("Use the buyer's stated reason or unknown.")
-    if kind in ORDER:
+    if kind == "classify" or (kind == "offer" and "purchase" in event):
+        required.add("purchase")
+        slug(event.get("purchase"))
+    if kind in ORDER or kind == "classify":
         required.add("order")
         slug(event.get("order"))
     if kind in CASH:
@@ -85,20 +88,33 @@ def summarize(events):
     current = sorted((e for key, e in by_id.items() if key not in replaced),
                      key=lambda e: e["date"])
     dates, orders, receipts = {}, {}, set()
+    accepted, assignments = [], {}
+    open_reason = None
+    latest_terms = None
     for e in current:
         kind, day = e["kind"], e["date"]
         if kind == "start" and kind in dates:
             raise ValueError("Correct the existing start before changing the baseline.")
         if kind == "offer" and "opt_out" in dates:
-            raise ValueError("Respect the opt-out. Do not record a new offer for this contact.")
+            raise ValueError("Respect the decline or opt-out. Do not record a new offer for this contact.")
         if kind == "offer" and "permission" not in dates:
             raise ValueError("Confirm permission first. Keep internal drafts out of offers.")
+        if kind in {"objection", "decline"}:
+            open_reason = e
+        if kind == "classify":
+            key = e["order"]
+            if key not in orders or key in assignments:
+                raise ValueError("Classify an existing unassigned revision once. Correct a prior classification first.")
+            assignments[key] = e["purchase"]
         if kind in ORDER:
             key = e["order"]
             if kind == "offer":
                 if key in orders:
                     raise ValueError("Use a distinct order alias for each offer revision.")
                 orders[key] = {"net_minor": 0, "currency": None, "offered": day}
+                if "purchase" in e:
+                    assignments[key] = e["purchase"]
+                latest_terms = key
             order = orders.get(key)
             if not order or (kind not in {"offer", "accepted"} and "accepted" not in order):
                 raise ValueError("Link evidence to the actual offered and accepted revision first.")
@@ -106,6 +122,9 @@ def summarize(events):
                 if kind in order:
                     raise ValueError("Already recorded for this order.")
                 order[kind] = day
+                if kind == "accepted":
+                    accepted.append(key)
+                    open_reason = None
             if kind in CASH:
                 receipt = e["source"].strip().casefold()
                 if receipt in receipts or order["currency"] not in (None, e["currency"]):
@@ -121,32 +140,60 @@ def summarize(events):
                     order.setdefault("first_retained", day)
         dates.setdefault(kind, day)
 
-    payments = sorted(o["first_retained"] for o in orders.values() if o["net_minor"] > 0)
+    # A quote revision identifies terms. Only a separate purchase proves repeat business.
+    # Keep old ledgers readable. The first acceptance is a baseline, never infer a
+    # second purchase just because the next revision has another alias.
+    purchases, unclassified = {}, []
+    for index, key in enumerate(accepted):
+        revision = orders[key]
+        purchase = assignments.get(key, key if index == 0 else None)
+        revision["purchase"] = purchase
+        if purchase is None:
+            unclassified.append(key)
+            continue
+        group = purchases.setdefault(purchase, {"retained": [], "currency": None})
+        group["current"] = key
+        if revision["currency"]:
+            if group["currency"] not in (None, revision["currency"]):
+                raise ValueError("Reconcile conflicting currencies within a purchase.")
+            group["currency"] = revision["currency"]
+        if revision["net_minor"] > 0:
+            group["retained"].append(revision["first_retained"])
+
+    payments = sorted(min(g["retained"]) for g in purchases.values() if g["retained"])
+    # A checked balance still proves a paying buyer while the order count is unknown.
+    retained = [o["first_retained"] for o in orders.values() if o["net_minor"] > 0]
+    if retained and not payments:
+        payments.append(min(retained))
+    delivered = sum("delivered" in orders[g["current"]] for g in purchases.values())
     milestones = dict(first_conversation=dates.get("conversation"), first_offer=dates.get("offer"),
-                      first_payment=payments[0] if payments else None,
+                      first_payment=min(retained, default=None),
                       repeat_payment=payments[1] if len(payments) > 1 else None)
     start = dates.get("start")
     elapsed = {key: (date.fromisoformat(day) - date.fromisoformat(start)).days
                if start and day and day >= start else None for key, day in milestones.items()}
     if "opt_out" in dates or "decline" in dates:
         action = "No follow-up. Respect the contact restriction."
+    elif unclassified:
+        action = "Check which accepted revisions belong to the same purchase before counting repeat business."
+    elif any("delivered" not in orders[g["current"]] for g in purchases.values()):
+        action = "Check delivery commitments and receipts against the accepted terms."
+    elif latest_terms and "accepted" not in orders[latest_terms]:
+        action = "Review the open offer and check objections and what the buyer actually agreed to."
+    elif any(not g["retained"] for g in purchases.values()):
+        action = "Reconcile actual receipts and refunds before counting a payment."
+    elif purchases:
+        action = "Review the buyer's result and any evidence of a new need."
     elif "conversation" not in dates:
         action = "Identify a reachable buyer and learn about a recent problem."
     elif "permission" not in dates:
         action = "Review the problem and check permission before a commercial ask."
-    elif "offer" not in dates:
-        action = "Compare the workaround and constraints before drafting a scope."
-    elif "accepted" not in dates:
-        action = "Check objections and what the buyer actually agreed to."
-    elif any("accepted" in o and "delivered" not in o for o in orders.values()):
-        action = "Check delivery commitments and receipts against the accepted terms."
-    elif not payments:
-        action = "Reconcile actual receipts and refunds before counting a payment."
     else:
-        action = "Review the buyer's result and any evidence of a new need."
+        action = "Compare the workaround and constraints before drafting a scope."
     return dict(current=current, superseded=sorted(replaced), orders=orders,
                 milestones=milestones, days_from_start=elapsed, retained_orders=len(payments),
-                next_check=action)
+                next_check=action, open_reason=open_reason, delivered_orders=delivered,
+                unclassified=unclassified)
 
 
 def read(path):
@@ -166,6 +213,10 @@ def preview(root, business, buyer, event=None):
     if event is not None:
         validate(event)
         if event not in rows:
+            # A declined contact can have older imported offers. Keep that history readable.
+            if event["kind"] == "offer" and any(
+                    r["kind"] in {"opt_out", "decline"} for r in existing["current"]):
+                raise ValueError("Contact is closed. Do not add an offer.")
             rows.append(event)
             changed = True
     report = summarize(rows) if changed else existing
@@ -217,7 +268,7 @@ def business_summary(root, business):
     """Aggregate one authorized business, withholding names, amounts and note contents."""
     folder = record_path(root, business, "sample").parent
     totals = dict(buyer_records=0, with_conversation=0, with_offer=0,
-                  paid_buyers=0, repeat_buyers=0, retained_orders=0, delivered_orders=0)
+                  paid_buyers=0, repeat_buyers=0, retained_orders=0, delivered_orders=0, revisions_to_review=0)
     first = dict(first_conversation=None, first_offer=None, first_payment=None, repeat_payment=None)
     receipts = set()
     if folder.exists():
@@ -240,7 +291,8 @@ def business_summary(root, business):
             totals["paid_buyers"] += int(bool(times["first_payment"]))
             totals["repeat_buyers"] += int(bool(times["repeat_payment"]))
             totals["retained_orders"] += report["retained_orders"]
-            totals["delivered_orders"] += sum("delivered" in o for o in report["orders"].values())
+            totals["delivered_orders"] += report["delivered_orders"]
+            totals["revisions_to_review"] += len(report["unclassified"])
             for name, day in times.items():
                 if day and (not first[name] or day < first[name]):
                     first[name] = day

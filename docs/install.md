@@ -1,6 +1,10 @@
 # Install paths
 
+For a first buyer action with your own assistant, start with [your first 30 minutes](first-month.md). Chat works without installing anything. With folder access and Python, try the local guide in [founder work](founder-work.md). The installation routes below describe the Claude Code wizard.
+
 Four ways to install FounderOS, plus Cowork as a companion once one of them is in place. The download (Path 0) needs no Git and no terminal and comes first. Pick whichever matches how you work. None of them lock you in - if you outgrow one path, you can move to another without losing your data.
+
+**Updating a folder with custom skills?** The local refresh compares native copies with the fingerprints it previously saved in `state/skills-copies.json`. For an old list of names it checks each listed folder against the original v1.59.0 release. It leaves changed, unlisted and unverified folders alone. A warning means your native copy may still use older instructions. Compare the named folder in `.claude/skills/` with its source in `skills/`. Keep your version, or after reviewing the differences move it to a safe location and run `python scripts/skills_sync.py --apply` again to install a new managed copy. Ask before moving any founder files. Verified previous copies move to `state/skill-backups/`. To recover one, preserve the current folder first, then copy the chosen backup into the original location and review the changes.
 
 **Stuck?** Start with [troubleshooting.md](troubleshooting.md). It lists what you might see (Python not found, a blocked Start file, an unknown command, a setup that stopped halfway) and what to do about each.
 

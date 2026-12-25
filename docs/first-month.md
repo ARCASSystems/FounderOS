@@ -12,6 +12,12 @@ For chat alone, give a compatible assistant this page and paste the following pr
 >
 > If I have an open test, compare my result with its original target and wait for my decision to keep, change or stop. Do not change the target. Until I confirm I know I can sell this activity in this market, stick to problem research and checking permission. No reservations, samples, test prices or commercial asks. Never infer a sale or payment. Do not invent facts. Show a draft only. Do not send, schedule or save anything. At the end, give me the short handoff below, leaving unknowns blank.
 
+## If your assistant can run local commands
+
+After the adult check, name one business. Try "I have 30 minutes for Orchard and 20 are already committed. No spending. Help me find out how shop managers handle a late delivery. Show me the first action before saving anything."
+
+Ask the assistant to follow [the local guide](founder-work.md#first-session-and-return). Choose a buyer conversation, rehearsal, content draft or delivery check. A chat-only assistant can ask the same questions here. Keep your own answer, skip an optional question or give one combined brief. Review one result before deciding whether to keep a preference or turn on a routine.
+
 ## Use the time on an outcome
 
 - **Minutes 0 to 5.** Pick the work and the person it should help. For example, "I want to learn why small shops miss deliveries." Identify a recent incident and how someone handled it.

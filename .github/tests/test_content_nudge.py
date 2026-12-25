@@ -55,6 +55,11 @@ class ContentNudgeTests(unittest.TestCase):
             "write a script for my next video",
             "what do I say on camera about this",
             "draft an instagram caption for this photo",
+            "Write a post about our API launch",
+            "Write a LinkedIn post about our API launch",
+            "Write a LinkedIn post about our database migration",
+            "Write me a 30-second script for Orchard",
+            "Turn this Python tutorial into a reel",
         ):
             with self.subTest(prompt=prompt):
                 note = ask(self.root, prompt)
@@ -87,6 +92,8 @@ class ContentNudgeTests(unittest.TestCase):
     def test_other_work_gets_no_note(self):
         for prompt in (
             "write a Python script that renames these files",
+            "Write a Python script to count LinkedIn posts",
+            "Make a POST request to the captions API",
             "why does this POST request fail",
             "make a POST endpoint for the form",
             "write the post-mortem for the outage",

@@ -22,13 +22,12 @@ Two jobs, matching the two ways a skill goes missing:
                 between source and copy.
 
 skills/ is the single source. The copy under .claude/skills/ is generated and
-gitignored. Never edit it: the next --apply overwrites it.
+gitignored. Edited or unverified copies are left in place for manual review.
 
 Invariants: standard library only (no PyYAML - the manifest is read by
 scripts/flat_yaml.py), no network, no API key. --check and --reachability write
-nothing. --apply writes only inside .claude/skills/, and only ever removes a
-directory it could have created itself: a plugin's skill or one you placed by
-hand is left alone.
+nothing. --apply writes native copies under .claude/skills/ and records their
+fingerprints under state/. It moves verified previous copies to state/skill-backups/.
 
 Usage:
   python scripts/skills_sync.py --reachability          # the real check
@@ -47,6 +46,7 @@ import json
 import os
 import re
 import shutil
+import tempfile
 import sys
 from pathlib import Path
 
@@ -54,13 +54,25 @@ REPO = Path(__file__).resolve().parents[1]
 MANIFEST = REPO / "skills" / "discoverable.yaml"
 DESC_LIMIT = 1024  # Claude Code rejects a longer description outright
 
-# Which folders in .claude/skills this script wrote. A release can promote a name
-# the founder already uses for a skill of their own, and an update must not replace
-# it. Copies made before the record existed can only be these names (1.54 to 1.57).
+# The v1.59.0 ZIP (845ad80) saved a list of names. Require both that list
+# and an exact match with the shipped skill tree before replacing a copy.
+# Reproduce with tree_digest on each discoverable skills/<name> in that ZIP.
+LEGACY_DIGESTS = {
+    "brain-log": "ec85a469567ee3129ac3a0bdf5836f6608abbb53343a922436f5858bd5a71217",
+    "catch-up": "0328890cc356b9d7677afa8ef8c9a7ee6558374143e0378e66609878bed7a9b1",
+    "content-start": "1ac864eb7486a257a4d09f6fd44f944498cd89086f74de713d68cbb5f4d57e7d",
+    "email-drafter": "b935bf863c5a74331eed4d4f755c52643d168977b50ad51f23c66a59a4f0e883",
+    "founder-next-move": "2f1911468eff5d1796c45076cce0b513a3f382f68d0ce68234ee540554a8c6e3",
+    "hire": "9c6c37ad858041633e995260d20f95346ff144b88983420a0af72ec02a92a154",
+    "meeting-prep": "6b330ca383e1e75b59fdf71446c4a3164901d58b4b1926aa388acc1645bfd9f4",
+    "pipeline-start": "94713112475967aabba3e6843a271656fb2d4d24c39c4e7b5ee782077125edfb",
+    "queue": "7c836f02effe516a427ad9076f0cb2be4118c457612366c8840070f1a781bf84",
+    "story-interview": "fa189a1f828ff15b11489b41653bb6009f13390e1643530fb93a52c0e80affa0",
+    "today": "62018345e965f3dbe077da18bdf04758f14feb7a822da5c686183a6a8733fb7e",
+    "unit-economics": "8efc2d7432fa4626d39f48f1312fab86ac8ad7cf0597fe8f6d29b5856af076ff",
+    "video-edit": "253899410e3b656c93f8aaf06af675d55a51bfeab5f929d2fb378bc24c14d244",
+}
 COPY_RECORD = Path("state") / "skills-copies.json"
-COPIED_BEFORE_RECORD = frozenset((
-    "today", "catch-up", "brain-log", "queue", "founder-next-move", "hire",
-    "unit-economics", "email-drafter", "meeting-prep"))
 
 
 def _flat_yaml():
@@ -116,9 +128,15 @@ def tree_digest(d: Path) -> str:
     """Content hash of a skill directory. Line endings are normalised: a Windows
     checkout flips CRLF and would otherwise report permanent false drift."""
     h = hashlib.sha256()
-    for f in sorted(p for p in d.rglob("*") if p.is_file()):
-        h.update(str(f.relative_to(d)).replace(os.sep, "/").encode())
-        h.update(f.read_bytes().replace(b"\r\n", b"\n"))
+    for f in sorted(d.rglob("*"), key=lambda p: p.relative_to(d).as_posix()):
+        name = f.relative_to(d).as_posix().encode()
+        h.update(len(name).to_bytes(8, "big") + name)
+        if f.is_dir():
+            h.update(b"D")
+        else:
+            data = f.read_bytes().replace(b"\r\n", b"\n")
+            h.update(b"F" + len(data).to_bytes(8, "big"))
+            h.update(data)
     return h.hexdigest()
 
 
@@ -180,13 +198,25 @@ def reachability(repo: Path = REPO) -> dict:
 
 # ----- checking the copy -----
 
-def our_copies(repo: Path = REPO) -> set[str]:
-    """Names of the folders in .claude/skills that this script may replace or remove."""
+def our_copies(repo: Path = REPO) -> dict[str, str]:
+    """Return expected fingerprints. Always verify the local tree before moving it."""
     try:
         saved = json.loads((repo / COPY_RECORD).read_text(encoding="utf-8"))
-        return set(COPIED_BEFORE_RECORD) | {n for n in saved if isinstance(n, str)}
-    except (OSError, ValueError, TypeError):
-        return set(COPIED_BEFORE_RECORD)
+    except (OSError, ValueError):
+        return {}
+    if isinstance(saved, list) and all(isinstance(n, str) for n in saved):
+        return {n: LEGACY_DIGESTS[n] for n in saved if n in LEGACY_DIGESTS}
+    if not isinstance(saved, dict):
+        return {}
+    return {name: value for name, value in saved.items()
+            if isinstance(value, str) and re.fullmatch("[a-f0-9]{64}", value)}
+
+
+def unchanged(folder, recorded):
+    return (folder.name in recorded and folder.is_dir()
+            and folder.resolve() == folder.absolute()
+            and not any(p.is_symlink() or p.resolve() != p.absolute() for p in folder.rglob("*"))
+            and tree_digest(folder) == recorded[folder.name])
 
 
 def check(repo: Path = REPO, manifest: dict | None = None,
@@ -223,7 +253,7 @@ def check(repo: Path = REPO, manifest: dict | None = None,
         if not dst.exists():
             drift.append(f"{name}: not in .claude/skills - the model cannot see it natively")
         elif tree_digest(src) != tree_digest(dst):
-            if name in ours:
+            if unchanged(dst, ours):
                 drift.append(f"{name}: the copy in .claude/skills differs from skills/{name}")
             else:
                 warnings.append(f"{name}: .claude/skills/{name} is your own skill, so it was left alone. "
@@ -231,7 +261,7 @@ def check(repo: Path = REPO, manifest: dict | None = None,
 
     if dst_root.exists():
         for d in sorted(p for p in dst_root.iterdir() if p.is_dir()):
-            if d.name not in wanted and d.name not in never:
+            if d.name not in wanted and d.name not in never and unchanged(d, ours):
                 drift.append(f"{d.name}: in .claude/skills but not in the manifest - orphan copy")
 
     # A same-named skill in the user directory is a second answer to the same question,
@@ -261,42 +291,70 @@ def apply(repo: Path = REPO, manifest: dict | None = None) -> list[str]:
     dst_root = repo / ".claude" / "skills"
     never = set(man.get("never_touch") or [])
     wanted = list(man.get("discoverable") or [])
+    for location in (dst_root, repo / COPY_RECORD, repo / "state/skill-backups"):
+        if location.resolve() != location.absolute():
+            raise ValueError("Use local skill and state folders without links.")
     dst_root.mkdir(parents=True, exist_ok=True)
     ours = our_copies(repo)
-    copies: set[str] = set()
+    copies: dict[str, str] = {}
     actions: list[str] = []
 
+    def preserve(folder):
+        base = repo / "state/skill-backups"
+        base.mkdir(parents=True, exist_ok=True)
+        target = Path(tempfile.mkdtemp(dir=base)) / folder.name
+        folder.rename(target)
+        actions.append(f"recovery copy: {target.relative_to(repo)}")
+        return target
+
     for name in wanted:
-        src = src_root / name
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name) or name in never:
+            continue
+        src, dst = src_root / name, dst_root / name
         if not (src / "SKILL.md").exists():
             actions.append(f"skipped {name} - no skills/{name}/SKILL.md")
             continue
-        dst = dst_root / name
-        if dst.exists():
-            if tree_digest(src) == tree_digest(dst):
-                copies.add(name)
-                continue
-            if name not in ours:
+        fingerprint = tree_digest(src)
+        if dst.exists() or dst.is_symlink():
+            if not unchanged(dst, ours):
                 actions.append(f"kept your own {name} - Founder OS did not write it")
                 continue
-            shutil.rmtree(dst)
-            actions.append(f"updated {name}")
-        else:
-            actions.append(f"added {name}")
-        shutil.copytree(src, dst)
-        copies.add(name)
+            if fingerprint == ours[name]:
+                copies[name] = fingerprint
+                continue
+        # Finish copying before moving any previous version out of the way.
+        with tempfile.TemporaryDirectory(dir=dst_root) as staging:
+            ready = Path(staging) / name
+            shutil.copytree(src, ready)
+            if tree_digest(ready) != fingerprint:
+                raise ValueError(f"Source changed while copying {name}. Try again.")
+            previous = None
+            if dst.exists():
+                if not unchanged(dst, ours):
+                    actions.append(f"kept your own {name} - changed during refresh")
+                    continue
+                previous = preserve(dst)
+            try:
+                ready.rename(dst)
+            except OSError:
+                if previous and not dst.exists():
+                    previous.rename(dst)
+                raise
+        actions.append(("updated " if previous else "added ") + name)
+        copies[name] = fingerprint
 
     for d in sorted(p for p in dst_root.iterdir() if p.is_dir()):
-        # Only ever removes a copy this script made. A plugin skill, or one the
-        # founder placed there, stays where it is.
-        if (d.name not in wanted and d.name not in never and d.name in ours
+        if (d.name not in wanted and d.name not in never and unchanged(d, ours)
                 and (src_root / d.name).exists()):
-            shutil.rmtree(d)
+            preserve(d)
             actions.append(f"removed {d.name} - no longer in the manifest")
 
     record = repo / COPY_RECORD
     record.parent.mkdir(parents=True, exist_ok=True)
-    record.write_text(json.dumps(sorted(copies)) + "\n", encoding="utf-8", newline="\n")
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=record.parent,
+                                     delete=False) as f:
+        f.write(json.dumps(copies, sort_keys=True) + "\n")
+    os.replace(f.name, record)
     return actions
 
 
@@ -509,8 +567,8 @@ def main(argv=None) -> int:
 
     if not errors and not drift:
         if not args.quiet_when_clean:
-            print(f"skills-sync: {count} skills promoted to native discovery, "
-                  f".claude/skills matches skills/", flush=True)
+            print(f"skills-sync: checked {count} native skill names. "
+                  + ("Review warnings below." if warnings else ".claude/skills matches skills/"), flush=True)
             for w in warnings:
                 print("  warn  " + w, flush=True)
         return 0

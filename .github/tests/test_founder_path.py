@@ -88,7 +88,7 @@ class FounderPath(unittest.TestCase):
         for bad in [dict(payment, id="copy"), dict(payment, id="copy", source="b", currency="EUR")]:
             with self.assertRaises(ValueError):
                 report(events + [bad])
-        events += [e("offer", "again", 9, order="b"), e("accepted", "renewal", 10, order="b"),
+        events += [e("offer", "again", 9, order="b", purchase="renewal"), e("accepted", "renewal", 10, order="b"),
                    e("payment", "second", 11, **dict(cash, order="b"))]
         self.assertEqual(report(events)["days_from_start"], dict(
             first_conversation=1, first_offer=3, first_payment=5, repeat_payment=10))
@@ -98,6 +98,45 @@ class FounderPath(unittest.TestCase):
         self.assertIn("No follow-up", report(events)["next_check"])
         with self.assertRaises(ValueError):
             report(events + [e("correction", "erase", 14, replaces="stop")])
+
+    def test_revisions_need_proof_of_a_distinct_purchase(self):
+        e, report = self.event, self.journey["summarize"]
+        cash = dict(minor=100, currency="USD", verified=True)
+        rows = [e("permission", "ok"), e("offer", "first", order="a"),
+                e("accepted", "yes", order="a"), e("payment", "one", order="a", **cash)]
+        self.assertIn("delivery", report(rows)["next_check"].lower())
+        rows += [e("offer", "amend", order="b"), e("accepted", "yes-two", order="b"),
+                 e("payment", "two", order="b", **cash)]
+        self.assertIsNone(report(rows)["milestones"]["repeat_payment"])
+        self.assertTrue(report(rows)["unclassified"])
+        tagged = rows + [e("classify", "link", order="b", purchase="a")]
+        self.assertEqual(report(tagged)["retained_orders"], 1)
+        self.assertFalse(report(tagged)["unclassified"])
+        self.assertEqual(report(rows + [e("classify", "distinct", order="b", purchase="new")])["retained_orders"], 2)
+        rows[4]["purchase"] = "a"
+        rows += [e("delivered", "done", order="b")]
+        self.assertIn("result", report(rows)["next_check"])
+        self.put("user/journeys/orchard/shop.json", json.dumps(rows))
+        totals = self.journey["business_summary"](self.root, "orchard")["counts"]
+        self.assertEqual((totals["retained_orders"], totals["repeat_buyers"], totals["delivered_orders"]), (1, 0, 1))
+        rows += [e("refund", "back", order="b", **cash)]
+        self.assertEqual(report(rows)["retained_orders"], 1)
+        rows += [e("refund", "back-two", order="a", **cash)]
+        self.assertEqual(report(rows)["retained_orders"], 0)
+
+    def test_open_offer_cannot_hide_unfulfilled_work_or_reopen_a_decline(self):
+        e, report = self.event, self.journey["summarize"]
+        rows = [e("permission", "ok"), e("offer", "terms", order="first"),
+                e("accepted", "yes", order="first"), e("offer", "later", order="second")]
+        self.assertIn("delivery", report(rows)["next_check"])
+        rows.append(e("decline", "no"))
+        self.assertIn("No follow-up", report(rows)["next_check"])
+        self.put("user/journeys/orchard/shop.json", json.dumps(rows))
+        unwanted = e("offer", "unwanted", order="third")
+        self.call("orchard", unwanted, error=True)
+        # A previously recorded contact after decline must remain inspectable.
+        self.put("user/journeys/orchard/shop.json", json.dumps(rows + [unwanted]))
+        self.assertIn("No follow-up", self.call("orchard")["next_check"])
 
     def test_business_summary_bounds_and_duplicate_receipts(self):
         e = self.event

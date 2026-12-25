@@ -123,6 +123,9 @@ class ExistingInstallTests(unittest.TestCase):
                 self.put("cadence/weekly-commitments.md", f"## Week of {heading}\n\n## Must Do\n- Call today\n")
                 out = self.run_tool("brain-snapshot", "--root", self.root, "--today", today.isoformat()).stdout
                 self.assertEqual("Call today" in out, shown, out[:400])
+                if heading == "2026-12-28":
+                    self.assertIn("## Upcoming week of 2026-12-28", out)
+                    self.assertNotIn("## This week (must do)\n- Call today", out)
 
     def test_a_port_in_use_is_reported(self):
         """Windows let a second queue start on the same port and then showed the first one."""

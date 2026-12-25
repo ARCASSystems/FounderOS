@@ -657,7 +657,10 @@ def cadence_freshness(root: Path, today: date) -> tuple[list[str], bool]:
             weekly_must_do_state = "[unavailable - weekly file unparsed]"
         else:
             delta = (today - week_date).days
-            if delta < -6:  # the coming week, planned a few days early, is current
+            if -6 <= delta < 0:
+                weekly_state = "upcoming"
+                weekly_must_do_state = "upcoming"
+            elif delta < -6:
                 weekly_state = "future"
                 weekly_must_do_state = "[unavailable - weekly file future]"
             elif delta > 6:
@@ -723,8 +726,10 @@ def build_snapshot(root: Path, today: date) -> str:
         out.extend(patterns)
         out.append("")
 
-    must = must_do(root) if current_week else []
-    out.append("## This week (must do)")
+    week = first_match_date(safe_read(root / "cadence/weekly-commitments.md"), WEEKLY_HEADER)
+    upcoming = week and 0 < (week - today).days <= 6
+    must = must_do(root) if current_week or upcoming else []
+    out.append(f"## Upcoming week of {week} (planned)" if upcoming else "## This week (must do)")
     if not must:
         out.append("[unavailable]")
     else:

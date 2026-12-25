@@ -2,6 +2,14 @@
 
 All notable releases. Format follows the user-value-first commit naming rule (`rules/commit-naming.md`).
 
+## Unreleased
+
+[Try a first action](docs/first-month.md) with your own assistant. Use your remaining time for a buyer question or a [content sample](skills/content-start/references/first-sample.md). Weekly plans show the upcoming week separately.
+
+[Review buyer evidence](skills/pipeline-start/references/buyer-evidence.md) before counting repeat purchases. Link amendments to the same purchase. Older histories flag unclear links for review. A resolved objection stops driving the next recommendation.
+
+[Update safely](docs/install.md) with a recovery copy for replaced skills. The refresh keeps edited and unverified folders in place.
+
 ## v1.59.0 - 2026-12-23
 
 [Plan one feasible action per venture](docs/founder-work.md). Carry a specific rehearsal correction into field work, review stated objections and keep content direction separate by format. Check a saved lesson against its source. [Preview a private export](docs/owner-recovery.md) and verify recovery in a new folder.

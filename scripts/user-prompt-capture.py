@@ -499,7 +499,7 @@ _CONTENT_VERB = (
     r"|script|record|film|shoot|plan|do|help me with)\b[^.?!\n]{0,80}?"
 )
 _CONTENT_PIECE = (
-    r"(?:reels?|tiktoks?|shorts|video scripts?|scripts? for (?:a|an|my|the|our) (?:\w+ ){0,2}(?:video|reel|short|camera)"
+    r"(?:\d+[ -](?:second|minute)s? scripts?|reels?|tiktoks?|shorts|video scripts?|scripts? for (?:a|an|my|the|our) (?:\w+ ){0,2}(?:video|reel|short|camera)"
     r"|videos? (?:for|about|on|explaining|showing)"
     r"|(?:linkedin|instagram|facebook|social(?: media)?|blog) (?:posts?|captions?|carousels?|content|story|stories)"
     r"|posts?(?!\s*(?:-|request|endpoint|mortem|office|code|it note))|captions?|carousels?|tweets?|newsletters?)\b"
@@ -515,14 +515,27 @@ CONTENT_RX = re.compile(
 CONTENT_CODE_RX = re.compile(
     r"\b(?:python|javascript|typescript|bash|powershell|shell script|sql|api|endpoint|http|json|webhook|function|database)\b",
     re.IGNORECASE)
+# A publishing format can have a technical subject. Bare POST and code remain excluded.
+PUBLIC_FORMAT_RX = re.compile(
+    r"\b(?:(?:linkedin|instagram|facebook|social(?: media)?|blog) (?:posts?|stories|content)"
+    r"|posts? about|reels?|tiktoks?|newsletters?|carousels?|captions?|video scripts?|tweets?"
+    r"|\d+[ -](?:second|minute)s? scripts?|posts? (?:on|for|to) (?:linkedin|instagram|facebook))\b",
+    re.IGNORECASE)
+CODE_TASK_RX = re.compile(
+    r"\b(?:post (?:request|endpoint)|(?:python|javascript|typescript|powershell|shell|bash) script)\b",
+    re.IGNORECASE)
 CONTENT_UNFILLED = ("{{", "[CHOOSE", "<your", "[YOUR ", "[example:")  # as check-voice-ready.py
 
 
 def content_nudge(repo: Path, prompt: str) -> str:
     """The note for a content ask, naming only files this install has. Empty when it does not apply."""
-    if (CONTENT_CODE_RX.search(prompt) or not CONTENT_RX.search(prompt)
-            or not (repo / "core" / "identity.md").is_file()):
+    if not CONTENT_RX.search(prompt) or not (repo / "core" / "identity.md").is_file():
         return ""
+    if CONTENT_CODE_RX.search(prompt):
+        public = PUBLIC_FORMAT_RX.search(prompt)
+        code = CODE_TASK_RX.search(prompt)
+        if not public or (code and code.start() < public.start()):
+            return ""
     try:
         voice = (repo / "core" / "voice-profile.yml").read_text(encoding="utf-8", errors="replace")
     except OSError:

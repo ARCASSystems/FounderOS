@@ -12,6 +12,15 @@ When a business has a work history, consult docs/founder-work.md and its format-
 6. Ask what to keep or change in the sample. For a lasting preference use `skills/hire/references/set-up-work.md` and read back the named business and format with work_profile. An editor change updates only tools unless the founder says otherwise. A chat-only host returns the approved brief to copy. A local review request continues through `references/production.md`. Stop before sending or publishing.
 7. End with the actual draft or file, anything blocked, and one way to use it again. Ask which qualified responses or buyer conversations followed. A produced asset alone earns no buyer milestone.
 
+## Portable sample from reviewed words
+
+For a local handoff, first draft the words in chat from cleared material. Ask which exact lines may appear in this draft. Keep private notes, examples and client details out. Feed only those lines as JSON on standard input, using the agreed business alias and format. A synthetic example follows.
+
+    python scripts/founder_work.py orchard --job content --format video --sample
+    {"cleared":true,"lines":["Who hears about a delivery delay first?","Picture a shop waiting for a van.","What happened the last time your route changed?"]}
+
+Choose post for copy, carousel for panels or video for shots and captions. If the plan asks for a decision, resolve it first. Show the sample separately from private preferences and corrections. Review the editor and direction with the founder. An editor name is a handoff destination. The command assembles text in memory. It never opens an editor, invents source times, uploads, renders, saves or publishes anything. Until the founder clears the words, keep working in chat. The clearance flag only records the caller's assertion for this run.
+
 ## Example handoff with no editor access
 
 For a synthetic scheduling tool, the founder wants a short research clip. No recording is supplied.

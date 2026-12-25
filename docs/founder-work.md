@@ -19,6 +19,25 @@ For content, read the business and format preferences and the latest approved ex
 
 If this assistant has no execution, use the same questions and the [copyable handoff](first-month.md). Return the active venture, practical limits, open question, original target, latest correction, decision and evidence still missing. Let the founder transfer only what they want. Never claim automatic recall, installation or scheduling from a conversation alone.
 
+## First session and return
+
+Use this short path for "help me start today" or "pick up where I left off". Full installation has its own setup wizard. First confirm the founder is 18 or over and wait. Never store an age. For someone under 18 stop and point to the paper exercise in docs/one-line-idea.md. Confirm one venture alias, then use the read-only guide if Python is available.
+
+    python scripts/founder_work.py orchard --start
+
+Present one missing question at a time in the host's question control when available. Accept a combined reply, free text or a pause. Use the choices as examples. Skip known answers. Resolve any existing test first. If the founder has no capacity, protect the commitments. For an unknown limit keep the action in chat without assuming available time or money.
+
+Ask what they can already do and who they can reach. Let them name the obstacle. Use knowledge for a missing fact, practice for a skill to rehearse, access for a missing introduction, confidence only when they say so, time for a constraint and offer for an unclear buyer outcome. Choose discovery when they want to understand the problem. Never diagnose them from inactivity.
+
+For a one-off plan, use the following command with a JSON object on standard input. Substitute today's local date for YYYY-MM-DD. Nothing is saved.
+
+    python scripts/founder_work.py orchard --start --trial
+    {"minutes":30,"committed":20,"budget":"No spend","priority":"Learn how shops handle delays","blocker":"discovery","until":"YYYY-MM-DD"}
+
+Use the starter in the founder's own language. For content, practice or delivery add the matching --job option. A selected job is a trial. Ask before keeping it as a regular choice. For a saved plan, use the preview and confirmation steps below with a capacity entry. On return run --start again. It reads the latest approved limits and next open decision. A fresh chat without saved data needs the [short handoff](first-month.md). No automatic routine follows from choosing a job.
+
+At the end review [optional routines](../skills/routines/references/on-open.md). Explain the reason, full scope, trigger, files and off switch for each. Offer neither or later. A choice still needs the exact approval described there. Review the [first month](first-month.md) against evidence. A date alone never advances a buyer.
+
 ## Local commands for the assistant
 
 Run commands from the installed folder using its working Python launcher. These examples use fictional aliases.

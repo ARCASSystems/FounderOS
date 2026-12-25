@@ -1,8 +1,10 @@
 # Founder OS
 
-> **You need:** a paid Claude plan (Pro, Max, Team or Enterprise), Python 3.11 or newer, and to be 18 or over.
+> **Start free if you are 18 or over.** [Try your first buyer conversation in a compatible chat](docs/first-month.md). No installation or ARCAS account is needed. Your AI provider may charge for access.
 >
-> **Start here:** download the installer for your computer, [Windows](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0-Setup.exe) or [Mac](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0.pkg), and double-click it. It puts a **Founder OS** folder in your home folder. If setup does not start by itself, open that folder in Claude Code and say **"set up Founder OS"**. The installers are not signed yet, so your computer warns you first: [the install steps](#install) show what to click. On Linux, [download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0.zip) instead.
+> **Working from a folder?** A compatible agent can follow the guides and use local scripts with Python 3.11 or newer. The full wizard and automatic session hooks use Claude Code with a paid Claude plan. Other agents have a manual path.
+>
+> **For the Claude Code wizard,** download the installer for your computer, [Windows](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0-Setup.exe) or [Mac](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0.pkg), and double-click it. It puts a **Founder OS** folder in your home folder. If setup does not start by itself, open that folder in Claude Code and say **"set up Founder OS"**. The installers are not signed yet, so your computer warns you first: [the install steps](#install) show what to click. On Linux, [download the ZIP](https://github.com/ARCASSystems/FounderOS/releases/download/v1.59.0/FounderOS-1.59.0.zip) instead.
 >
 > **Stuck?** [docs/troubleshooting.md](docs/troubleshooting.md) lists what you might see and what to do.
 
@@ -12,7 +14,7 @@ Get an operating system with your first team already on it: five named digital e
 
 Built from markdown and Python because every AI reads both. The model is the part you will swap one day. The brain is the part you keep.
 
-Owned by you. Runs locally in Claude Code. Talk to it.
+Keep your files locally. Choose which details to share with your assistant.
 
 ---
 
@@ -164,13 +166,11 @@ It ships empty and fills from your own corrections. Say "too long" or "you asked
 
 ## What it costs
 
-One Claude subscription. Everything else is free.
+Founder OS is free under the MIT licence. No ARCAS subscription or service is required.
 
-- **Founder OS** (this repo) - free, MIT licence
-- **Claude Code** (the interface) - comes with a paid Claude plan, in the Claude desktop app or as a terminal tool, and does not run on the free plan.
-- **Claude subscription** - any paid Claude plan: Pro, Max, Team or Enterprise. Current prices are on Anthropic's pricing page.
-
-Founder OS is built for Claude Code: the setup wizard, the slash commands, and the SessionStart and Stop hooks all run there. A paid Claude plan is the only real cost - Claude Code does not run on the free plan. The files themselves are plain markdown and travel with you, so you can read them in any AI you paste them into, but the wizard, commands, and hooks run in Claude Code. You are not locked in.
+- **Chat.** Use the [copyable first session](docs/first-month.md) with a compatible assistant. Keep the handoff yourself.
+- **Folder access.** An assistant with suitable permissions can follow the guides and work with your files. Python 3.11 or newer runs the local helpers. Check each capability before using it. Full setup on alternative agents is untested.
+- **Claude Code.** The guided installation below assumes a paid Claude plan for the setup wizard, slash commands and hooks. Check your provider's terms and costs before choosing a route.
 
 **Which model?** Any current Claude model runs the OS - Opus for judgment-heavy work, Sonnet for everyday speed, Haiku for quick mechanical tasks. It is not pinned to a model, so newer is always fine. To match the model to the task, see [docs/model-routing.md](docs/model-routing.md).
 
@@ -178,7 +178,7 @@ Founder OS is built for Claude Code: the setup wizard, the slash commands, and t
 
 ## Before you install
 
-You need three things:
+For the full Claude Code wizard, you need three things.
 
 - **Claude Code** - included with a paid Claude plan, not free. The no-terminal way is the Claude desktop app from [claude.com/download](https://claude.com/download): open its **Code** tab, click the folder control under the prompt box, and pick your Founder OS folder. That route follows Anthropic's docs, and we have not yet watched a fresh install run it. Prefer a terminal? Install the command-line tool from [Anthropic's quickstart](https://code.claude.com/docs/en/quickstart).
 - **A paid Claude plan** - Pro, Max, Team or Enterprise. Claude Code does not run on the free plan.
@@ -434,9 +434,9 @@ Have an idea but no business yet? That counts. Say **"I have an idea"** and desc
 
 ## Status
 
-Version 1.59.0. Public release. 99 skills, 47 commands, 1539 tests in the maintainer suite. A clean copy includes 136 tests under `.github/tests/`. Every push to main runs four CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, the LinkedIn pack acceptance suite, which also runs the start-file tests on Linux, a Mac and Windows, and the installer check, which builds the Windows installer and the Mac package and installs each on GitHub's own Windows and Mac machines). The maintainer's private-name check runs in the local commit hook, and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here. It is not shipped in this repo, so the badge row above is the claim you can verify.
+Version 1.59.0. Public release. 99 skills, 47 commands, 1544 tests in the maintainer suite. A clean copy includes 145 tests under `.github/tests/`. Every push to main runs four CI gates (doc and install parity, the privacy guardian for secrets, AI attribution and the house writing rules, the LinkedIn pack acceptance suite, which also runs the start-file tests on Linux, a Mac and Windows, and the installer check, which builds the Windows installer and the Mac package and installs each on GitHub's own Windows and Mac machines). The maintainer's private-name check runs in the local commit hook, and a weekly integrity audit runs on top. The maintainer's full test suite runs upstream before anything lands here. It is not shipped in this repo, so the badge row above is the claim you can verify.
 
-**The dependency floor, as of this release.** One Claude plan, no API key, nothing to pip install - with two named exceptions, both optional and both failing closed with the exact command when their package is absent: `scripts/scrape.py` (the fetch helper behind web research) asks for `httpx selectolax tenacity` and falls back to the built-in fetcher, and `scripts/pitch_deck.py` asks for `python-pptx` to render a deck to `.pptx`, where the markdown spec it renders from is the deliverable either way. The optional local voice tier asks for `faster-whisper` and Piper, and is off until you turn it on. Every other shipped script is standard library only.
+**Local tools.** The chat interview works with a compatible assistant. The Claude Code wizard uses a paid Claude plan. The local helpers use Python. Two optional tools have extra packages. `scripts/scrape.py` (the fetch helper behind web research) asks for `httpx selectolax tenacity` and falls back to the built-in fetcher, and `scripts/pitch_deck.py` asks for `python-pptx` to render a deck to `.pptx`, where the markdown spec it renders from is the deliverable either way. The optional local voice tier asks for `faster-whisper` and Piper, and is off until you turn it on. Every other shipped script is standard library only.
 
 <details>
 <summary>Release history (click to open). Each entry states what was true at that version, not what is true now.</summary>

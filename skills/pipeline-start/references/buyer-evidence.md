@@ -33,9 +33,18 @@ Each event has a stable unique id, actual date, kind, note and source. Use lower
 
 Use start once for the first session, lead for a possible contact and conversation only for a real two-way conversation with a relevant buyer about a recent problem. Use observation, hypothesis, objection, decision or reported for other evidence. A reported payment is unverified. Use correction or rejected with replaces to supersede a current entry. Retain the reason. Replace dependents first when correcting linked evidence. A correction itself does not count as new commercial evidence. Record new evidence separately. A decline or opt_out stops follow-up. Never erase an opt-out.
 
-Use permission only when the founder confirms they know they may sell this activity where they sell. Check it is still current before any commercial ask. A record cannot authorize action. Keep research separate when uncertain. For a permitted engagement only, offer, accepted, delivered, payment and refund also require order. Use the same alias through one accepted order. Use a new alias only for a distinct revision or new order. Delivered means the buyer confirmed receipt of the work.
+Use permission only when the founder confirms they know they may sell this activity where they sell. Check it is still current before any commercial ask. A record cannot authorize action. Keep research separate when uncertain. For a permitted engagement only, offer, accepted, delivered, payment and refund also require order. Use order for a single revision, including its acceptance, instalments, refunds and delivery. Use a new order alias for every revised offer. On each offer also include purchase, the stable alias for the underlying engagement. Keep purchase unchanged for amendments. Give a genuinely distinct order a new purchase alias. Delivered means the buyer confirmed receipt of the work.
 
     {"id":"receipt-a","date":"2026-01-12","kind":"payment","order":"offer-a","source":"receipt-reference-a","note":"Partial payment checked against the accepted scope.","currency":"USD","minor":2500,"verified":true}
+
+Example offer and later amendment for one purchase, with synthetic dates and sources.
+
+    {"id":"scope-a","kind":"offer","date":"2026-01-04","order":"quote-a","purchase":"repair","source":"sent-a","note":"First scope."}
+    {"id":"scope-b","kind":"offer","date":"2026-01-05","order":"quote-b","purchase":"repair","source":"sent-b","note":"Changed the same scope."}
+
+Older records remain readable. A first accepted revision without a purchase uses its order alias as the baseline. Later accepted revisions without a purchase appear in unclassified. Ask the founder what belongs together. Until resolved, report the summary as provisional and include revisions_to_review. A receipt can still prove a paying buyer. With specific approval use a classify event per previously unassigned revision. Reuse the first alias for an amendment or use a new alias for a confirmed separate purchase. Preview the effect before saving. Never guess from different receipt numbers. If a classification was wrong, correct its event by ID before replacing it.
+
+    {"id":"link-b","kind":"classify","order":"quote-b","purchase":"repair","date":"2026-01-06","source":"founder-review","note":"One repair with amended terms."}
 
 A payment or refund requires a checked receipt, its unique stable source reference, positive integer minor units and currency. Never include credentials, account details or the receipt itself. Match to a real buyer first. The helper validates entries but cannot authenticate a receipt, find alias duplicates across records or check legal permission. Never enter grants, prizes or test transactions. A positive retained balance counts even if partial. It does not mean paid in full. Full refunds remove that order from retained milestones. Instalments share an order. Repeat requires another real order from the same buyer.
 

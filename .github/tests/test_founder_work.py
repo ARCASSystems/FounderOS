@@ -67,6 +67,65 @@ class Workflows(unittest.TestCase):
                    priority="expired", blocker="access")]))
         self.assertEqual(self.cli("orchard")["step"], "ask-capacity")
 
+    def test_first_session_and_return_use_one_venture(self):
+        result = self.cli("orchard", "--start")
+        self.assertEqual(result["step"], "ask-capacity")
+        self.assertEqual(result["prompt"]["field"], "priority")
+        self.assertIn("content", result["choices"])
+        self.assertFalse((self.root / "user").exists())
+        limits = dict(minutes=30, committed=20, budget="no spend", priority="Find managers",
+                      blocker="discovery", until=TODAY)
+        trial = self.cli("orchard", "--start", "--trial", data=limits)
+        self.assertEqual(trial["minutes"], 10)
+        self.assertIn("last time", trial["starter"].lower())
+        self.assertFalse((self.root / "user").exists())
+        self.save("capacity", "window", **limits)
+        self.save("module", "job", job="buyers", enabled=True)
+        resume = self.cli("orchard", "--start")
+        self.assertEqual(resume["starter"], trial["starter"])
+        self.assertEqual(resume["enabled"], ["buyers"])
+        self.assertIn("conversation", resume["evidence"])
+        self.assertNotIn("Find managers", json.dumps(self.cli("lake", "--start")))
+        self.save("test", "reach", question="Ask one manager", target="One answer", due=TODAY)
+        self.assertEqual(self.cli("orchard", "--start")["step"], "ask-result")
+        self.save("result", "heard", test="reach", actual="No answer")
+        self.assertEqual(self.cli("orchard", "--start")["step"], "decide")
+        self.save("decision", "stop", test="reach", choice="stop", why="No access")
+        self.assertEqual(self.cli("orchard", "--start")["step"], "paused")
+
+    def test_samples_only_use_cleared_copy_and_keep_private_notes_separate(self):
+        self.write("user/preferences/orchard/video.json",
+                   json.dumps({"tools": "My editor", "avoid": "Private coaching note"}))
+        self.save("creative", "last", format="video", example="example", keep="quiet", avoid="flashes")
+        brief = dict(cleared=True, lines=["When did your route change?", "A van broke down.",
+                                        "Who updated the driver?"])
+        for fmt in ("video", "post", "carousel"):
+            args = ("orchard", "--job", "content", "--format", fmt, "--sample")
+            result = self.cli(*args, data=brief)
+            self.assertEqual(result["sample"]["copy"], "\n\n".join(brief["lines"]))
+            self.assertFalse(result["sample"]["published"])
+            if fmt == "video":
+                self.assertEqual(result["sample"]["editor"], "My editor")
+                self.assertEqual(result["sample"]["shots"][1]["caption"], brief["lines"][1])
+                self.assertIsNone(result["sample"]["shots"][0]["source_time"])
+                self.assertEqual(result["direction"]["keep"], "quiet")
+            elif fmt == "carousel":
+                self.assertEqual(result["sample"]["panels"][2]["copy"], brief["lines"][2])
+            else:
+                self.assertNotIn("My editor", json.dumps(result))
+            self.cli(*args, data=dict(brief, cleared=False), fail=True)
+        self.save("capacity", "ready", minutes=10, committed=0, priority="Explain",
+                  budget="no spend", blocker="content", until=TODAY)
+        guided = self.cli("orchard", "--start", "--job", "content", "--sample", data=brief)
+        self.assertNotIn("prompt", guided)
+        self.assertIn("review", guided["action"].lower())
+        self.cli("orchard", "--job", "buyers", "--sample", data=brief, fail=True)
+        self.assertFalse((self.root / "user/journeys").exists())
+        self.save("test", "interview", question="Ask once", target="One answer", due=TODAY)
+        paused = self.cli("orchard", "--job", "content", "--sample", data=brief)
+        self.assertNotIn("sample", paused)
+        self.assertEqual(paused["step"], "ask-result")
+
     def test_practice_reuses_feedback_without_inventing_progress(self):
         self.save("practice", "roleplay", skill="discovery", stage="rehearsal",
                   evidence="Asked a leading question", change="Ask for the last incident")
@@ -97,6 +156,29 @@ class Workflows(unittest.TestCase):
         self.assertNotIn("unit-economics", result["skills"])
         self.write(path, json.dumps([buyer("opt_out", "stop")]))
         self.assertEqual(self.cli("orchard", "--buyer", "shop")["step"], "closed")
+
+    def test_new_offer_and_resolved_objections(self):
+        rows = []
+        def add(kind, **fields):
+            key = "item" + str(len(rows))
+            rows.append(dict(id=key, date=TODAY, kind=kind, note="Observation", source=key, **fields))
+        add("permission")
+        add("offer", order="a")
+        add("objection", reason="price")
+        add("accepted", order="a")
+        add("payment", order="a", verified=True, currency="USD", minor=200)
+        add("delivered", order="a")
+        path = "user/journeys/orchard/shop.json"
+        self.write(path, json.dumps(rows))
+        plan = self.cli("orchard", "--buyer", "shop")
+        self.assertNotIn("unit-economics", plan["skills"])
+        self.assertNotIn("next_test", plan["lesson"])
+        self.assertIn("result", plan["action"])
+        guide = self.cli("orchard", "--buyer", "shop", "--start")
+        self.assertIn("result", guide["evidence"])
+        add("offer", order="b", purchase="new")
+        self.write(path, json.dumps(rows))
+        self.assertIn("offer", self.cli("orchard", "--buyer", "shop")["action"])
 
     def test_editorial_decisions_follow_the_format_and_can_be_retracted(self):
         self.write("user/preferences/orchard/video.json", '{"tools":"Editor A"}')
