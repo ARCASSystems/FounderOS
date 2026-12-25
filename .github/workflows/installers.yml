@@ -2,7 +2,8 @@ name: Installers
 
 # Builds the Windows installer on GitHub's Windows machine and the Mac package
 # on its Mac, installs each there with nobody at the keyboard, checks what
-# landed, and keeps both files as build outputs for the release. A release takes
+# landed, and keeps both files as build outputs for the release. Two more jobs get
+# the free tools the way a person would and then use them. A release takes
 # its .exe and .pkg from here, because each can only be built on its own system.
 #
 # Actions are pinned to a commit, not a tag, because what this builds is a file
@@ -128,6 +129,127 @@ jobs:
             dist/FounderOS-Setup.exe
             dist/FounderOS-Setup.exe.sha256
 
+  windows-tools:
+    # The tick boxes, for real, on a machine with none of the three tools: first with an
+    # address that does not answer, then with the official ones, and then each tool is used.
+    # Nobody is there to tick, so /TASKS stands in for the person's ticks.
+    name: Windows tools from the tick boxes
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    if: github.repository == 'ARCASSystems/FounderOS'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: windows-installer
+          path: dist
+
+      - name: Take this machine's own Python away
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # GitHub's machine comes with several. The steps below leave them off the PATH. The
+          # py launcher sits in the Windows folder, so it is renamed. A Python of the same
+          # minor version is uninstalled, or python.org's installer would see it and stop.
+          $py = Join-Path $env:SystemRoot 'py.exe'
+          if (Test-Path $py) { Rename-Item $py 'py-before.exe' }
+          $minor = ((Get-Content scripts/tools.json -Raw | ConvertFrom-Json).python_version -split '\.')[0..1] -join '.'
+          foreach ($root in 'HKLM:\SOFTWARE', 'HKLM:\SOFTWARE\WOW6432Node', 'HKCU:\SOFTWARE') {
+            Get-ItemProperty "$root\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue |
+              Where-Object { $_.PSObject.Properties['BundleCachePath'] -and $_.DisplayName -like "Python $minor.*" } |
+              Where-Object { Test-Path $_.BundleCachePath } |
+              ForEach-Object { "removing $($_.DisplayName)"; Start-Process $_.BundleCachePath '/uninstall /quiet' -Wait }
+          }
+
+      - name: The address is broken, and Founder OS still installs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = (Resolve-Path 'dist/FounderOS-Setup.exe').Path
+          $tracked = @(git ls-files).Count
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:FOUNDER_OS_TOOLS_FROM = 'https://127.0.0.1:9'
+          $env:FOUNDER_OS_TOOLS_HOME = Join-Path $env:RUNNER_TEMP 'tools-broken'
+          $dir = Join-Path $env:RUNNER_TEMP 'broken\Founder OS'
+          $log = Join-Path $env:RUNNER_TEMP 'broken.log'
+          $code = (Start-Process $exe -Wait -PassThru -ArgumentList ("/VERYSILENT /SUPPRESSMSGBOXES /NORESTART " +
+            "/DIR=`"$dir`" /LOG=`"$log`" /TASKS=`"python,ffmpeg,words`"")).ExitCode
+          Select-String -LiteralPath $log -Pattern '##', 'Did not arrive' | ForEach-Object Line
+          if ($code -ne 0) { throw "install exited $code" }
+          foreach ($t in 'python', 'ffmpeg', 'words') {
+            if (-not (Select-String -LiteralPath $log -Pattern "##result $t failed ")) { throw "the log does not say $t did not arrive" }
+          }
+          $answer = Join-Path $dir 'state\tools-offer.json'
+          if ((Get-Content $answer -Raw | ConvertFrom-Json).settled) { throw 'it would not be offered again' }
+          $n = @(Get-ChildItem -LiteralPath $dir -Recurse -File -Force | Where-Object FullName -ne $answer).Count
+          if ($n -ne $tracked) { throw "installed $n files, git tracks $tracked" }
+          if (Test-Path "$env:LOCALAPPDATA\Programs\Python\Python3*") { throw 'a Python arrived from a broken address' }
+          if (Get-ChildItem $env:FOUNDER_OS_TOOLS_HOME -Recurse -File -ErrorAction SilentlyContinue) { throw 'something half fetched was left behind' }
+          "all $n files installed, exit 0, and nothing half fetched was left behind"
+
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{EB09646F-7163-4A47-A966-34B45AD5C565}_is1'
+          Start-Process (Get-ItemProperty $key).UninstallString.Trim('"') -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+          for ($i = 0; $i -lt 60 -and (Test-Path $key); $i++) { Start-Sleep -Milliseconds 500 }
+          if (Test-Path $key) { throw 'uninstall left the Apps entry' }
+
+      - name: All three boxes ticked
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = (Resolve-Path 'dist/FounderOS-Setup.exe').Path
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $log = Join-Path $env:RUNNER_TEMP 'tools.log'
+          $code = (Start-Process $exe -Wait -PassThru -ArgumentList ("/VERYSILENT /SUPPRESSMSGBOXES /NORESTART " +
+            "/LOG=`"$log`" /TASKS=`"python,ffmpeg,words`"")).ExitCode
+          Select-String -LiteralPath $log -Pattern '##result', 'Did not arrive' | ForEach-Object Line
+          Get-Content "$env:USERPROFILE\.founder-os\tools\last-problem.txt" -ErrorAction SilentlyContinue
+          if ($code -ne 0) { throw "install exited $code" }
+          foreach ($t in 'python', 'ffmpeg', 'words') {
+            if (-not (Select-String -LiteralPath $log -Pattern "##result $t ok")) { throw "$t did not arrive" }
+          }
+
+      - name: Use each one
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          $env:PYTHONUTF8 = '1'
+          $dir = Join-Path $env:USERPROFILE 'Founder OS'
+          Set-Location -LiteralPath $dir
+          $list = Get-Content scripts/tools.json -Raw | ConvertFrom-Json
+
+          # Python: the pinned version, for this user only, found by the next window that opens.
+          $home314 = "$env:LOCALAPPDATA\Programs\Python\Python" + (($list.python_version -split '\.')[0..1] -join '')
+          $python = Join-Path $home314 'python.exe'
+          $version = & $python --version
+          if ($version -ne "Python $($list.python_version)") { throw "got $version" }
+          if ([Environment]::GetEnvironmentVariable('Path', 'User') -notlike "*$home314*") { throw 'Python is not on the user PATH' }
+          if (Test-Path (Join-Path $env:SystemRoot 'py.exe')) { throw 'the launcher for everyone was installed too' }
+
+          # The start file's own look finds all three, so it asks nothing.
+          $seen = powershell -NoProfile -ExecutionPolicy Bypass -File scripts/get-tools.ps1 -Check
+          $seen
+          if (@($seen -match '^##have ').Count -ne 3) { throw 'the start file would not find all three' }
+          if (-not (Get-Content state/tools-offer.json -Raw | ConvertFrom-Json).settled) { throw 'it would ask again' }
+          $kit = & $python scripts/content_kit.py system --json | ConvertFrom-Json
+          if ($kit.level -ne 2 -or -not $kit.ffmpeg.burn_captions) { throw "the content kit is at level $($kit.level)" }
+
+          # ffmpeg makes a recording out of a spoken line, and faster-whisper writes down what was said.
+          $wav = Join-Path $env:RUNNER_TEMP 'talk.wav'
+          powershell -NoProfile -Command ("Add-Type -AssemblyName System.Speech; `$v = New-Object System.Speech.Synthesis.SpeechSynthesizer; " +
+            "`$v.SetOutputToWaveFile('$wav'); `$v.Speak('Please send the invoice to the client on Monday morning.'); `$v.Dispose()")
+          $ffmpeg = (Get-Item "$env:USERPROFILE\.founder-os\tools\ffmpeg-*\bin\ffmpeg.exe").FullName
+          $talk = Join-Path $env:RUNNER_TEMP 'talk.mp4'
+          & $ffmpeg -v error -y -f lavfi -i color=c=navy:s=640x360:r=30 -i $wav -shortest -c:v libx264 -c:a aac $talk
+          if ($LASTEXITCODE -ne 0) { throw 'ffmpeg did not make the recording' }
+          & $python scripts/content_kit.py transcribe $talk --model tiny
+          if ($LASTEXITCODE -ne 0) { throw 'faster-whisper did not read the recording' }
+          $said = (Get-Content (Join-Path $env:RUNNER_TEMP 'talk.words.json') -Raw | ConvertFrom-Json).words.w -join ' '
+          "heard: $said"
+          if ($said -notmatch 'Monday') { throw 'the words are not what was said' }
+
   mac:
     name: Mac package
     runs-on: macos-latest
@@ -191,3 +313,40 @@ jobs:
             dist/FounderOS-*.pkg.sha256
             dist/FounderOS.pkg
             dist/FounderOS.pkg.sha256
+
+  mac-tools:
+    # The same three tools on a Mac, through scripts/get-tools.sh. Nobody is there to click
+    # through Apple's installer or type a password, so a stand-in for `open` hands the checked
+    # package to the command-line installer. The box and that window are not tested here.
+    name: Mac tools
+    runs-on: macos-latest
+    timeout-minutes: 60
+    if: github.repository == 'ARCASSystems/FounderOS'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Get all three, then use each one
+        run: |
+          set -euo pipefail
+          framework=/Library/Frameworks/Python.framework
+          if [ -e "$framework" ]; then sudo mv "$framework" "$framework.before"; fi
+          stand="$RUNNER_TEMP/stand-in"
+          mkdir -p "$stand"
+          printf '#!/bin/sh\nexec sudo installer -pkg "$2" -target /\n' > "$stand/open"
+          chmod +x "$stand/open"
+          export PATH="$stand:/usr/bin:/bin:/usr/sbin:/sbin"
+
+          bash scripts/get-tools.sh check | tee "$RUNNER_TEMP/before.txt"
+          [ "$(grep -c '^missing ' "$RUNNER_TEMP/before.txt")" = 3 ] || { echo "this Mac was not empty"; exit 1; }
+          bash scripts/get-tools.sh get python ffmpeg words
+          bash scripts/get-tools.sh check | tee "$RUNNER_TEMP/after.txt"
+          [ "$(grep -c '^have ' "$RUNNER_TEMP/after.txt")" = 3 ] || { echo "not all three are here"; exit 1; }
+
+          python="$(ls -d "$framework"/Versions/3.*/bin/python3 | head -n 1)"
+          "$python" scripts/content_kit.py system --json | tee "$RUNNER_TEMP/kit.json"
+          grep -q '"level": 2' "$RUNNER_TEMP/kit.json" || { echo "the content kit is not at level 2"; exit 1; }
+          say -o "$RUNNER_TEMP/talk.aiff" "Please send the invoice to the client on Monday morning."
+          "$(ls /opt/homebrew/opt/ffmpeg-full/bin/ffmpeg)" -v error -y -f lavfi -i color=c=navy:s=640x360:r=30 \
+            -i "$RUNNER_TEMP/talk.aiff" -shortest -c:v libx264 -c:a aac "$RUNNER_TEMP/talk.mp4"
+          "$python" scripts/content_kit.py transcribe "$RUNNER_TEMP/talk.mp4" --model tiny
+          grep -q 'Monday' "$RUNNER_TEMP/talk.words.json" || { echo "the words are not what was said"; exit 1; }
