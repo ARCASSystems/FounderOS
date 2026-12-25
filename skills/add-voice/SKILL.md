@@ -42,7 +42,7 @@ The default install - Tier 0 - must work end-to-end on the **one subscription th
 | Tier | What it adds | Needs | State | Default? |
 | --- | --- | --- | --- | --- |
 | **0** | Browser speech-in + speech-out + brain on your one subscription | nothing extra | wired | YES |
-| **0-local ears** | faster-whisper transcribes on this machine, so speech never reaches a browser vendor | `pip install faster-whisper` + a model download | wired | no - opt-in |
+| **0-local ears** | faster-whisper transcribes on this machine, so speech never reaches a browser vendor | `python scripts/get_tools.py get words` + a model download | wired | no - opt-in |
 | **0-local mouth** | Piper speaks locally instead of the browser | the Piper binary + a voice file | wired | no - opt-in |
 | **1** | Realtime, sub-second spoken conversation (Gemini Live front) | a FREE Google AI Studio key | wired, last run 2026-08-05 | no - opt-in |
 | **2** | A premium, higher-quality mouth (ElevenLabs) | a paid key | documented, not built | no - opt-in |

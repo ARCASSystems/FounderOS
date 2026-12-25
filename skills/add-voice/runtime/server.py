@@ -281,9 +281,24 @@ def _safe_error(raw: str) -> str:
     return cleaned[:200]
 
 
+def _use_fetched_tools():
+    """Let this server see a faster-whisper that scripts/get_tools.py fetched."""
+    folder = str(ROOT / "scripts")
+    if not (ROOT / "scripts" / "get_tools.py").is_file():
+        return
+    if folder not in sys.path:
+        sys.path.append(folder)
+    try:
+        import get_tools
+        get_tools.use()
+    except Exception:                 # the browser's own ears still work without it
+        pass
+
+
 def local_stt_status():
     """What the local ears can do right now. Never raises, never installs."""
     model_name = CONFIG.get("local_stt_model") or "base"
+    _use_fetched_tools()
     try:
         import faster_whisper  # noqa: F401
     except ImportError:
@@ -291,7 +306,7 @@ def local_stt_status():
             "available": False,
             "model": model_name,
             "reason": "faster-whisper is not installed",
-            "how": "pip install faster-whisper",
+            "how": "python scripts/get_tools.py get words",
         }
     # An import is not a working transcriber. A model name that does not exist
     # imports perfectly and then fails every turn, and the page was painting
@@ -317,6 +332,7 @@ def _load_stt():
     if _STT_ERROR and _remembered(_STT_FAILURE):
         return None
     _STT_ERROR = ""            # the config changed; it is worth another try
+    _use_fetched_tools()
     try:
         from faster_whisper import WhisperModel
     except ImportError:

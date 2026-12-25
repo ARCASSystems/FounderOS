@@ -40,5 +40,5 @@ The OS drafts from your ideas in your voice. It does not auto-publish, schedule,
 - Every writing member reads a voice profile; `voice-interview` (personal) or `brand-voice-interview` (per brand) sets it. If it is missing, the member drafts in plain words, says so, and offers the interview.
 - `campaign-from-theme` gates on five funnel questions (speaker, objective, audience, channels, success metric) before it drafts; it will not produce until they are answered, by design.
 - Every member reads `core/story-bank.md` before it drafts; `story-interview` fills it, and setup saves the first two answers. A member never invents a story to fill an empty bank.
-- `video-edit` needs ffmpeg for any cut and faster-whisper for captions. It checks the machine first and says which level it is at before it plans any work.
+- `video-edit` needs ffmpeg for any cut and faster-whisper for captions. It checks the machine first, says which level it is at before it plans any work, and offers to get what is missing.
 - `review-responder` asks whose voice to use (operator or brand) before drafting a reply.
