@@ -67,6 +67,7 @@ class PublicRelease(unittest.TestCase):
         self.assertEqual(plan["download_bytes"], 206721231)
         self.assertEqual(plan["later_bytes"], 486212372)
         self.assertTrue(api["tools"]("mac", ["ffmpeg"])["unknown"])
+        self.assertEqual(api["host_system"](), {"win32": "windows", "darwin": "mac"}.get(sys.platform, "linux"))
 
     def test_bad_or_unpublished_release(self):
         api = self.checker()
@@ -102,9 +103,12 @@ class PublicRelease(unittest.TestCase):
         def offline(_):
             raise OSError
         self.assertEqual(notice(self.root,offline,500000), "")
+        def interrupted(_):
+            raise api["HTTPException"]("interrupted")
+        self.assertEqual(notice(self.root, interrupted, 599999), "")
         api["configure"](self.root, False)
         before = len(calls)
-        self.assertEqual(notice(self.root,fetch,600000), "")
+        self.assertEqual(notice(self.root,fetch,700000), "")
         self.assertEqual(len(calls), before)
         self.assertEqual((self.root/"VERSION").read_text().strip(),"1.9.0")
 

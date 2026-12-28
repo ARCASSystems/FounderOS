@@ -1,9 +1,11 @@
 """Read public release sizes and optional main activity. Never applies updates."""
 import argparse
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
 import re
+import sys
 import tempfile
 import time
 from urllib.request import Request, urlopen
@@ -21,6 +23,10 @@ def size(value):
     for factor, unit in [(10**9, "GB"), (10**6, "MB"), (1000, "KB")]:
         if value >= factor:
             return f"{value / factor:.2f}".rstrip("0").rstrip(".") + " " + unit
+
+
+def host_system():
+    return {"darwin": "mac", "win32": "windows"}.get(sys.platform, "linux")
 
 
 def tools(system, selected):
@@ -89,7 +95,7 @@ def check(root=ROOT, read=fetch):
                 previous, sizes = assets(read("releases/tags/v" + local))
                 if previous == local:
                     prior = sizes
-            except (OSError, ValueError):
+            except (HTTPException, OSError, ValueError):
                 pass
     else:
         local = None
@@ -155,13 +161,13 @@ def notice(root=ROOT, read=fetch, now=None):
                 if not message and state.get("main") and state["main"] != tip:
                     message = f"Founder OS main changed ({tip[:7]}). Review the changelog. No installation was started."
                 state["main"] = tip
-        except (OSError, ValueError):
+        except (HTTPException, OSError, ValueError):
             pass
         if path.read_bytes() != original:
             return ""
         write(path, state)
         return message
-    except (OSError, ValueError, RuntimeError):
+    except (HTTPException, OSError, ValueError, RuntimeError):
         return ""
 
 
@@ -204,7 +210,7 @@ def main():
                         choices=["check", "enable", "disable", "on-open", "tools", "review"])
     parser.add_argument("--since", help="Last installed version for local review")
     parser.add_argument("--target", help="Last version to review, defaults to this copy")
-    parser.add_argument("--system", choices=["windows", "mac", "linux"], default="windows")
+    parser.add_argument("--system", choices=["windows", "mac", "linux"], default=host_system())
     parser.add_argument("--select", nargs="*", choices=["python", "ffmpeg", "words"], default=[])
     args = parser.parse_args()
     try:
@@ -220,7 +226,7 @@ def main():
         else:
             result = tools(args.system, args.select) if args.action == "tools" else check()
             print(json.dumps(result, indent=2))
-    except (OSError, ValueError, RuntimeError):
+    except (HTTPException, OSError, ValueError, RuntimeError):
         parser.error("Cannot verify release information or settings. Nothing was installed.")
 
 
