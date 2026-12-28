@@ -95,7 +95,7 @@ what exists, only by diffing against a contract that exists independently.
 
 One thing stays yours: if `python` / `python3` / `py -3` all fail to run at
 all, report `[FAIL] Scripts present (Python not found - it is a hard
-prerequisite; install python.org 3.11+)` - the verifier cannot report its own
+prerequisite; get it with scripts/get-tools.ps1 or .sh, or from python.org, 3.11+)` - the verifier cannot report its own
 interpreter being absent.
 
 Outcome, from the JSON:

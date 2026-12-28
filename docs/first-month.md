@@ -47,3 +47,4 @@ For several businesses use [one plan per venture](founder-work.md). To carry you
 - **Days 8 to 14.** Look for repeated evidence of an expensive or frustrating workaround. Check access to the decision maker. If permission to sell is confirmed, work on a specific offer and rehearse objections. Otherwise keep learning.
 - **Days 15 to 30.** Check the actual terms, receipt and delivery evidence if they exist. Ask what changed for the buyer. Compare your time spent, conversations and payments with your starting point. A month without a sale is useful information. Do not force a commercial step just because the calendar changed.
 
+When you are ready, [check download sizes and choose whether to hear about updates](updates.md). You can keep working with manual checks.

@@ -4,7 +4,8 @@ rem
 rem What it does: opens your AI tool in this folder (Claude Code, unless you
 rem pick Codex or Gemini CLI in the first window). On a fresh install it
 rem starts the setup wizard for you. After that it just opens your OS.
-rem It installs nothing and sends nothing anywhere.
+rem When a free tool Founder OS uses is missing, it offers to get it for you.
+rem It installs nothing you did not say yes to and sends nothing anywhere.
 rem
 rem If Windows showed a security warning before running this: that is normal
 rem for a downloaded script. This file is plain text - right-click it and
@@ -71,6 +72,36 @@ if exist "state\onboarding.json" (
   findstr /i /c:"\"tool\":\"codex\"" "state\onboarding.json" >nul 2>nul && set "OS_TOOL=codex"
   findstr /i /c:"\"tool\":\"gemini\"" "state\onboarding.json" >nul 2>nul && set "OS_TOOL=gemini"
 )
+
+rem -- The free tools: Python runs the Founder OS scripts, and ffmpeg and
+rem -- faster-whisper make video clips. One window offers what is missing. It
+rem -- comes up again only while something is missing that you have not said no
+rem -- to: state\tools-offer.json keeps your answer, and "settled" in it means
+rem -- there is nothing left to ask. This sits before the search for your AI
+rem -- tool, so someone who uses the desktop app is offered them too.
+call :find_python
+set "OS_OFFER="
+if not defined PY_OK set "OS_OFFER=1"
+findstr /c:"\"settled\":true" "state\tools-offer.json" >nul 2>nul || set "OS_OFFER=1"
+if defined OS_OFFER if exist "scripts\get-tools.ps1" (
+  where powershell >nul 2>nul
+  if not errorlevel 1 (
+    echo Looking for the free tools Founder OS uses.
+    powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\get-tools.ps1" -Ask
+    call :find_python
+    echo.
+  )
+)
+if not defined PY_OK (
+  echo One heads-up: Python 3.11 or newer was not found on this machine.
+  echo Founder OS scripts need it. To be offered it again, delete the file
+  echo state\tools-offer.json in this folder and double-click this file again.
+  echo Or get it yourself, free: https://www.python.org/downloads/
+  echo In that installer, tick "Add python.exe to PATH".
+  echo You can continue now - the setup wizard will remind you before it starts.
+  echo.
+)
+if defined PY_OK if exist "state\release-notices.json" if exist "scripts\release_check.py" %PY_OK% "scripts\release_check.py" on-open 2>nul
 if defined OS_TOOL goto tool_checked
 
 rem -- Is Claude Code installed? A double-click starts with the PATH Windows
@@ -84,27 +115,6 @@ if errorlevel 1 if exist "%APPDATA%\npm\claude.cmd" set "PATH=%APPDATA%\npm;%PAT
 where claude >nul 2>nul
 if errorlevel 1 goto no_claude
 :tool_checked
-
-rem -- Early heads-up only: Python 3.11+ check. The setup wizard runs the
-rem -- real preflight. This just saves you a surprise later.
-set "PY_OK="
-python -c "import sys;raise SystemExit(0 if sys.version_info>=(3,11) else 1)" >nul 2>nul
-if not errorlevel 1 set "PY_OK=1"
-if not defined PY_OK (
-  python3 -c "import sys;raise SystemExit(0 if sys.version_info>=(3,11) else 1)" >nul 2>nul
-  if not errorlevel 1 set "PY_OK=1"
-)
-if not defined PY_OK (
-  py -3 -c "import sys;raise SystemExit(0 if sys.version_info>=(3,11) else 1)" >nul 2>nul
-  if not errorlevel 1 set "PY_OK=1"
-)
-if not defined PY_OK (
-  echo One heads-up: Python 3.11 or newer was not found on this machine.
-  echo Founder OS scripts need it. Free download: https://www.python.org/downloads/
-  echo In the installer, tick "Add python.exe to PATH".
-  echo You can continue now - the setup wizard will remind you before it starts.
-  echo.
-)
 
 rem -- A finished OS opens. An interrupted setup resumes where it stopped.
 rem -- A fresh install starts the wizard. The completion marker is written by
@@ -264,3 +274,29 @@ echo Stuck? See docs/troubleshooting.md in this folder.
 echo.
 start "" "https://github.com/google-gemini/gemini-cli"
 pause
+goto :eof
+
+:find_python
+rem -- Python 3.11 or newer, under any of the names it goes by.
+set "PY_OK="
+python -c "import sys;raise SystemExit(0 if sys.version_info>=(3,11) else 1)" >nul 2>nul
+if not errorlevel 1 set "PY_OK=python"
+if defined PY_OK goto :eof
+python3 -c "import sys;raise SystemExit(0 if sys.version_info>=(3,11) else 1)" >nul 2>nul
+if not errorlevel 1 set "PY_OK=python3"
+if defined PY_OK goto :eof
+py -3 -c "import sys;raise SystemExit(0 if sys.version_info>=(3,11) else 1)" >nul 2>nul
+if not errorlevel 1 set "PY_OK=py -3"
+if defined PY_OK goto :eof
+rem -- A Python installed a moment ago is not on the PATH this window started
+rem -- with, so look where it goes and put it on the PATH of this window.
+for /d %%P in ("%LOCALAPPDATA%\Programs\Python\Python3*") do call :try_python "%%~fP"
+goto :eof
+
+:try_python
+if not exist "%~1\python.exe" goto :eof
+"%~1\python.exe" -c "import sys;raise SystemExit(0 if sys.version_info>=(3,11) else 1)" >nul 2>nul
+if errorlevel 1 goto :eof
+set "PATH=%~1;%~1\Scripts;%PATH%"
+set "PY_OK=python"
+goto :eof

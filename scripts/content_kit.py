@@ -25,7 +25,8 @@ Three levels, decided by `system` from what is installed, never assumed:
 
 Invariants:
   - Standard library only. ffmpeg and faster-whisper are found, never bundled,
-    and a missing one is reported with the one command that installs it.
+    and a missing one is reported with the one command that brings it. That
+    command runs scripts/get_tools.py, and this kit uses what it fetched.
   - Nothing is sent anywhere. The single network event is faster-whisper
     downloading its speech model the first time `transcribe` runs.
   - The source recording is never changed. Every output goes under the folder
@@ -51,6 +52,11 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+try:
+    import get_tools  # sits beside this file
+except ImportError:   # an older install, or this file copied out on its own
+    get_tools = None
 
 KIT_VERSION = 1
 
@@ -143,6 +149,8 @@ def _gpu() -> dict:
 
 
 def _install_steps(missing: str) -> list[str]:
+    if get_tools:
+        return get_tools.how("ffmpeg" if missing == "ffmpeg" else "words")
     system = platform.system()
     if missing == "ffmpeg":
         if system == "Windows":
@@ -366,7 +374,7 @@ def build_lines(words: list[dict]) -> list[dict]:
 def transcribe(source: Path, out: Path, model: str = "small") -> dict:
     if importlib.util.find_spec("faster_whisper") is None:
         raise KitError("The transcriber is not installed, so this machine is at level 1. "
-                       f"Install it with: {_install_steps('faster-whisper')[0]}")
+                       f"To get it: {_install_steps('faster-whisper')[0]}")
     facts = probe(source)
     if not facts["has_audio"]:
         raise KitError(f"{source.name} has no sound track, so there are no words to read.")
@@ -1020,6 +1028,8 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=cmd_sheet)
 
     args = parser.parse_args(argv)
+    if get_tools:
+        get_tools.use()
     try:
         return args.func(args)
     except KitError as fault:

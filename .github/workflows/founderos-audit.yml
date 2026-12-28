@@ -10,6 +10,9 @@ permissions:
   contents: read
   issues: write
 
+env:
+  AUDIT_FINDINGS_PATH: .git/founderos-audit.json
+
 jobs:
   audit:
     name: Leakage & drift scan (weekly digest)
@@ -33,8 +36,10 @@ jobs:
         if: steps.scan.outputs.has_findings == 'true'
         run: |
           WEEK=$(date -u +%Y-%m-%d)
-          python3 .github/scripts/format_issue.py | gh issue create \
+          set -eo pipefail
+          python3 .github/scripts/format_issue.py > "$RUNNER_TEMP/public-audit.md"
+          gh issue create \
             --title "[Audit] Weekly digest · week of ${WEEK}" \
-            --body-file -
+            --body-file "$RUNNER_TEMP/public-audit.md"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

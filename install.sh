@@ -152,8 +152,11 @@ check_python() {
     fi
   done
   err "Python 3.11 or newer is required."
-  info "Download from https://www.python.org/downloads/"
+  info "Free download: https://www.python.org/downloads/"
+  info "On Windows, tick 'Add python.exe to PATH' in its installer."
   info "Or with a version manager: pyenv install 3.11"
+  info "Prefer not to? The Windows installer and the start file can get Python"
+  info "for you: https://github.com/ARCASSystems/FounderOS/releases/latest"
   return 1
 }
 

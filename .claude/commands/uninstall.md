@@ -181,6 +181,7 @@ check-identity-ready.py check-log-has-history.py check-private-names.py
 check-voice-ready.py check_download_links.py claims_check.py connect.py content_kit.py
 artifact_review.py cockpit_review.py review_page.py work_profile.py buyer_journey.py founder_work.py owner_archive.py
 deliverable_gate.py employee_verdict.py entity_check.py flat_yaml.py
+get-tools.ps1 get-tools.sh get_tools.py tools.json release_check.py
 hooks/dispatch.py install-git-hooks.sh list-brands.py log-archive.py
 memory-diff.py menu.py observation-rollup.py open_folder.py pitch_deck.py
 private-name-patterns.txt.template query.py register_census.py
@@ -328,10 +329,10 @@ Founder OS purged. Everything Founder OS put in this folder is removed, includin
 Plugin path: if you installed via the Claude Code plugin marketplace, also run `/plugin uninstall founder-os` to fully de-register the plugin from your Claude Code session.
 ```
 
-Both modes, last: name the two things outside this folder that uninstall never touches, and how to remove them by hand. Never edit or delete them yourself - the first one is a shared file that holds the founder's own instructions too.
+Both modes, last: name the things outside this folder that uninstall never touches, and how to remove them by hand. Never edit or delete them yourself - the first one is a shared file that holds the founder's own instructions too.
 
 ```
-Two things outside this folder were not touched. Remove them by hand if you want them gone:
+These things outside this folder were not touched. Remove them by hand if you want them gone:
 
 1. ~/.claude/CLAUDE.md (on Windows: %USERPROFILE%\.claude\CLAUDE.md). Setup added a short Founder OS block there. Open the file and delete everything from the line
    <!-- FOUNDER OS START - written by Founder OS setup. Edit or delete this block freely. -->
@@ -340,6 +341,8 @@ Two things outside this folder were not touched. Remove them by hand if you want
    The rest of the file is yours; leave it as it is.
 
 2. Claude Code's memory for this folder: <full path of ~/.claude/projects/<slug>/memory/ for this folder, resolved the same way setup step 1.3 resolves it; if it does not exist, say "no memory folder was created for this folder" instead>. Delete that memory folder.
+<only when ~/.founder-os/tools exists:>
+3. ~/.founder-os/tools, the video tools Founder OS fetched. Delete that folder. If you also had it get Python, remove Python the way you remove any other program.
 ```
 
 ## Rules

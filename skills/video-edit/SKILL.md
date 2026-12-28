@@ -25,7 +25,7 @@ Run `python scripts/content_kit.py system --write` before anything else, every t
 | 1, cut | ffmpeg | Trim, join and reshape by time, level the sound, run the checks. No words with times, so the founder gives the in and out seconds, and captions are not made. |
 | 2, cut and caption | ffmpeg and faster-whisper | The whole path below. |
 
-When a tool is missing, the script prints the one command that installs it. Offer it, say that it is free and what it adds, and wait for a yes before running any install. After an ffmpeg install the app must be closed fully and opened again before it can see the new program. Never describe work at a level the machine is not at.
+When a tool is missing, the script prints the one command that brings it, `python scripts/get_tools.py get ffmpeg` or `get words`. Offer it, say that it is free, what it adds and how big the download is, and wait for a yes before running it. Run it in the background and wait, because a download can outlast a normal command. It checks each file before using it and puts it in `~/.founder-os/tools`, where this kit sees it at once. If a tool does not arrive, pass on the reason it gives. Never describe work at a level the machine is not at.
 
 Reading the words uses a speech model that faster-whisper downloads once, the first time it runs. Say this before the first transcribe. It is the only time this skill uses the network, and the recording itself never leaves the machine.
 

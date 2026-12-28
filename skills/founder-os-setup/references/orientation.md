@@ -211,7 +211,7 @@ Setup just built a few dozen files, copied the Python hook dispatcher and its he
 Run `verify` and show the founder its one-screen report (the nine substrate checks, each `[PASS]` / `[WARN]` / `[FAIL]`). Then read the result out loud in one plain line:
 
 - **All PASS (or PASS with benign WARNs like no MCPs configured or the opt-in observation hook off):** "Checked it end to end - your OS is wired correctly and working." Then go to 6.3.
-- **Any FAIL:** name it plainly and fix it before declaring the finish line. A `[FAIL] Scripts present` usually means a script did not copy (re-run the Phase 2 hook/script copy) or Python is not installed (none of `python --version`, `python3 --version`, `py -3 --version` answers - point them at [python.org/downloads](https://www.python.org/downloads/), 3.11+, then re-run `verify`). A `[FAIL] Hooks installed` means the settings/hook copy did not complete. Do not paper over a FAIL with reassurance - a silent partial install is the one failure this whole OS exists to prevent.
+- **Any FAIL:** name it plainly and fix it before declaring the finish line. A `[FAIL] Scripts present` usually means a script did not copy (re-run the Phase 2 hook/script copy) or Python is not installed (none of `python --version`, `python3 --version`, `py -3 --version` answers - offer to get it the way Phase 0.P does, or point them at [python.org/downloads](https://www.python.org/downloads/), 3.11+, then re-run `verify`). A `[FAIL] Hooks installed` means the settings/hook copy did not complete. Do not paper over a FAIL with reassurance - a silent partial install is the one failure this whole OS exists to prevent.
 
 Keep it to the report plus one or two lines of plain reading. Do not turn a clean result into a lecture.
 
@@ -241,3 +241,7 @@ Refer to `docs/first-month.md` briefly. Show the first action, original target i
 Templates are structural guides, not copy-paste sources. When you read a template, understand its structure and sections, then generate a personalized version using the founder's discovery answers.
 
 Adapt phrasing to match the founder's communication style from 0.7. Skip sections that don't apply (e.g., if they have no team, skip team-related sections in operating rules). Add context-specific content where the template has placeholders.
+
+## Optional update notices
+
+After the first useful result, offer one choice, with the question picker if available. "Check GitHub on open up to once a day for changes to main and new downloads, so you can review sizes before updating? This saves your choice and last check in state/release-notices.json. Nothing installs automatically." Offer manual checks first. Only on an explicit yes run `python scripts/release_check.py enable` if available. Otherwise leave it off. Show `docs/updates.md` for manual checks and how to turn it off.

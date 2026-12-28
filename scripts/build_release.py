@@ -82,6 +82,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import shutil
 import stat
@@ -415,6 +416,16 @@ class InstallerFailed(Exception):
     built on the right system must not quietly ship without its installer."""
 
 
+def tool_sizes(tree: Path) -> list[str]:
+    """What the installer's tick boxes say about size, from the one tools list."""
+    listed = json.loads((tree / "scripts" / "tools.json").read_text(encoding="utf-8"))
+    sizes = {"PythonMB": "python_windows_bytes", "FfmpegMB": "ffmpeg_windows_bytes",
+             "WordsMB": "words_windows_bytes", "ModelMB": "words_model_bytes"}
+    rounded = [f"/D{name}={round(listed[key] / 1_000_000)}" for name, key in sizes.items()]
+    # Round the selection once. Adding the rounded labels can lose a megabyte.
+    return rounded + [f"/D{name[:-2]}Bytes={listed[key]}" for name, key in sizes.items() if name != "ModelMB"]
+
+
 def build_exe(version: str, out_dir: Path) -> Path | None:
     """The Windows installer. None, with a reason, when this is not Windows or
     Inno Setup 6 is not installed."""
@@ -434,7 +445,7 @@ def build_exe(version: str, out_dir: Path) -> Path | None:
         exe_path.unlink()
     r = subprocess.run(
         [iscc, "/Q", f"/DAppVersion={version}", f"/DSourceDir={tree}",
-         f"/DOutputDir={out_dir}", f"/DOutputBase={base}", str(INNO_RECIPE)],
+         f"/DOutputDir={out_dir}", f"/DOutputBase={base}", *tool_sizes(tree), str(INNO_RECIPE)],
         capture_output=True, text=True,
     )
     shutil.rmtree(work, ignore_errors=True)
@@ -483,7 +494,7 @@ body { font-family: -apple-system, Helvetica, sans-serif; font-size: 13px; line-
 </style></head><body>
 <h2>Founder OS is installed</h2>
 <p>It is in your home folder, in a folder called <b>Founder OS</b>.</p>
-<p>To find it: in Finder, click <b>Go</b> in the menu bar, then <b>Home</b> (or press Shift-Command-H). Open <b>Founder OS</b> and double-click <b>Start Founder OS</b>. A small window asks your name and which AI tool you use.</p>
+<p>To find it: in Finder, click <b>Go</b> in the menu bar, then <b>Home</b> (or press Shift-Command-H). Open <b>Founder OS</b> and double-click <b>Start Founder OS</b>. A small window asks your name and which AI tool you use. If a free tool Founder OS uses is missing on this Mac, a second window offers to get it.</p>
 <p>If macOS says it cannot open Start Founder OS, open System Settings, then <b>Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b>, and confirm with <b>Open</b>.</p>
 <p>Your own notes and plans are saved in that folder too. Removing Founder OS later never deletes them unless you delete the folder yourself.</p>
 </body></html>
@@ -560,8 +571,8 @@ def main() -> int:
 
     with zipfile.ZipFile(zip_path) as z:
         names = z.namelist()
-    size_mb = zip_path.stat().st_size / (1024 * 1024)
-    print(f"  zip: {zip_path.name}  {len(names)} entries, {size_mb:.1f} MB")
+    size_mb = zip_path.stat().st_size / 1_000_000
+    print(f"  zip: {zip_path.name}  {len(names)} entries, {size_mb:.2f} MB ({zip_path.stat().st_size:,} bytes)")
     print(f"  sha256: {sidecar.read_text(encoding='utf-8').split()[0]}")
     print(f"  stable copy: {stable.name} (same bytes; the latest/download link)")
     print(f"  extracts to: {FOLDER_NAME}/")
@@ -583,7 +594,7 @@ def main() -> int:
                 continue
             built_sidecar = write_checksum(built)
             built_stable, built_stable_sidecar = write_stable_copy(built, stable_name)
-            print(f"  {kind}: {built.name}  {built.stat().st_size / (1024 * 1024):.1f} MB, "
+            print(f"  {kind}: {built.name}  {built.stat().st_size / 1_000_000:.2f} MB ({built.stat().st_size:,} bytes), "
                   f"stable copy {built_stable.name}")
             groups += [[built, built_sidecar], [built_stable, built_stable_sidecar]]
 

@@ -111,6 +111,9 @@ Scope note for whoever extends this: this path covers a missing marker, and it c
 
 ### Step 2. Fetch remote version
 
+When available, run `python scripts/release_check.py check` first. Show its stable release version, download sizes and differences from this install, even for check-only. These measure the full published files. A Git fetch or a main archive has a different size. If unknown, say so. No download or change on a check-only request. See `docs/updates.md`.
+
+
 Try in this order until one succeeds:
 
 1. `curl -fsSL https://raw.githubusercontent.com/ARCASSystems/FounderOS/main/VERSION` (plain fetch first: `base64 -d` is missing on a bare Windows box)
@@ -134,7 +137,7 @@ State the detected mode in one line when an update is actually applied (Step 8).
 
 **If `$ARGUMENTS` is `check`:**
 
-Reply with exactly:
+First show the stable release sizes, or say they are unavailable. Then show this main comparison:
 
 ```
 Local:  <LOCAL_VERSION>
@@ -178,7 +181,7 @@ Fetch recent commits: `gh api "repos/ARCASSystems/FounderOS/commits?per_page=20"
 
 If gh is unavailable, fetch: `curl -sL https://api.github.com/repos/ARCASSystems/FounderOS/commits?per_page=20`
 
-Show the founder a clean list of recent commit messages (one line each, most recent first). Cap at 15 lines.
+The recent list is only a preview. Read every intervening CHANGELOG section and update pack through the target, in version order. For unknown versions start with the earliest available history and mark applicability uncertain. Check for prerequisites, replaced steps, tool sizes, changes to approvals and local edits. If history is incomplete, say what is missing and stop before applying. Summarize the effects on this founder, including what stays unchanged. Cap the summary at 15 lines. If main differs from the published release, disclose that before consent. Record the reviewed main SHA from the official repository and verify it again before activation.
 
 ### Step 6. Confirm
 
@@ -254,21 +257,23 @@ State the detected mode in one line. Both modes follow the same three beats: sta
 
 **8a. Stage the incoming release.**
 
+Confirm the reviewed main SHA is still current before activating. Report actual transfer size if known and total old and new bytes for the files to replace. Show the difference separately from backup space and optional tools. Stop if the scope or cost changed and ask again.
+
 The staging set is: every System Layer path from the Layer definitions, PLUS the incoming versions of the three protected live files (root `CLAUDE.md`, `rules/`, `.claude/settings.json`) - those are staged for the Step 8.5 diff only, never for direct copy.
 
 ZIP mode:
 
 This download tracks main on purpose, while the download button on the front page hands out the latest tagged release. They are not the same file and that is deliberate: `REMOTE_VERSION` above comes from main's `VERSION`, so pulling a release asset here would abort every update made between releases, which is exactly when fixes ship. The first download is the released build; updates carry whatever has landed since.
 
-1. Download `https://github.com/ARCASSystems/FounderOS/archive/refs/heads/main.zip` to a temp file. Use `curl -sL -o <tmp>/founderos-main.zip <url>` where curl exists, or PowerShell `Invoke-WebRequest -Uri <url> -OutFile <tmp>\founderos-main.zip` on Windows.
-2. Extract it in the temp location with `tar -xf founderos-main.zip`. That works where tar is bsdtar, as on Windows and macOS, and keeps the run permission on the start file and scripts. GNU tar (Git Bash, Linux) refuses a zip: then use `python -m zipfile -e founderos-main.zip .`, which drops file modes, so afterwards run `chmod +x "FounderOS-main/Start Founder OS.command" FounderOS-main/*.sh FounderOS-main/.githooks/*`. PowerShell `Expand-Archive` is the last fallback on Windows. The archive extracts to a `FounderOS-main/` folder.
+1. Download the reviewed revision `https://github.com/ARCASSystems/FounderOS/archive/<reviewed-sha>.zip` (require 40 lowercase hex digits) to a temp file. Use `curl -sL -o <tmp>/founderos-main.zip <url>` where curl exists, or PowerShell `Invoke-WebRequest -Uri <url> -OutFile <tmp>\founderos-main.zip` on Windows.
+2. Extract it in the temp location with `tar -xf founderos-main.zip`. That works where tar is bsdtar, as on Windows and macOS, and keeps the run permission on the start file and scripts. GNU tar (Git Bash, Linux) refuses a zip: then use `python -m zipfile -e founderos-main.zip .`, which drops file modes, so afterwards run `chmod +x "FounderOS-main/Start Founder OS.command" FounderOS-main/*.sh FounderOS-main/.githooks/*`. PowerShell `Expand-Archive` is the last fallback on Windows. The archive extracts to FounderOS-<reviewed-sha>/. Rename that temporary folder to FounderOS-main/ before the chmod or copy steps.
 3. Copy each path in the staging set from `FounderOS-main/<path>` into `state/.update-staging/<ts>/<path>`, preserving relative paths. Do NOT stage any path outside the staging set - the archive also contains User Layer seeds (`stack.json`, `brain/`, sample content) and those must never reach the founder's live data.
 4. Delete the temp download and extraction. The staging dir stays until Step 10.
 
 GIT mode:
 
 1. Fetch the release: if a `founderos-upstream` remote exists (installed by setup or own-your-history - its push URL is disabled, fetch still works), run `git fetch founderos-upstream main`. Otherwise fall back to the direct URL: `git fetch https://github.com/ARCASSystems/FounderOS.git main`. Never push to either. If the fetch fails, stage via the ZIP-mode beats above instead (download the archive with curl; staging and verification are identical from there).
-2. List what the release actually contains: `git ls-tree -r --name-only FETCH_HEAD`, filtered to the staging set. A path on the staging set but absent from the release is a skip, not an error (the release may have removed it; log it, never delete it locally unless the founder opts in).
+2. Verify git rev-parse FETCH_HEAD equals the reviewed SHA. Stop and re-review if it moved. List what the release actually contains: `git ls-tree -r --name-only FETCH_HEAD`, filtered to the staging set. A path on the staging set but absent from the release is a skip, not an error (the release may have removed it; log it, never delete it locally unless the founder opts in).
 3. Materialize those paths into the staging dir: `git archive FETCH_HEAD <paths...> | tar -x -C state/.update-staging/<ts>/`. Where tar is unavailable, fall back to writing each file with `git show FETCH_HEAD:<path>` to `state/.update-staging/<ts>/<path>`.
 
 **8a-voice. The voice runtime is not in the staging set, and that is on purpose.**
@@ -353,7 +358,7 @@ If `LOCAL_VERSION` is `unknown`, walk NO packs. With no starting version there i
 
 Read `os-config.yaml` at the root first, if it exists. It states which modules this install actually runs, and its `install.auto_apply_packs` setting. If the file is missing (an install that predates it), say so in one line, treat every module as adopted, and offer to write the file from the founder's answers at the end.
 
-Find the packs to walk: every `updates/<version>-<slug>.md` whose version is newer than `LOCAL_VERSION`, oldest first. No packs in range means nothing to do here - skip to Step 9 silently.
+Find the packs to walk: every `updates/<version>-<slug>.md` whose version is newer than `LOCAL_VERSION` and no later than REMOTE_VERSION, oldest first. For unknown local versions, review all packs through the target for applicability. Never apply a future pack. No packs in range means nothing to do here - skip to Step 9 silently.
 
 For each pack, in order:
 
@@ -392,6 +397,18 @@ Rules for the whole step: one file at a time, one yes at a time, and pure person
 Write `REMOTE_VERSION` (plus a trailing newline) to the local `VERSION` file.
 
 When `LOCAL_VERSION` was `unknown`, this is the step that repairs the marker. Say so in one line rather than letting it pass silently: `Your install now records its version again, so future updates can tell what you have.`
+
+### Step 9.5. Offer the free tools that are missing
+
+Someone who updates never sees the installer, and its tick boxes are where a new install is offered these. So offer them here, once.
+
+1. Run `python scripts/get_tools.py check --json` (with the Python spelling this install uses). It only looks. If the file is not there or it fails, skip this step and say nothing.
+2. Keep the tools whose `state` is `missing`, and drop any that `said_no` in `state/tools-offer.json` already names. Nothing left means skip silently.
+3. Ask one question, in plain words, with the size from the line `python scripts/get_tools.py check` prints: "To make video clips, Founder OS uses ffmpeg, which cuts them, and faster-whisper, which writes captions. [Name the ones missing] is not on this computer. Shall I get it?" When their `os-config.yaml` turns the content module off, skip the question.
+4. **On a yes:** `python scripts/get_tools.py get ffmpeg words`, with only the ones they said yes to. Run it in the background and wait. Pass on in one sentence anything it says did not arrive. It never stops the update.
+5. **On a no:** remember it, so the start file does not ask again. On Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/get-tools.ps1 -SaidNo ffmpeg,words`. On a Mac: `bash scripts/get-tools.sh said-no ffmpeg words`.
+
+Never run a `get` without a yes given in this session.
 
 ### Step 10. Clean up and report
 

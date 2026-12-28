@@ -4,11 +4,25 @@ All notable releases. Format follows the user-value-first commit naming rule (`r
 
 ## Unreleased
 
+- **Know what changes before installing.** Video tools start off. Windows shows the extra download total and the later caption model separately. Check release sizes manually or opt in to daily checks on open. A change on main is a review notice only. See [updates](docs/updates.md).
+- **Weekly audit.** Public summaries group matches by approved category and count. Private labels, patterns and matched lines stay out of workflow reports.
+
+
 [Try a first action](docs/first-month.md) with your own assistant. Use your remaining time for a buyer question or a [content sample](skills/content-start/references/first-sample.md). Weekly plans show the upcoming week separately.
 
 [Review buyer evidence](skills/pipeline-start/references/buyer-evidence.md) before counting repeat purchases. Link amendments to the same purchase. Older histories flag unclear links for review. A resolved objection stops driving the next recommendation.
 
 [Update safely](docs/install.md) with a recovery copy for replaced skills. The refresh keeps edited and unverified folders in place.
+
+The installer gets the free tools for you. The pack is `updates/1.60.0-tools-in-the-installer.md`.
+
+- **Tick boxes in the Windows installer.** When Python, ffmpeg or faster-whisper is missing, one page offers it, with only Python ticked, with what it is for and how big the download is. No administrator password. You can skip part way.
+- **The same offer when you only update.** The start file opens one small window when something is missing, and "update Founder OS" asks as well. A no is remembered.
+- **Checked before it is used.** Every address, version and checksum is in one file, `scripts/tools.json`. A file that does not match is deleted and nothing in it runs.
+- **A failed download never fails the install.** Founder OS goes in, says in plain words what did not arrive, and offers it again.
+- **Setup no longer sends you away to install things.** It offers to get Python, ffmpeg and faster-whisper, and the video kit sees them without closing the app.
+- **On a Mac** the start file offers Python through Apple's own installer, which asks for your Mac password. ffmpeg comes through Homebrew when it is there. Not yet run by us on a real Mac by hand.
+- **One known gap.** On a Windows computer without Microsoft's Visual C++ runtime, captions need that first. Founder OS says so and gives the address.
 
 ## v1.59.0 - 2026-12-23
 

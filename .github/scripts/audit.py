@@ -41,7 +41,7 @@ def load_private_patterns() -> list[tuple[str, str]]:
     try:
         data = json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise ValueError("FOUNDEROS_PRIVATE_AUDIT_PATTERNS must be valid JSON") from exc
+        raise ValueError("FOUNDEROS_PRIVATE_AUDIT_PATTERNS must be valid JSON") from None
 
     patterns: list[tuple[str, str]] = []
     for item in data:
@@ -80,7 +80,10 @@ def repo_root() -> Path:
 
 
 def scan_pattern(label: str, pattern: str, root: Path) -> dict | None:
-    regex = re.compile(pattern)
+    try:
+        regex = re.compile(pattern)
+    except re.error:
+        raise ValueError("Check the configured audit expressions privately.") from None
     matches: list[str] = []
 
     for path in sorted(root.rglob("*")):
@@ -205,6 +208,14 @@ def main() -> None:
 
     output_path = findings_path()
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        # Raw evidence stays out of the workflow, including temporary reports.
+        output["changed_files"] = []
+        output["leakage_findings"] = [
+            {"check": row["check"] if row["check"] in
+             {"old_namespace", "stale_version", "pii_names", "internal_ids", "internal_codenames"}
+             else "private_check", "count": row["count"]} for row in leakage_findings
+        ]
     output_path.write_text(json.dumps(output, indent=2))
     set_gha_output("has_findings", "true" if has_findings else "false")
 
@@ -214,8 +225,8 @@ def main() -> None:
             f"::warning::Audit flagged {len(leakage_findings)} leakage pattern(s) "
             f"and {len(touched_high_impact)} high-impact path change(s){window_note}"
         )
-        for f in leakage_findings:
-            print(f"  - {f['check']}: {f['count']} match(es)")
+        if leakage_findings:
+            print("Review matches privately. Do not paste the scanner report into an issue.")
         for p in touched_high_impact:
             print(f"  - High-impact path modified: {p}")
     else:

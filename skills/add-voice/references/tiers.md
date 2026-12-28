@@ -42,7 +42,9 @@ Until v1.55 this section was build instructions written as though the endpoint
 existed. It exists now: `POST /transcribe` in `voice/server.py`, with
 MediaRecorder capture behind the **Local ears** toggle on the page.
 
-1. `pip install faster-whisper`
+1. `python scripts/get_tools.py get words` from your OS folder. It fetches
+   faster-whisper into `~/.founder-os/tools` and leaves your own Python packages
+   alone. If you already installed it with pip, that copy is used.
 2. Start the server and tick **Local ears**. The first use downloads the model,
    which takes a minute; every use after that is local and instant-ish. Measured
    on a laptop CPU with the `base` model: about 2.4 seconds for a ten-second

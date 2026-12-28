@@ -289,6 +289,8 @@ def h_session_start(stdin_bytes: bytes) -> None:
     )
     liveness()
     _wrap("SessionStart:optional-routines", lambda _: optional_routines(), stdin_bytes)
+    if (ROOT / "state/release-notices.json").is_file():
+        run_helper("scripts/release_check.py", ["on-open"], b"")
 
 
 def liveness() -> None:

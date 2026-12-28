@@ -5,6 +5,7 @@
 ;   /DSourceDir=<folder>     the committed tree, staged with CRLF where .gitattributes says
 ;   /DOutputDir=<folder>     dist/
 ;   /DOutputBase=<name>      FounderOS-<version>-Setup
+;   /DPythonMB= /DFfmpegMB= /DWordsMB= /DModelMB=   download sizes, from scripts/tools.json
 ;
 ; What a person gets from one double-click:
 ;   - Installs for this Windows user only, so Windows asks for no administrator password.
@@ -14,6 +15,8 @@
 ;     reach a synced folder only when the person puts it there. Browse still lets them
 ;     choose any folder on this computer, OneDrive included.
 ;   - A Desktop shortcut and a Start menu entry open Start Founder OS.bat.
+;   - One page of tick boxes offers the free tools that are missing: Python, ffmpeg and
+;     faster-whisper. tools.iss, included below, holds all of that.
 ;   - The Finish page opens the Start file, which shows the first window.
 ;   - It writes only into an empty or new folder. A folder that holds Founder OS, sits
 ;     inside one, holds anything else, or is on a network drive is refused, so an install
@@ -50,8 +53,10 @@ DefaultDirName={%USERPROFILE}\Founder OS
 ; Always show the folder page. Left on auto, Inno skips it when Founder OS was
 ; installed before, and a second install then wrote over the first folder.
 DisableDirPage=no
+; The boxes follow what is missing today, not what was ticked last time.
+UsePreviousTasks=no
 DisableProgramGroupPage=yes
-DisableReadyPage=yes
+DisableReadyPage=no
 ; The code below says why a folder cannot be used, in plain words, instead.
 DirExistsWarning=no
 UninstallFilesDir={localappdata}\Founder OS\Uninstall
@@ -68,12 +73,14 @@ OutputBaseFilename={#OutputBase}
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
-SelectDirBrowseLabel=Your own notes and plans are saved in this folder too, so pick a place you will find again. To continue, click Install. To pick a different folder, click Browse.
+SelectDirBrowseLabel=Your own notes and plans are saved in this folder too, so pick a place you will find again. To pick a different folder, click Browse.
 FinishedHeadingLabel=Founder OS is installed
 FinishedLabel=A Founder OS shortcut is on your Desktop. Your Founder OS folder is in C:\Users, inside your own user folder, unless you picked another place.%n%nLeave the box below ticked and click Finish. A small window asks your name and which AI tool you use.
 ClickFinish=Click Finish to close this window.
 ConfirmUninstall=Remove the Founder OS shortcuts from this computer?%n%nYour Founder OS folder and everything you saved in it stay where they are.
 UninstalledAll=The Founder OS shortcuts are removed. Your Founder OS folder is still where it was.
+
+#include "tools.iss"
 
 [Dirs]
 ; The read-only marker is what makes Windows draw the folder icon named in desktop.ini.
@@ -185,12 +192,26 @@ begin
   Result := WhyNotHere(ExpandConstant('{app}'));
 end;
 
-procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  if CurUninstallStep = usPostUninstall then
-    SuppressibleMsgBox(
-      'Your Founder OS folder and everything you saved in it are still here:' + #13#10 +
-      ExpandConstant('{app}') + #13#10#13#10 +
-      'Delete that folder yourself if you want it gone.',
-      mbInformation, MB_OK, IDOK);
+  if CurStep = ssPostInstall then
+    GetTools(ExpandConstant('{app}'));
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Tools: String;
+begin
+  if CurUninstallStep <> usPostUninstall then
+    exit;
+  Tools := ExpandConstant('{%USERPROFILE}\.founder-os\tools');
+  if DirExists(Tools) then
+    Tools := #13#10#13#10 + 'The video tools it fetched are here, and you can delete this folder too:' + #13#10 + Tools
+  else
+    Tools := '';
+  SuppressibleMsgBox(
+    'Your Founder OS folder and everything you saved in it are still here:' + #13#10 +
+    ExpandConstant('{app}') + #13#10#13#10 +
+    'Delete that folder yourself if you want it gone.' + Tools,
+    mbInformation, MB_OK, IDOK);
 end;
