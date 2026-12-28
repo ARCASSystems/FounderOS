@@ -200,3 +200,15 @@ class PublicRelease(unittest.TestCase):
             (folder / "incoming.txt").write_text(line("new", name))
             with self.assertRaises(ValueError, msg=name):
                 api["rollback_plan"](self.root, "example")
+
+    def test_optional_research_reads_local_pages_in_both_install_paths(self):
+        from importlib.util import find_spec
+        if not all(find_spec(name) for name in ("httpx", "selectolax", "tenacity")):
+            self.skipTest("optional research dependencies are absent")
+        html = "<title>Shop</title><main>Late delivery<script>noise</script></main><a href='/help'>Help</a>"
+        for rel in ("scripts/scrape.py", "templates/scripts/scrape.py"):
+            with self.subTest(path=rel):
+                api = runpy.run_path(str(ROOT / rel))
+                self.assertEqual(api["extract_text"](html, "main"), "Late delivery")
+                self.assertEqual(api["extract_meta"](html)["title"], "Shop")
+                self.assertEqual(api["extract_links"](html, "https://shop.example"), ["https://shop.example/help"])

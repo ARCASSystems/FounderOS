@@ -40,7 +40,11 @@ from urllib.parse import urljoin, urlparse
 
 try:
     import httpx
-    from selectolax.parser import HTMLParser
+    try:
+        from selectolax.lexbor import LexborHTMLParser as HTMLParser
+    except ImportError:
+        # Older installations can still have the original parser only.
+        from selectolax.parser import HTMLParser
     from tenacity import (
         retry,
         retry_if_exception_type,

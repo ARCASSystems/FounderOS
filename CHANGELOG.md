@@ -7,6 +7,7 @@ All notable releases. Format follows the user-value-first commit naming rule (`r
 Review [first work](updates/1.60.0-first-work.md), [optional tools](updates/1.60.0-tools-in-the-installer.md) and [update notices](updates/1.60.0-release-notices.md) when upgrading from 1.59.0. The first draft can use a one-time limit without saving a profile. Check the rollback plan for later edits before restoring files.
 
 - **Know what changes before installing.** Video tools start off. Windows shows the extra download total and the later caption model separately. Check release sizes manually or opt in to daily checks on open. A change on main is a review notice only. See [updates](docs/updates.md).
+- **Web research.** The optional page reader now uses the current selectolax parser and still accepts the older parser on existing installs.
 - **Weekly audit.** Public summaries group matches by approved category and count. Private labels, patterns and matched lines stay out of workflow reports.
 
 
