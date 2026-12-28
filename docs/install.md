@@ -73,9 +73,9 @@ Founder OS can get three free tools for you. It offers only the ones that are mi
 
 - **Plan the download.** See [sizes and update notices](updates.md). Video is optional. On Mac select each tool you want.
 - **Where you are asked.** The Windows installer has a page of tick boxes. After that, and on a Mac, the start file opens one window when something is missing. Setup and "update Founder OS" ask too.
-- **What is checked.** Every address, version and checksum is in `scripts/tools.json`. A file that does not match its checksum is deleted and nothing in it runs.
-- **Where they go.** Python installs for your Windows user only, adds itself to your PATH and needs no administrator password. The two video tools go in one folder, `.founder-os/tools` inside your own user folder, and change nothing else. Delete that folder and they are gone.
-- **If a download fails,** Founder OS still installs and opens. It says what did not arrive and offers it again next time.
+- **What is checked.** `scripts/tools.json` lists checksums for Python and Windows ffmpeg and package hashes for the caption tool. Homebrew manages its own downloads. The speech model downloads separately on first use.
+- **Where they go.** On Windows, Python installs for your user and adds itself to PATH. The helper puts Windows ffmpeg and the caption packages under `.founder-os/tools` in your home folder. On Mac, Homebrew manages ffmpeg separately. The speech model can use a separate cache.
+- **If an optional download fails,** keep the Founder OS folder. Retry the missing tool from the launcher. Local scripts need Python, and video work needs its own tools.
 - **If you said no and want to be asked again,** delete `state/tools-offer.json` in your Founder OS folder and double-click the start file. For the video tools you can also ask Founder OS for a clip.
 - **Captions on some Windows computers** need one more thing, Microsoft's free Visual C++ runtime. Many computers already have it. When yours does not, Founder OS says so and gives you Microsoft's address. That one asks for an administrator's yes.
 - **On a Mac** Python comes in Apple's own installer, about 75 MB, which asks for your Mac password. ffmpeg comes through [Homebrew](https://brew.sh) and only when Homebrew is already there. faster-whisper needs a Mac with an Apple chip. Not yet run by us on a real Mac by hand.

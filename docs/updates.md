@@ -6,9 +6,9 @@ The check compares your VERSION with the published release. It shows each full f
 
 ## Choose what you need
 
-You can start with a buyer conversation and a written draft. Skip video if you use your own editor. You can ask for clips later. Missing Python runs the scripts and adds about 33 MB on Windows or 75 MB on Mac. On Windows, adding both video tools costs about 207 MB. On an Apple silicon Mac the caption tool adds about 57 MB plus a variable Homebrew download for ffmpeg if needed. The first use of captions can fetch about 486 MB more. Confirm before starting on a metered connection.
+You can start with a buyer conversation and a written draft. Skip video if you use your own editor. You can ask for clips later. The scripts require Python. If you need it, the download adds about 33 MB on Windows or 75 MB on Mac. On Windows, adding both video tools costs about 207 MB. On an Apple silicon Mac the caption tool adds about 57 MB plus a variable Homebrew download for ffmpeg if needed. The first use of captions can fetch about 486 MB more. Confirm before starting on a metered connection.
 
-Preview missing tools only, using the current list in `scripts/tools.json`. These commands install nothing.
+These estimates include everything you select, even if already installed. Choose only the missing tools, using the current list in `scripts/tools.json`. These commands install nothing.
 
 ```text
 python scripts/release_check.py tools --system windows --select ffmpeg words
@@ -31,7 +31,7 @@ Ask for a review from your version through the target. The update procedure trac
 
 Run `python scripts/release_check.py review` in the copy you are evaluating. It lists the recorded versions in order, CHANGELOG line numbers, matching packs and cross-checks. With no starting version, include the early history under "Earlier versions" in CHANGELOG too. Read the Unreleased section separately. A missing entry needs investigation. This list cannot prove a migration works.
 
-For example, `python scripts/release_check.py review --since 1.59.0 --target 1.60.0` lists the candidate packs only. Do this on the review copy. Never execute code from an unreviewed download. Record what changes for a new founder and an existing founder, what stays private, which tools become optional, and how a failed upgrade is reversed. Compare actual archive sizes and the site links before publishing.
+For example, `python scripts/release_check.py review --since 1.59.0 --target 1.60.0` lists the v1.60.0 packs only. Do this on the review copy. Never execute code from an unreviewed download. Record what changes for a new founder and an existing founder, what stays private, which tools become optional, and how a failed upgrade is reversed. Compare actual archive sizes and the site links before publishing.
 
 ## Before rolling back
 

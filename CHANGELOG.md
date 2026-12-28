@@ -2,7 +2,7 @@
 
 All notable releases. Format follows the user-value-first commit naming rule (`rules/commit-naming.md`).
 
-## v1.60.0 - local release candidate
+## v1.60.0 - 2026-12-29
 
 Review [first work](updates/1.60.0-first-work.md), [optional tools](updates/1.60.0-tools-in-the-installer.md) and [update notices](updates/1.60.0-release-notices.md) when upgrading from 1.59.0. The first draft can use a one-time limit without saving a profile. Check the rollback plan for later edits before restoring files.
 
@@ -10,22 +10,23 @@ Review [first work](updates/1.60.0-first-work.md), [optional tools](updates/1.60
 - **Web research.** The optional page reader now uses the current selectolax parser and still accepts the older parser on existing installs.
 - **Weekly audit.** Public summaries group matches by approved category and count. Private labels, patterns and matched lines stay out of workflow reports.
 
-
 [Try a first action](docs/first-month.md) with your own assistant. Use your remaining time for a buyer question or a [content sample](skills/content-start/references/first-sample.md). Weekly plans show the upcoming week separately.
 
 [Review buyer evidence](skills/pipeline-start/references/buyer-evidence.md) before counting repeat purchases. Link amendments to the same purchase. Older histories flag unclear links for review. A resolved objection stops driving the next recommendation.
 
 [Update safely](docs/install.md) with a recovery copy for replaced skills. The refresh keeps edited and unverified folders in place.
 
-The installer gets the free tools for you. The pack is `updates/1.60.0-tools-in-the-installer.md`.
+### Optional tools and upgrade limits
 
-- **Tick boxes in the Windows installer.** When Python, ffmpeg or faster-whisper is missing, one page offers it, with only Python ticked, with what it is for and how big the download is. No administrator password. You can skip part way.
-- **The same offer when you only update.** The start file opens one small window when something is missing, and "update Founder OS" asks as well. A no is remembered.
-- **Checked before it is used.** Every address, version and checksum is in one file, `scripts/tools.json`. A file that does not match is deleted and nothing in it runs.
-- **A failed download never fails the install.** Founder OS goes in, says in plain words what did not arrive, and offers it again.
-- **Setup no longer sends you away to install things.** It offers to get Python, ffmpeg and faster-whisper, and the video kit sees them without closing the app.
-- **On a Mac** the start file offers Python through Apple's own installer, which asks for your Mac password. ffmpeg comes through Homebrew when it is there. Not yet run by us on a real Mac by hand.
-- **One known gap.** On a Windows computer without Microsoft's Visual C++ runtime, captions need that first. Founder OS says so and gives the address.
+- The Windows installer offers missing tools. Only Python starts selected. Review the extra download before installing. Video editing and captions are optional.
+- On Mac, the launcher offers Python from python.org. Installing it can require a password. Homebrew manages ffmpeg when available. The guided caption install requires Apple silicon.
+- The helper checks pinned Python and Windows ffmpeg downloads and uses package hashes for faster-whisper. Homebrew and the first caption model have separate download paths. Some Windows machines also need the Visual C++ runtime.
+- On an older installation, ask for an update review first. Notices require the new helper and explicit opt-in. A notice never installs a release.
+- The rollback planner compares files with saved manifests. It flags later edits for review. Restoring a backup is a separate step.
+
+### Verification
+
+The local review exercised a fresh Windows installation, a synthetic buyer journey, a captioned clip with supplied transcript data, and upgrade and rollback rehearsals from the v1.59.0 ZIP and Git checkout. The rehearsals used a test harness. Live founder outcomes, a full conversational setup with every assistant and recognition of a real recording remain unverified.
 
 ## v1.59.0 - 2026-12-23
 
