@@ -156,12 +156,12 @@ A real rollback does two things: restores every file the update CHANGED, and rem
 1. Find the newest manifest pair: `state/.update-manifests/<ts>/` containing both `pre.txt` and `incoming.txt` (the dir name embeds an ISO timestamp; lexical order is chronological).
 2. Find the matching backup by the SAME timestamp: `state/.update-backup-<ts>/` in ZIP mode, branch `founder-os-update-backup-<ts>` in GIT mode (a `-2` suffix from a same-second name collision still counts as a match). A mismatched pair means a corrupted state - stop and report rather than restore the wrong snapshot.
 3. **No manifest pair found** (the last update predates the manifest system): fall back to the legacy restore. ZIP mode: take the newest `state/.update-backup-*` folder and copy every path in it back over the install root, preserving relative paths. GIT mode: take the newest `founder-os-update-backup-*` branch and `git checkout <BACKUP_REF> -- <path>` every System Layer path that exists on it, then commit. Either way, close with the honest caveat: `Restored from backup. This update predates the manifest system, so files the update ADDED could not be identified and remain in place. Your User Layer was not touched either way.` Stop here on this path.
-4. **Restore changed files:** every path listed in `pre.txt` is restored from the backup. ZIP mode: copy from the backup folder. GIT mode: `git checkout <BACKUP_REF> -- <path>`. Skip the three protected live files for now (step 6 below handles them).
-5. **Delete introduced files:** every path in `incoming.txt` that is NOT in `pre.txt` was created by the update - delete it from disk. (No User Layer path can appear in either manifest: Step 8b refuses to stage them, so this delete can never touch the founder's data.)
+4. **Check for later edits first.** Run `python scripts/release_check.py rollback-plan --stamp <ts>`. This reads both manifests only against files inside this install. If unavailable, perform the same hash comparison by hand. Stop on invalid manifests, linked paths, ambiguous ownership or a missing backup. Compare every backup byte against pre.txt before altering anything. Show the founder the plan. A path in `review` may have been edited or removed since the update. Preserve it, show differences and resolve it with the founder first. Handle protected paths in step 6. Leave paths absent from the incoming manifest alone.
+5. **Restore changed files and remove introduced files.** Recheck the live hashes immediately before each change. Restore only `restore` paths from the verified backup. Only remove a `remove` path if absent from pre.txt and still identical to incoming.txt. Never remove a whole directory. Restore VERSION last. Check `state/skills-copies.json` and the native copies against the separate snapshot from Step 7. Preserve later edits. For older updates without that snapshot, compare each native folder to the saved copy and the incoming source, show any unresolved differences and request approval before changing it. Never run an older sync script over unaudited edits.
 6. **Protected live files:** diff live `CLAUDE.md`, `rules/`, and `.claude/settings.json` against their copies in the backup. If they differ (Step 8.5 migrations were applied), ask ONE question: "The update also changed CLAUDE.md / rules / settings.json with your approval. Undo those too? (yes / no)". On yes, restore those from the backup as well. On no, leave them.
 7. **Verify:** re-hash every restored path and compare against the hashes recorded in `pre.txt`. If any mismatch, report exactly which files did not restore cleanly - never claim success on a partial restore.
 8. GIT mode only: stage the restored and deleted paths explicitly and commit with message `chore: rollback System Layer to <BACKUP_REF>`.
-9. Reply: `Rolled back: <n> files restored, <m> update-introduced files removed, hashes verified. User Layer untouched. The backup is kept; delete it when no longer needed.`
+9. Report any skipped, conflicting or unverified items as a partial rollback. Only on verified success reply: `Rolled back: <n> files restored, <m> update-introduced files removed, hashes verified. User Layer untouched. The backup is kept; delete it when no longer needed.`
 
 The backup and manifests persist until manually deleted, so a rollback can be re-run safely.
 
@@ -231,7 +231,7 @@ Generate ONE ISO timestamp for this whole update (format `YYYYMMDDTHHMMSSZ`, UTC
 
 1. Create `state/.update-backup-<ts>/`.
 2. Copy every path in the backup set into that folder, preserving relative paths.
-3. Keep only the three newest `state/.update-backup-*` folders; delete older ones.
+3. Keep older backups. Offer a separate review of backup space after the update succeeds.
 4. Report inline: `Backup folder created: state/.update-backup-<ts>/.`
 
 **GIT mode:** create a backup branch.
@@ -242,6 +242,8 @@ Generate ONE ISO timestamp for this whole update (format `YYYYMMDDTHHMMSSZ`, UTC
 4. Run `git branch "$BACKUP_REF"`. This creates a branch pointer at the current HEAD without changing the working tree or HEAD. Branch creation works on a clean tree (unlike `git stash push`, which silently no-ops when there are no local changes and was the previous mechanism). Together with the pre-commit in step 2, the branch captures the entire pre-update state - every backed-up path can be restored later with `git checkout "$BACKUP_REF" -- <path>`.
 5. If branch creation fails because the name already exists (two updates within the same second, very rare), append a `-2` suffix and retry. If it still fails, reply: `Could not create backup branch. Run git branch to inspect, then retry.` Stop.
 6. Report inline: `Backup branch created: <BACKUP_REF>.`
+
+**Both modes - protect native copies.** Before refreshing skills, keep a separate local snapshot of the existing `.claude/skills/` and `state/skills-copies.json` under `state/.update-manifests/<ts>/native/`. Note missing files and store a hash list for the snapshot and for the copies after Step 8d. Do not follow links. Never stage or commit this snapshot. Keep founder-owned folders and state out of pre.txt and incoming.txt. Use forward slashes for the relative paths and no leading ./ in either manifest. Under `.claude/` include only commands, hooks, agents and the protected settings.json.
 
 **Both modes - record the pre-update manifest.** Create `state/.update-manifests/<ts>/` and write `pre.txt` inside it: one line per file currently on disk in the backup set, format `<sha256>  <relative-path>`. Use Python for the hashing (it is a hard prerequisite of the OS), for example:
 
@@ -322,7 +324,7 @@ Then write the incoming manifest: `state/.update-manifests/<ts>/incoming.txt`, o
 
 **8c. Activate.**
 
-Copy every staged file over its live path, preserving relative paths - EXCEPT the three protected live files, which stay in staging for Step 8.5. Do NOT delete local files the release no longer ships (log them; removal is the founder's call).
+Keep VERSION in staging until Step 9. Keep the three protected live files in staging for Step 8.5. Copy the other staged system files, preserving relative paths. Do NOT delete local files the release no longer ships (log them; removal is the founder's call).
 
 If ANY copy fails mid-activation, do not continue and do not hand the founder a mixed install: run the rollback procedure from Step 3 immediately (this update's own backup and manifests make it exact), then reply `Update failed while activating <path>. Rolled back - your install is back to v<LOCAL_VERSION>.` Stop.
 
@@ -358,7 +360,7 @@ If `LOCAL_VERSION` is `unknown`, walk NO packs. With no starting version there i
 
 Read `os-config.yaml` at the root first, if it exists. It states which modules this install actually runs, and its `install.auto_apply_packs` setting. If the file is missing (an install that predates it), say so in one line, treat every module as adopted, and offer to write the file from the founder's answers at the end.
 
-Find the packs to walk: every `updates/<version>-<slug>.md` whose version is newer than `LOCAL_VERSION` and no later than REMOTE_VERSION, oldest first. For unknown local versions, review all packs through the target for applicability. Never apply a future pack. No packs in range means nothing to do here - skip to Step 9 silently.
+Find the packs to walk: every `updates/<version>-<slug>.md` whose version is newer than `LOCAL_VERSION` and no later than REMOTE_VERSION, oldest first. For unknown local versions the earlier history review is read-only. Never apply packs based on a guessed range. Never apply a future pack. No packs in range means nothing to do here - skip to Step 9 silently.
 
 For each pack, in order:
 
@@ -400,13 +402,13 @@ When `LOCAL_VERSION` was `unknown`, this is the step that repairs the marker. Sa
 
 ### Step 9.5. Offer the free tools that are missing
 
-Someone who updates never sees the installer, and its tick boxes are where a new install is offered these. So offer them here, once.
+Someone who updates never sees the installer, and its tick boxes are where a new install is offered these. Skip this step if the tools pack already handled the choice during this update, including a deferral or a failed install. Otherwise offer only missing tools once.
 
 1. Run `python scripts/get_tools.py check --json` (with the Python spelling this install uses). It only looks. If the file is not there or it fails, skip this step and say nothing.
 2. Keep the tools whose `state` is `missing`, and drop any that `said_no` in `state/tools-offer.json` already names. Nothing left means skip silently.
-3. Ask one question, in plain words, with the size from the line `python scripts/get_tools.py check` prints: "To make video clips, Founder OS uses ffmpeg, which cuts them, and faster-whisper, which writes captions. [Name the ones missing] is not on this computer. Shall I get it?" When their `os-config.yaml` turns the content module off, skip the question.
+3. Offer individual choices and a skip option. Before approval show the total using `python scripts/release_check.py tools --select ffmpeg words` with only the selected tools. Separate the first caption model download. Ask one question, in plain words, with the size from the line `python scripts/get_tools.py check` prints: "To make video clips, Founder OS uses ffmpeg, which cuts them, and faster-whisper, which writes captions. [Name the ones missing] is not on this computer. Shall I get it?" When their `os-config.yaml` turns the content module off, skip the question.
 4. **On a yes:** `python scripts/get_tools.py get ffmpeg words`, with only the ones they said yes to. Run it in the background and wait. Pass on in one sentence anything it says did not arrive. It never stops the update.
-5. **On a no:** remember it, so the start file does not ask again. On Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/get-tools.ps1 -SaidNo ffmpeg,words`. On a Mac: `bash scripts/get-tools.sh said-no ffmpeg words`.
+5. **On a no:** ask before saving the declined tools in `state/tools-offer.json` so the start file does not ask again. Record only the declined tools. On Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/get-tools.ps1 -SaidNo ffmpeg,words`. On a Mac: `bash scripts/get-tools.sh said-no ffmpeg words`.
 
 Never run a `get` without a yes given in this session.
 

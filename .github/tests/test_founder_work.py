@@ -93,6 +93,23 @@ class Workflows(unittest.TestCase):
         self.save("decision", "stop", test="reach", choice="stop", why="No access")
         self.assertEqual(self.cli("orchard", "--start")["step"], "paused")
 
+    def test_first_draft_respects_unsaved_capacity_and_clearance(self):
+        args = ("orchard", "--start", "--trial", "--job", "content", "--sample")
+        limits = dict(minutes=30, committed=20, priority="Explain delays", budget="No spend", blocker="content")
+        brief = dict(cleared=True, lines=["What changed?", "The delivery moved.", "Who needs to know?"])
+        data = dict(capacity=limits, brief=brief)
+        draft = self.cli(*args, data=data)
+        self.assertEqual(draft["minutes"], 10)
+        self.assertFalse(draft["saved"])
+        self.assertFalse(draft["sample"]["published"])
+        brief["cleared"] = False
+        self.cli(*args, data=data, fail=True)
+        limits["committed"] = 30
+        busy = self.cli(*args, data=data)
+        self.assertEqual(busy["step"], "defer")
+        self.assertNotIn("sample", busy)
+        self.assertFalse((self.root / "user").exists())
+
     def test_samples_only_use_cleared_copy_and_keep_private_notes_separate(self):
         self.write("user/preferences/orchard/video.json",
                    json.dumps({"tools": "My editor", "avoid": "Private coaching note"}))

@@ -1,6 +1,7 @@
 """Read public release sizes and optional main activity. Never applies updates."""
 import argparse
 from http.client import HTTPException
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -204,17 +205,76 @@ def review(root, since=None, target=None):
                             "scripts/tools.json", "templates/rules/approval-gates.md", ".claude/commands/update.md"]}
 
 
+def rollback_plan(root, stamp):
+    """Compare installed bytes to both manifests. Never change files or follow links."""
+    root = root.resolve()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", stamp):
+        raise ValueError("Invalid update identifier.")
+    folder = root / "state/.update-manifests" / stamp
+    files = {"AGENTS.md", "GEMINI.md", "README.md", "CHANGELOG.md", "VERSION",
+             "Start Founder OS.bat", "Start Founder OS.command", "install.sh", "uninstall.sh",
+             ".gitattributes", "LICENSE", "SECURITY.md", "CONTRIBUTING.md", "llms.txt", "CLAUDE.md"}
+    trees = {".claude-plugin", ".githooks", "skills", "scripts", "templates", "notion-package",
+             "updates", "docs", "assets", "rules"}
+
+    def read_manifest(name):
+        path = folder / name
+        if path.resolve() != path:
+            raise ValueError("Linked manifest.")
+        entries = {}
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            digest, _, rel = line.partition("  ")
+            parts = rel.split("/")
+            if (not re.fullmatch("[0-9a-f]{64}", digest) or rel in entries
+                    or any(c in rel for c in "\\:\0") or any(
+                        not part or part in {".", ".."} or part.endswith((" ", ".")) for part in parts)):
+                raise ValueError("Invalid manifest line.")
+            allowed = (rel in files or len(parts) > 1 and parts[0] in trees
+                       or rel == ".claude/settings.json"
+                       or len(parts) > 2 and parts[0] == ".claude" and parts[1] in {"commands", "hooks", "agents"})
+            if not allowed or (root / rel).resolve() != root / rel:
+                raise ValueError("Unexpected path in update manifest.")
+            entries[rel] = digest
+        if not entries:
+            raise ValueError("Empty update manifest.")
+        return entries
+
+    pre = read_manifest("pre.txt")
+    incoming = read_manifest("incoming.txt")
+    plan = {"restore": [], "remove": [], "review": []}
+    for rel, digest in sorted(incoming.items()):
+        path = root / rel
+        if rel in {"CLAUDE.md", ".claude/settings.json"} or rel.startswith("rules/"):
+            plan["review"].append(rel)
+            continue
+        if not path.exists() and rel not in pre:
+            continue
+        live = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+        if live is not None and live == pre.get(rel):
+            continue
+        if live != digest:
+            plan["review"].append(rel)
+        else:
+            plan["restore" if rel in pre else "remove"].append(rel)
+    return plan
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", default="check",
-                        choices=["check", "enable", "disable", "on-open", "tools", "review"])
+                        choices=["check", "enable", "disable", "on-open", "tools", "review", "rollback-plan"])
+    parser.add_argument("--stamp", help="Identifier under state/.update-manifests")
     parser.add_argument("--since", help="Last installed version for local review")
     parser.add_argument("--target", help="Last version to review, defaults to this copy")
     parser.add_argument("--system", choices=["windows", "mac", "linux"], default=host_system())
     parser.add_argument("--select", nargs="*", choices=["python", "ffmpeg", "words"], default=[])
     args = parser.parse_args()
     try:
-        if args.action == "review":
+        if args.action == "rollback-plan":
+            if not args.stamp:
+                parser.error("Provide --stamp from the matching update backup.")
+            print(json.dumps(rollback_plan(ROOT, args.stamp), indent=2))
+        elif args.action == "review":
             print(json.dumps(review(ROOT, args.since, args.target), indent=2))
         elif args.action == "on-open":
             message = notice()
@@ -227,6 +287,8 @@ def main():
             result = tools(args.system, args.select) if args.action == "tools" else check()
             print(json.dumps(result, indent=2))
     except (HTTPException, OSError, ValueError, RuntimeError):
+        if args.action == "rollback-plan":
+            parser.error("Cannot verify both update manifests and paths. Stop before restoring anything.")
         parser.error("Cannot verify release information or settings. Nothing was installed.")
 
 

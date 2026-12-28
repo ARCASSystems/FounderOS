@@ -73,7 +73,7 @@ Two details that are easy to get wrong and expensive to miss:
 Usage:
 
   python scripts/build_release.py                 # version from VERSION
-  python scripts/build_release.py --version 1.56.0
+  python scripts/build_release.py --version 1.60.0  # check the committed version first
   python scripts/build_release.py --zip-only     # no installer, on any system
   python scripts/build_release.py --allow-dirty  # build anyway, marked in the output
 """
@@ -254,15 +254,16 @@ def refuse_excluded(paths: list[str]) -> None:
 
 
 def read_version(explicit: str | None) -> str:
-    if explicit:
-        return explicit.strip().lstrip("v")
     # The committed VERSION, the same bytes the ZIP carries, so the asset's name
     # can never disagree with the VERSION file inside it (release review T-13).
     try:
         committed = blob_bytes("VERSION")
     except (Exception, SystemExit):
-        raise SystemExit("No committed VERSION file and no --version given.")
-    return committed.decode("utf-8").strip().lstrip("v")
+        raise SystemExit("No committed VERSION file. Check the release checkout.")
+    version = committed.decode("utf-8").strip().lstrip("v")
+    if explicit is not None and explicit.strip().lstrip("v") != version:
+        raise SystemExit(f"Build label disagrees with committed VERSION ({version}). Build the matching checkout.")
+    return version
 
 
 def build_zip(version: str, out_dir: Path, allow_dirty: bool = False) -> Path:
@@ -552,7 +553,7 @@ def build_pkg(version: str, out_dir: Path) -> Path | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build the Founder OS release assets.")
-    ap.add_argument("--version", help="Release version. Defaults to the VERSION file.")
+    ap.add_argument("--version", help="Require this version to match the committed VERSION file.")
     ap.add_argument("--out", default="dist", help="Output directory (default: dist).")
     ap.add_argument("--zip-only", action="store_true",
                     help="Build the ZIP only, no installer for this system.")

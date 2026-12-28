@@ -151,3 +151,52 @@ class PublicRelease(unittest.TestCase):
             self.assertTrue((ROOT / name).is_file(), name)
         with self.assertRaises(ValueError):
             review(self.root, "1.10.0", "1.8.0")
+
+    def test_upgrade_from_159_finds_all_three_integration_packs(self):
+        rows = self.checker()["review"](ROOT, "1.59.0")["releases"]
+        release = next((row for row in rows if row["version"] == "1.60.0"), None)
+        self.assertIsNotNone(release, "the install still reports 1.59 and skips its upgrade")
+        self.assertTrue(release["changelog_lines"])
+        for name in ("first-work", "release-notices", "tools-in-the-installer"):
+            self.assertIn("updates/1.60.0-" + name + ".md", release["packs"])
+
+    def test_builder_rejects_a_label_different_from_the_archive(self):
+        ns = runpy.run_path(str(ROOT / "scripts/build_release.py"))
+        read = ns["read_version"]
+        read.__globals__["blob_bytes"] = lambda path: b"1.59.0\n"
+        self.assertEqual(read("v1.59.0"), "1.59.0")
+        with self.assertRaises(SystemExit):
+            read("1.60.0")
+
+    def test_publication_check_includes_every_stable_installer(self):
+        ns = runpy.run_path(str(ROOT / "scripts/check_download_links.py"))
+        links = ns["urls_to_verify"](ROOT)
+        for suffix in ("-Setup.exe", ".pkg", ".zip"):
+            self.assertIn(ns["RELEASES"] + "/latest/download/FounderOS" + suffix, links)
+
+    def test_rollback_separates_safe_changes_from_later_edits(self):
+        import hashlib
+        api = self.checker()
+        self.assertIn("rollback_plan", api.keys())
+        folder = self.root / "state/.update-manifests/example"
+        folder.mkdir(parents=True)
+        def line(text, name):
+            return hashlib.sha256(text.encode()).hexdigest() + "  " + name + "\n"
+        (folder / "pre.txt").write_text(line("old", "VERSION"))
+        (folder / "incoming.txt").write_text("".join(line("new", name) for name in
+            ["VERSION", "scripts/new.py", "docs/changed.md", "CLAUDE.md"]))
+        for name in ["VERSION", "scripts/new.py", "docs/changed.md"]:
+            path = self.root / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(b"new" if "changed" not in name else b"my edit")
+        plan = api["rollback_plan"](self.root, "example")
+        self.assertEqual(plan["restore"], ["VERSION"])
+        self.assertEqual(plan["remove"], ["scripts/new.py"])
+        self.assertIn("docs/changed.md", plan["review"])
+        self.assertIn("CLAUDE.md", plan["review"])
+        self.assertEqual((self.root / "docs/changed.md").read_bytes(), b"my edit")
+        for name in ("user/a", "scripts/../core/name", "state/backup", ".claude/skills/custom/a",
+                     "scripts\\..\\brain/log.md", "scripts/./a", "C:/scripts/a"):
+            (folder / "incoming.txt").write_text(line("new", name))
+            with self.assertRaises(ValueError, msg=name):
+                api["rollback_plan"](self.root, "example")

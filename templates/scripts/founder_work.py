@@ -458,13 +458,19 @@ def main():
             event = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
             result = record(args.business, path, event, args.confirm)
         else:
-            if args.sample and (args.job != "content" or args.trial):
-                parser.error("Use --sample with --job content and without --trial.")
+            if args.sample and args.job != "content":
+                parser.error("Use --sample with --job content.")
             trial = None
             if args.trial:
                 if not args.start:
                     parser.error("A trial requires --start.")
                 limits = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
+                if args.sample:
+                    if not isinstance(limits, dict) or set(limits) != {"capacity", "brief"}:
+                        parser.error("Use capacity and brief together for a trial draft.")
+                    limits, brief = limits["capacity"], limits["brief"]
+                if isinstance(limits, dict):
+                    limits.setdefault("until", date.today().isoformat())
                 if not isinstance(limits, dict) or set(limits) != set(FIELDS["capacity"].split()):
                     parser.error("Trial requires " + FIELDS["capacity"])
                 trial = dict(kind="capacity", id="trial", date=date.today().isoformat(), **limits)
@@ -473,7 +479,8 @@ def main():
             if args.start:
                 guide(result)
             if args.sample and result["step"] == "sample":
-                brief = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
+                if not args.trial:
+                    brief = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
                 result["sample"] = sample(args.format, brief, result["preferences"])
                 result.pop("prompt", None)
                 result["action"] = "Review the draft and flag one change to keep or discard."

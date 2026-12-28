@@ -8,7 +8,7 @@ dodged the problem by pointing at `archive/refs/heads/main.zip`, which is never
 stale and is also not a release - it is the raw branch, extracting to
 `FounderOS-main`, which is the developer artifact this release moved away from.
 
-So the link is now pinned to a version, and this is what stops it rotting. It
+Pinned links must match the build. Stable links follow the latest published release. It
 reads VERSION, then checks that every download link in the docs points at the
 matching release asset. `--fix` rewrites them.
 
@@ -26,7 +26,7 @@ unless each answers. Run it after the assets are uploaded, as the last step of
 a release. Without the flag the script stays fully offline, so the test suite
 and CI never depend on the network.
 
-The docs may also use the stable link `releases/latest/download/FounderOS.zip`,
+The docs use stable links for both installers and the stable link `releases/latest/download/FounderOS.zip`,
 which build_release.py makes possible by writing an unversioned copy of the
 asset. It never goes stale by version, so the text check accepts it; only
 --require-published can say whether it resolves.
@@ -144,7 +144,8 @@ def urls_to_verify(root: Path | None = None) -> list[str]:
     visitor the ZIP instead."""
     root = root or REPO
     v = (root / "VERSION").read_text(encoding="utf-8").strip().lstrip("v")
-    return [asset_url(v), STABLE_URL] + [asset_url(v, kind) for kind in INSTALLER_KINDS]
+    return ([asset_url(v), STABLE_URL] + [asset_url(v, kind) for kind in INSTALLER_KINDS]
+            + [f"{RELEASES}/latest/download/FounderOS{kind}" for kind in INSTALLER_KINDS])
 
 
 def _status(url: str, method: str, extra: dict | None = None, timeout: float = 20) -> int:
@@ -219,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Download links point at v{version()}, and GitHub serves every one. Published.")
         return 0
 
-    print(f"Download links point at v{version()}. Current. (Not checked online - "
+    print(f"Links match v{version()} or follow the latest stable release. (Not checked online - "
           "add --require-published after uploading the release.)")
     return 0
 

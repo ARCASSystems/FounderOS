@@ -34,6 +34,11 @@ For a one-off plan, use the following command with a JSON object on standard inp
     python scripts/founder_work.py orchard --start --trial
     {"minutes":30,"committed":20,"budget":"No spend","priority":"Learn how shops handle delays","blocker":"discovery","until":"YYYY-MM-DD"}
 
+For a one-time draft, ask which lines may be used and wait for clearance. Run this command with one JSON object on standard input. The time limit defaults to today for a trial. A full calendar or open test still takes priority. No preference is saved and no draft is published.
+
+    python scripts/founder_work.py orchard --start --trial --job content --sample
+    {"capacity":{"minutes":30,"committed":20,"budget":"No spend","priority":"Explain a delay","blocker":"content"},"brief":{"cleared":true,"lines":["What changed?","The delivery moved.","Who needs to know?"]}}
+
 Use the starter in the founder's own language. For content, practice or delivery add the matching --job option. A selected job is a trial. Ask before keeping it as a regular choice. For a saved plan, use the preview and confirmation steps below with a capacity entry. On return run --start again. It reads the latest approved limits and next open decision. A fresh chat without saved data needs the [short handoff](first-month.md). No automatic routine follows from choosing a job.
 
 At the end review [optional routines](../skills/routines/references/on-open.md). Explain the reason, full scope, trigger, files and off switch for each. Offer neither or later. A choice still needs the exact approval described there. Review the [first month](first-month.md) against evidence. A date alone never advances a buyer.

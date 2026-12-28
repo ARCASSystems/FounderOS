@@ -32,3 +32,7 @@ Ask for a review from your version through the target. The update procedure trac
 Run `python scripts/release_check.py review` in the copy you are evaluating. It lists the recorded versions in order, CHANGELOG line numbers, matching packs and cross-checks. With no starting version, include the early history under "Earlier versions" in CHANGELOG too. Read the Unreleased section separately. A missing entry needs investigation. This list cannot prove a migration works.
 
 For example, `python scripts/release_check.py review --since 1.59.0 --target 1.60.0` lists the candidate packs only. Do this on the review copy. Never execute code from an unreviewed download. Record what changes for a new founder and an existing founder, what stays private, which tools become optional, and how a failed upgrade is reversed. Compare actual archive sizes and the site links before publishing.
+
+## Before rolling back
+
+Keep a separate copy of your folder. Ask your assistant to compare the matching backup and manifests first. For updates with a manifest pair, run `python scripts/release_check.py rollback-plan --stamp <ts>` using the folder name under `state/.update-manifests/`. It only reads files. The restore and remove lists cover unchanged incoming files. The review list includes protected files and later edits. Resolve differences first. Verify your backup and native skills separately. A plan alone does not restore anything.
