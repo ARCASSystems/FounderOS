@@ -252,7 +252,9 @@ jobs:
 
   mac:
     name: Mac package
-    runs-on: macos-latest
+    # The package supports both architectures. Test installation on Intel
+    # so only the caption test needs an Apple silicon runner.
+    runs-on: macos-15-intel
     if: github.repository == 'ARCASSystems/FounderOS'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -319,7 +321,8 @@ jobs:
     # through Apple's installer or type a password, so a stand-in for `open` hands the checked
     # package to the command-line installer. The box and that window are not tested here.
     name: Mac tools
-    runs-on: macos-latest
+    # get-tools.sh offers local transcription only on Apple silicon.
+    runs-on: macos-15
     timeout-minutes: 60
     if: github.repository == 'ARCASSystems/FounderOS'
     steps:
